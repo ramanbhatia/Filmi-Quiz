@@ -15,7 +15,9 @@ with ladder(era, need, title) as (
   ('90s', 25,'Walkman Rookie'),('90s', 50,'T-Series Collector'),('90s', 75,'Mixtape Maker'),('90s',100,'Antakshari Ace'),
   ('90s',125,'Cable TV Connoisseur'),('90s',150,'Silver Jubilee Star'),('90s',200,'Golden Jubilee Star'),('90s',400,'Superstar of the 90s'),
   ('00s', 25,'Ringtone Rookie'),('00s', 50,'FM Request Regular'),('00s', 75,'Remix Raver'),('00s',100,'Multiplex Maven'),
-  ('00s',125,'Goa Road Tripper'),('00s',150,'Item Song Icon'),('00s',200,'100 Crore Club Member'),('00s',400,'Legend of the Multiplex Era')
+  ('00s',125,'Goa Road Tripper'),('00s',150,'Item Song Icon'),('00s',200,'100 Crore Club Member'),('00s',400,'Legend of the Multiplex Era'),
+  ('10s', 25,'Playlist Rookie'),('10s', 50,'Selfie Star'),('10s', 75,'Sangeet Choreographer'),('10s',100,'Unplugged Sensation'),
+  ('10s',125,'Kala Chashma Kid'),('10s',150,'Heartbreak Anthem Hero'),('10s',200,'Housefull Blockbuster'),('10s',400,'Legend of the Streaming Era')
 ),
 eras as (   -- roll decades up into the game's eras
   select name_key, city_key,
@@ -24,7 +26,7 @@ eras as (   -- roll decades up into the game's eras
   from public.player_decades
   group by 1, 2, 3
 ),
-titled as (  -- highest title reached in each era (null if none yet; the 2010s have no titles)
+titled as (  -- highest title reached in each era (null if none yet)
   select e.*,
          (select l.title from ladder l where l.era = e.era and l.need <= e.correct order by l.need desc limit 1) as title
   from eras e
@@ -63,7 +65,8 @@ select
   max(f.title) filter (where f.era = '90s')  as title_90s,
   max(f.stat)  filter (where f.era = '00s')  as era_2000s,
   max(f.title) filter (where f.era = '00s')  as title_2000s,
-  max(f.stat)  filter (where f.era = '10s')  as era_2010s
+  max(f.stat)  filter (where f.era = '10s')  as era_2010s,
+  max(f.title) filter (where f.era = '10s')  as title_2010s
 from public.players p
 left join fmt f on f.name_key = p.name_key and f.city_key = p.city_key
 group by p.name, p.city, p.games, p.songs_correct, p.songs_played, p.songs_skipped,
