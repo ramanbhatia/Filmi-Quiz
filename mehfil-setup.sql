@@ -9,7 +9,7 @@ create table if not exists public.mehfils (
   starter_city text not null,
   name_key     text not null,
   city_key     text not null,
-  era          text not null check (era in ('gold','80s','90s','00s','10s','all')),
+  era          text not null check (era in ('gold','80s','90s','00s','10s','20s','all')),
   mode         text not null check (mode in ('mix','film','singer','actor')),
   clip_len     int  not null check (clip_len between 3 and 30),
   n            int  not null check (n between 1 and 20),
@@ -72,7 +72,7 @@ begin
   end if;
   v_n := jsonb_array_length(p_questions);
   if v_n < 1 or v_n > 20 or p_results is null or length(p_results) <> v_n or p_results !~ '^[CWS]+$'
-     or p_era not in ('gold','80s','90s','00s','10s','all') or p_mode not in ('mix','film','singer','actor')
+     or p_era not in ('gold','80s','90s','00s','10s','20s','all') or p_mode not in ('mix','film','singer','actor')
      or p_len is null or p_len not between 3 and 30 then
     raise exception 'invalid mehfil';
   end if;

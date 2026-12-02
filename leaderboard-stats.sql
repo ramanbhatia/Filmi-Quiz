@@ -1,6 +1,6 @@
 -- Filmi Flashback: leaderboard with per-era stats and titles.
 -- Paste into Supabase > SQL Editor > New query, then Run. Read-only.
--- Needs skips-setup.sql and time-setup.sql to have been run first.
+-- Needs skips-setup.sql and time-setup.sql to have been run first (and decade-2020s-update.sql for 2020s stats).
 -- Time columns only cover games played after time-setup.sql was run; they're blank until then.
 -- Skips are only counted from the day skips-setup.sql was run; earlier skips show as answered.
 -- last_game_played is when the player's most recent game was saved, in Pacific time.
@@ -17,7 +17,9 @@ with ladder(era, need, title) as (
   ('00s', 25,'Ringtone Rookie'),('00s', 50,'FM Request Regular'),('00s', 75,'Remix Raver'),('00s',100,'Multiplex Maven'),
   ('00s',125,'Goa Road Tripper'),('00s',150,'Item Song Icon'),('00s',200,'100 Crore Club Member'),('00s',400,'Legend of the Multiplex Era'),
   ('10s', 25,'Playlist Rookie'),('10s', 50,'Selfie Star'),('10s', 75,'Sangeet Choreographer'),('10s',100,'Unplugged Sensation'),
-  ('10s',125,'Kala Chashma Kid'),('10s',150,'Heartbreak Anthem Hero'),('10s',200,'Housefull Blockbuster'),('10s',400,'Legend of the Streaming Era')
+  ('10s',125,'Kala Chashma Kid'),('10s',150,'Heartbreak Anthem Hero'),('10s',200,'Housefull Blockbuster'),('10s',400,'Legend of the Streaming Era'),
+  ('20s', 25,'Reel Rookie'),('20s', 50,'Lockdown Antakshari'),('20s', 75,'Hook Step Hero'),('20s',100,'OTT Binge-Watcher'),
+  ('20s',125,'Trending Audio Star'),('20s',150,'Kesariya Romantic'),('20s',200,'1000 Crore Club'),('20s',400,'Legend of the Reels Era')
 ),
 eras as (   -- roll decades up into the game's eras
   select name_key, city_key,
@@ -66,7 +68,9 @@ select
   max(f.stat)  filter (where f.era = '00s')  as era_2000s,
   max(f.title) filter (where f.era = '00s')  as title_2000s,
   max(f.stat)  filter (where f.era = '10s')  as era_2010s,
-  max(f.title) filter (where f.era = '10s')  as title_2010s
+  max(f.title) filter (where f.era = '10s')  as title_2010s,
+  max(f.stat)  filter (where f.era = '20s')  as era_2020s,
+  max(f.title) filter (where f.era = '20s')  as title_2020s
 from public.players p
 left join fmt f on f.name_key = p.name_key and f.city_key = p.city_key
 group by p.name, p.city, p.games, p.songs_correct, p.songs_played, p.songs_skipped,
