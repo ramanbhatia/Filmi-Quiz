@@ -4424,7 +4424,7 @@ const favMap=()=>{const p=players()[me];return (p&&p.favs)||{}};
 const isFav=id=>!!favMap()[String(id)];
 const songById=id=>SONGS.find(s=>String(s.id)===String(id));
 function wahBtn(s,sm,short,split){const on=isFav(s.id);
-  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Great Song! List"><span class="wi" aria-hidden="true">${on?"✓":"✦"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`Wah!<span class="wg"> Great Song!</span>`:"Wah! Great Song!"}</button>`}
+  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Great Song! List"><span class="wi" aria-hidden="true">${on?"✓":"✦"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`Wah!<span class="wg">Great Song!</span>`:"Wah! Great Song!"}</button>`}
 function updateFavCount(){const n=Object.keys(favMap()).length;$("favCount").textContent=n?`(${n})`:""}
 function paintWah(k){const on=isFav(k);
   document.querySelectorAll(`[data-wah="${CSS.escape(k)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.querySelector(".wi").textContent=on?"✓":"✦"})}
