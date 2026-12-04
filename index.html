@@ -139,8 +139,9 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lb tr.me td{background:color-mix(in srgb,var(--gold) 28%,transparent);font-weight:700}
 .lb .pct{color:var(--muted)}
 .lb .note{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
-.about-btn{position:fixed;left:14px;bottom:14px;z-index:20;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);min-height:42px;padding:0 14px;font-size:14px;box-shadow:0 6px 16px #0002}
-.fb-btn{position:fixed;right:14px;bottom:14px;z-index:20;background:var(--ink);color:var(--bg);min-height:42px;padding:0 16px;font-size:14px;box-shadow:0 6px 16px #0003}
+.botbar{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) 24px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.about-btn{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);min-height:42px;padding:0 14px;font-size:14px}
+.fb-btn{background:var(--ink);color:var(--bg);min-height:42px;padding:0 16px;font-size:14px}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .unlock{position:fixed;inset:0;z-index:40;background:#0b0614cc;display:flex;align-items:center;justify-content:center;padding:16px}
 .unlock.hide{display:none}
@@ -170,7 +171,7 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .modal-actions .start{width:auto;margin:0;min-height:46px;padding:0 24px;font-size:16px}
 .btn2{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .ok{color:light-dark(#1b7a3d,#5fd38a);font-size:14px;min-height:1.2em;margin:0}
-main{padding-bottom:80px}
+main{padding-bottom:28px}
 .aboutlink{background:none;border:0;padding:4px 2px;min-height:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;border-radius:4px}
 .homecredit{text-align:center;font-size:13px;color:var(--muted);margin:14px 0 0}
 .about h2{margin:0}.about p{margin:0;line-height:1.5}
@@ -241,7 +242,7 @@ main{padding-bottom:80px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
 @media(max-width:600px){
   header{padding:12px 16px 14px;border-bottom-width:4px}header p{font-size:14px;margin-top:2px}
-  main{padding:14px 14px 76px}
+  main{padding:14px 14px 24px}
   .deck{padding:12px;border-radius:18px}.tape{padding:10px;border-radius:12px}
   .window{height:60px;margin:10px auto 2px}.reel{width:46px;height:46px}
   .controls{gap:8px;margin-top:12px;flex-wrap:nowrap}.controls button{padding:0 14px}.play{min-width:0;flex:1}
@@ -377,8 +378,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
     <div id="favList"></div>
   </section>
 </main>
-<button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button>
-<button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button>
+<div class="botbar"><button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button><button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button></div>
 <div class="unlock hide" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlockLabel">
   <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button></div>
 </div>
