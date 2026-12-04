@@ -176,8 +176,12 @@ main{padding-bottom:80px}
 .aboutsrc{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
 .aboutsrc>span{color:var(--mag2);font-size:20px;line-height:1.2;margin-right:4px;flex:none}
 .aboutnote{font-size:13px;color:var(--muted)}
-.reveal .amb-badge{display:inline-block;margin-top:8px;line-height:0;border-radius:7px}
-.reveal .amb-badge img{width:auto;height:34px;border-radius:0;background:none;flex:none}
+.reveal{flex-wrap:wrap}
+.reveal>div:not(.revact){flex:1 1 0;min-width:0}
+.revact{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.revact .wah{margin-top:0;min-height:38px;padding:4px 12px;font-size:13px;gap:5px}
+.reveal .amb-badge{display:inline-block;line-height:0;border-radius:7px}
+.reveal .amb-badge img{width:auto;height:38px;border-radius:0;background:none;flex:none}
 .tapelist li .tart{width:48px;height:48px;border-radius:8px;flex:none;object-fit:cover;background:var(--line)}
 .tapelist li .tinfo{flex:1;min-width:0}
 .tapelist li .am{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:13px;white-space:nowrap;text-decoration:none}
@@ -3989,7 +3993,7 @@ function answer(i){
   tally(ok);countDecade(state.song,ok);
   const s=state.song;
   $("reveal").innerHTML=`${state.prev.art?`<img alt="" src="${esc(state.prev.art)}">`:""}<div><b>${ok?"Sahi jawab!":"Not quite"} · ${esc(s.title)}</b>
-   <dl><dt>Film</dt><dd>${esc(s.film)} (${s.year})</dd><dt>Singers</dt><dd>${esc((s.singers||[]).join(", ")||"—")}</dd><dt>On screen</dt><dd>${esc((s.actors||[]).join(", ")||"—")}</dd></dl>${listenBadge(state.prev)}<div>${wahBtn(s)}</div></div>`;
+   <dl><dt>Film</dt><dd>${esc(s.film)} (${s.year})</dd><dt>Singers</dt><dd>${esc((s.singers||[]).join(", ")||"—")}</dd><dt>On screen</dt><dd>${esc((s.actors||[]).join(", ")||"—")}</dd></dl></div><div class="revact">${listenBadge(state.prev)}${wahBtn(s,false)}</div>`;
   $("reveal").classList.remove("hide");$("nextBtn").classList.remove("hide");
   $("nextBtn").textContent=state.round>=state.total?"See results →":"Next song →";
   try{$("nextBtn").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}
