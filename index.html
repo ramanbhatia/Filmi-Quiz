@@ -178,8 +178,11 @@ main{padding-bottom:80px}
 .aboutnote{font-size:13px;color:var(--muted)}
 .reveal{flex-wrap:wrap}
 .reveal>div:not(.revact){flex:1 1 0;min-width:0}
-.revact{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.revact .wah{margin-top:0;min-height:38px;padding:4px 12px;font-size:13px;gap:5px}
+.revact{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.revact>*{flex:none}
+@media (max-width:389px){.revact .wah{font-size:12px;padding:4px 9px}.reveal .amb-badge img{height:36px}}
+@media (max-width:365px){.revact .wg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.revact .wah{margin-top:0;min-height:38px;padding:4px 11px;font-size:13px;gap:5px}
 .reveal .amb-badge{display:inline-block;line-height:0;border-radius:7px}
 .reveal .amb-badge img{width:auto;height:38px;border-radius:0;background:none;flex:none}
 .tapelist li .tart{width:48px;height:48px;border-radius:8px;flex:none;object-fit:cover;background:var(--line)}
@@ -3993,7 +3996,7 @@ function answer(i){
   tally(ok);countDecade(state.song,ok);
   const s=state.song;
   $("reveal").innerHTML=`${state.prev.art?`<img alt="" src="${esc(state.prev.art)}">`:""}<div><b>${ok?"Sahi jawab!":"Not quite"} · ${esc(s.title)}</b>
-   <dl><dt>Film</dt><dd>${esc(s.film)} (${s.year})</dd><dt>Singers</dt><dd>${esc((s.singers||[]).join(", ")||"—")}</dd><dt>On screen</dt><dd>${esc((s.actors||[]).join(", ")||"—")}</dd></dl></div><div class="revact">${listenBadge(state.prev)}${wahBtn(s,false)}</div>`;
+   <dl><dt>Film</dt><dd>${esc(s.film)} (${s.year})</dd><dt>Singers</dt><dd>${esc((s.singers||[]).join(", ")||"—")}</dd><dt>On screen</dt><dd>${esc((s.actors||[]).join(", ")||"—")}</dd></dl></div><div class="revact">${listenBadge(state.prev)}${wahBtn(s,false,false,true)}</div>`;
   $("reveal").classList.remove("hide");$("nextBtn").classList.remove("hide");
   $("nextBtn").textContent=state.round>=state.total?"See results →":"Next song →";
   try{$("nextBtn").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}
@@ -4420,8 +4423,8 @@ const favAudio=new Audio();favAudio.preload="none";let favPlaying=null;
 const favMap=()=>{const p=players()[me];return (p&&p.favs)||{}};
 const isFav=id=>!!favMap()[String(id)];
 const songById=id=>SONGS.find(s=>String(s.id)===String(id));
-function wahBtn(s,sm,short){const on=isFav(s.id);
-  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Great Song! List"><span class="wi" aria-hidden="true">${on?"✓":"✦"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:"Wah! Great Song!"}</button>`}
+function wahBtn(s,sm,short,split){const on=isFav(s.id);
+  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Great Song! List"><span class="wi" aria-hidden="true">${on?"✓":"✦"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`Wah!<span class="wg"> Great Song!</span>`:"Wah! Great Song!"}</button>`}
 function updateFavCount(){const n=Object.keys(favMap()).length;$("favCount").textContent=n?`(${n})`:""}
 function paintWah(k){const on=isFav(k);
   document.querySelectorAll(`[data-wah="${CSS.escape(k)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.querySelector(".wi").textContent=on?"✓":"✦"})}
