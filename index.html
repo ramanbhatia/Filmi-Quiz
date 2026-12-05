@@ -150,13 +150,14 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #unlockArt svg *{transform-box:fill-box;transform-origin:center}
 #unlockArt svg [transform]:not([style*="animation"]){transform-box:view-box;transform-origin:0 0}
 #unlockArt .ts{font:400 12px Poppins,system-ui,sans-serif}#unlockArt .th{font:600 14px Poppins,system-ui,sans-serif}
-#unlockBtn{position:absolute;left:27.33%;width:45.34%;top:91.15%;height:6.54%;min-height:0;padding:0;border:0;border-radius:999px;font:600 clamp(12px,4vw,15px) Poppins,system-ui,sans-serif;cursor:pointer;animation:u-rise .4s 2.45s ease-out both}
-#unlockBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#unlockBtn{position:absolute;left:8%;width:45%;top:91.15%;height:6.54%;min-height:0;padding:0;border:0;border-radius:999px;font:600 clamp(12px,4vw,15px) Poppins,system-ui,sans-serif;cursor:pointer;animation:u-rise .4s 2.45s ease-out both}
+#unlockBtn:focus-visible,#unlockShare:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#unlockShare{position:absolute;left:56%;width:36%;top:91.15%;height:6.54%;min-height:0;padding:0;border:1.5px solid #FFF6E0;border-radius:999px;background:#1E071899;color:#FFF6E0;font:600 clamp(12px,4vw,15px) Poppins,system-ui,sans-serif;cursor:pointer;animation:u-rise .4s 2.45s ease-out both}
 @keyframes u-fade{from{opacity:0}}@keyframes u-rise{from{opacity:0;transform:translateY(26px)}}@keyframes u-drift{from{opacity:0;transform:translateX(-70px)}}
 @keyframes u-pop{0%{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.07)}100%{transform:scale(1)}}
 @keyframes u-twinkle{0%,100%{opacity:.45;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
 @keyframes u-spin{to{transform:rotate(360deg)}}@keyframes u-sway{50%{transform:translateX(9px)}}@keyframes u-pulse{50%{transform:scale(1.06)}}@keyframes u-eq{50%{transform:scaleY(.35)}}
-@media (prefers-reduced-motion:reduce){#unlockArt svg *,#unlockBtn{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#unlockArt svg *,#unlockBtn,#unlockShare{animation:none!important}}
 .modal{position:fixed;inset:0;z-index:30;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal.hide{display:none}
 .modal-card{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;width:100%;max-width:460px;display:grid;gap:12px;box-shadow:0 20px 40px #0005;max-height:calc(100dvh - 32px);overflow:auto}
@@ -387,7 +388,7 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
 </main>
 <div class="botbar"><button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button><button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button></div>
 <div class="unlock hide" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlockLabel">
-  <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button></div>
+  <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button><button type="button" id="unlockShare" aria-label="Share this title"><span aria-hidden="true">↗</span> Share</button></div>
 </div>
 <div class="modal hide" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about">
@@ -4367,7 +4368,7 @@ let unlockOpener=null,unlockThen=null;
 function showUnlock(t,d,then){
   stopClip();clockRun(false);unlockThen=then;unlockOpener=document.activeElement;
   const T=U_TIER[t.tier],last=state.round>=state.total;
-  $("unlockArt").innerHTML=unlockSVG(t,(TITLE_GROUPS[d]||{}).label||d);
+  $("unlockArt").innerHTML=unlockSVG(t,(TITLE_GROUPS[d]||{}).label||d);shareCard={t,label:(TITLE_GROUPS[d]||{}).label||d};
   $("unlockLabel").textContent=`New title unlocked: ${t.t}, for ${t.n} correct answers in the ${(TITLE_GROUPS[d]||{}).name||DECADE_NAME[d]||d}.`;
   const b=$("unlockBtn");b.textContent=last?"See results":"Next song";b.style.background=T[0];b.style.color=T[2];
   b.style.animation="none";void b.offsetWidth;b.style.animation="";
@@ -4379,6 +4380,42 @@ function closeUnlock(){
 }
 function goNext(){if(!$("unlock").classList.contains("hide"))return;if(state&&state.unlock){const u=state.unlock;state.unlock=null;showUnlock(u.t,u.d,next)}else next()}
 $("unlockBtn").addEventListener("click",closeUnlock);
+
+// ---------- share a title card ----------
+let shareCard=null;
+async function titleImage(t,label){
+  const T=U_TIER[t.tier],fs=t.fs||Math.min(42,Math.round(250/(0.4*t.t.length)));
+  let svg=unlockSVG(t,label);svg=svg.slice(0,svg.indexOf('<text class="ts" x="340" y="54"'))+"</svg>";
+  svg=svg.replace(/animation:[^;"]*;?/g,"").replace('<svg viewBox="190 20 300 520" width="100%" height="100%"','<svg xmlns="http://www.w3.org/2000/svg" viewBox="190 20 300 520" width="600" height="1040"')
+    .replace("<defs>","<defs><style>.ts{font:400 12px Poppins,system-ui,sans-serif}.th{font:600 14px Poppins,system-ui,sans-serif}</style>");
+  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  await img.decode();
+  try{await Promise.all([document.fonts.load(`${fs*2}px "Great Vibes"`),document.fonts.load('600 26px Poppins'),document.fonts.load('400 24px Poppins')])}catch(e){}
+  const c=document.createElement("canvas");c.width=600;c.height=1040;const x=c.getContext("2d");
+  x.save();x.beginPath();x.roundRect(0,0,600,1040,44);x.clip();x.drawImage(img,0,0,600,1040);x.restore();
+  x.textAlign="center";x.font="400 24px Poppins,system-ui,sans-serif";x.shadowColor="rgba(30,7,24,.6)";x.shadowBlur=6;x.fillStyle="#FBE7B5";x.fillText("New Title Unlocked",300,68);x.shadowColor="transparent";x.shadowBlur=0;
+  x.font=`400 ${fs*2}px "Great Vibes","Brush Script MT",cursive`;
+  x.fillStyle="rgba(30,7,24,.75)";x.fillText(t.t,305,160);
+  x.lineWidth=1.6;x.strokeStyle=T[1];x.fillStyle=T[0];x.strokeText(t.t,300,154);x.fillText(t.t,300,154);
+  const pill=(y,h,txt,font)=>{x.font=font;const w=Math.min(560,x.measureText(txt).width+44);x.fillStyle="rgba(20,8,20,.55)";x.beginPath();x.roundRect(300-w/2,y,w,h,h/2);x.fill();x.fillStyle="#F4F1EA";x.fillText(txt,300,y+h/2+8)};
+  pill(892,46,`${t.n} correct answers from the ${label}`,"400 23px Poppins,system-ui,sans-serif");
+  pill(960,52,"♫ filmiflashback.com","600 25px Poppins,system-ui,sans-serif");
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+async function shareTitle(){
+  if(!shareCard)return;const {t,label}=shareCard,btn=$("unlockShare");
+  const url="https://www.filmiflashback.com";
+  const text=`I just earned the title “${t.t}” on Filmi Flashback for ${t.n} correct answers in the ${label}! 🎶 Can you beat me? ${url}`;
+  btn.disabled=true;
+  try{
+    const blob=await titleImage(t,label);
+    const file=blob&&new File([blob],"filmi-flashback-title.png",{type:"image/png"});
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  finally{btn.disabled=false}
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+}
+$("unlockShare").addEventListener("click",shareTitle);
 
 // ---------- home screen title carousel ----------
 const ERA_ORDER=["gold","80s","90s","00s","10s","20s"];
@@ -4417,7 +4454,7 @@ $("era").addEventListener("change",()=>{const e=$("era").value;if(!players()[me]
 function viewTitle(g){
   const p=players()[me],t=p&&titleFor(g,groupCorrect(p,g));if(!t)return;
   unlockThen=null;unlockOpener=document.activeElement;viewingTitle=true;
-  const T=U_TIER[t.tier];$("unlockArt").innerHTML=unlockSVG(t,(TITLE_GROUPS[g]||{}).label||g).replace(">New Title Unlocked<",">Your Title<");
+  const T=U_TIER[t.tier];$("unlockArt").innerHTML=unlockSVG(t,(TITLE_GROUPS[g]||{}).label||g).replace(">New Title Unlocked<",">Your Title<");shareCard={t,label:(TITLE_GROUPS[g]||{}).label||g};
   $("unlockLabel").textContent=`Your title: ${t.t}, for ${t.n} correct answers in the ${(TITLE_GROUPS[g]||{}).name||g}.`;
   const b=$("unlockBtn");b.textContent="Close";b.style.background=T[0];b.style.color=T[2];b.style.animation="none";void b.offsetWidth;b.style.animation="";
   $("unlock").classList.remove("hide");b.focus();
