@@ -253,15 +253,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
   .reveal{padding:10px;gap:10px}.reveal img{width:64px;height:64px}
   .lb th,.lb td{padding:8px 5px;font-size:13px}.lb .long{display:none}
 }
-header .hl1,header .hl2{display:block;text-wrap:balance}header .hl1{font-weight:600}header .hl2{opacity:.9}
-@media(max-width:600px){header .hl2{font-size:12.5px}}
+header .tagline{font-weight:500}
+.howto{display:none;max-width:720px;margin:14px auto 0;padding:0 16px;text-align:center;font-size:14px;color:var(--muted);text-wrap:balance}
+body:has(#setupView:not(.hide)) .howto,body:has(#signupView:not(.hide)) .howto{display:block}
+@media(max-width:600px){.howto{font-size:13px;margin-top:12px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Filmi Flashback</h1>
-  <p><span class="hl1">Rediscover the songs that you grew up with.</span> <span class="hl2">Hear a few seconds, then name the film, the singer or the star.</span></p>
+  <p class="tagline">Rediscover the songs you grew up with.</p>
 </header>
+<p class="howto">Hear a few seconds, then name the film, the singer or the star.</p>
 <main>
   <section class="deck hide" id="deck" aria-label="Player">
     <div class="tape" id="tape">
