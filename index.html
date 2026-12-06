@@ -4657,13 +4657,13 @@ async function listImage(name,items){
   x.fillStyle="#ffb300";x.fillRect(250,196,100,4);
   const top=items.slice(0,5);let y=262;x.textAlign="left";
   const fit=(t,max,font)=>{x.font=font;if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"};
-  top.forEach((it,i)=>{x.fillStyle="#ffb300";x.font="600 30px Poppins,system-ui,sans-serif";x.fillText(String(i+1),56,y);
+  top.forEach((it,i)=>{x.fillStyle="#ffb300";x.font="600 30px Poppins,system-ui,sans-serif";x.fillText("♪",56,y);
     x.fillStyle="#fff";x.fillText(fit(it.title,450,"600 30px Poppins,system-ui,sans-serif"),96,y);
     x.fillStyle="#ffffffbb";x.fillText(fit(it.film,450,"400 23px Poppins,system-ui,sans-serif"),96,y+34);
     if(i<top.length-1){x.fillStyle="#ffffff26";x.fillRect(56,y+54,488,2)}y+=98});
   x.textAlign="center";x.fillStyle="#ffffffdd";x.font="400 23px Poppins,system-ui,sans-serif";
   const more=items.length-top.length,v=topVoice(items);
-  if(more>0){x.fillText(`+ ${more} more`,300,y-6);y+=26}
+  if(more>0){x.fillText("…and more",300,y-6);y+=26}
   if(v){const top=y+6,h=118;x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.roundRect(60,top,480,h,24);x.fill();
     x.strokeStyle="#ffb300";x.lineWidth=2;x.stroke();
     x.fillStyle="#ffb300";x.font="600 19px Poppins,system-ui,sans-serif";x.fillText(`♪  MOST-LOVED VOICE · ${v[1]} SONGS  ♪`,300,top+38);
