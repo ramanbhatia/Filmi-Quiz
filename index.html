@@ -152,7 +152,7 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tc{position:relative;overflow:hidden;padding-top:18px}
 .tc:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--era,var(--line))}
 .tc[data-g="gold"]{--era:#d08444}
-.tc[data-g="gold"],.tc[data-g="80s"],.tc[data-g="90s"],.tc[data-g="00s"],.tc[data-g="10s"],.tc[data-g="20s"]{padding-top:96px}.tc[data-g="gold"]:before{height:84px;background:#2a8f8a url(golden-era-banner.jpg) center 55%/cover no-repeat}.tc[data-g="80s"]:before{height:84px;background:#2a1450 url(disco-era-banner.jpg) center 35%/cover no-repeat}.tc[data-g="90s"]:before{height:84px;background:#d9a53a url(nineties-banner.jpg) center 45%/cover no-repeat}.tc[data-g="00s"]:before{height:84px;background:#c98a2e url(multiplex-era-banner.jpg) center 40%/cover no-repeat}.tc[data-g="20s"]:before{height:84px;background:#1d4f63 url(reels-era-banner.jpg) center 40%/cover no-repeat}.tc[data-g="10s"]:before{height:84px;background:#c9893a url(streaming-era-banner.jpg) center 60%/cover no-repeat}.tc[data-g="80s"]{--era:#c24a7a}.tc[data-g="90s"]{--era:#f06292}.tc[data-g="00s"]{--era:#4fa3c7}.tc[data-g="10s"]{--era:#c77dff}.tc[data-g="20s"]{--era:#2bb3a3}
+.tc[data-g="gold"],.tc[data-g="80s"],.tc[data-g="90s"],.tc[data-g="00s"],.tc[data-g="10s"],.tc[data-g="20s"]{padding-top:96px}.tc[data-g="gold"]:before{height:84px;background:#2a8f8a url(golden-era-banner-v2.jpg) center 55%/cover no-repeat}.tc[data-g="80s"]:before{height:84px;background:#2a1450 url(disco-era-banner.jpg) center 35%/cover no-repeat}.tc[data-g="90s"]:before{height:84px;background:#d9a53a url(nineties-banner.jpg) center 45%/cover no-repeat}.tc[data-g="00s"]:before{height:84px;background:#c98a2e url(multiplex-era-banner.jpg) center 40%/cover no-repeat}.tc[data-g="20s"]:before{height:84px;background:#1d4f63 url(reels-era-banner.jpg) center 40%/cover no-repeat}.tc[data-g="10s"]:before{height:84px;background:#c9893a url(streaming-era-banner.jpg) center 60%/cover no-repeat}.tc[data-g="80s"]{--era:#c24a7a}.tc[data-g="90s"]{--era:#f06292}.tc[data-g="00s"]{--era:#4fa3c7}.tc[data-g="10s"]{--era:#c77dff}.tc[data-g="20s"]{--era:#2bb3a3}
 .tc.on{border-color:var(--era,var(--gold))}
 .tera{font-size:13px;color:var(--muted)}
 .tbadge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:40px;padding:5px 16px;border-radius:999px;border:1.5px solid;font-weight:700;font-size:15px;transition:transform .15s}
@@ -323,7 +323,7 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
 .story-sheet>p{font-size:14.5px;line-height:1.5;margin:0 0 12px}
 .story-voices{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.story-voices span{font-weight:600;font-size:12.5px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px}
 .story-listen{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
-.story-listen>b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.story-listen>b,.story-h{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.story-h{margin-bottom:7px}
 .story-li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;margin:7px 0}.story-li i{font-style:normal;font-size:20px;line-height:1;width:24px;text-align:center;flex:none}
 #storyPlay{width:100%}
 .story.hide{display:none}
@@ -469,7 +469,7 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
   <button type="button" class="story-x" id="storyClose" aria-label="Close">✕</button>
   <div class="story-sheet"><div class="story-grab" aria-hidden="true"></div>
     <small id="storyDates"></small><h2 id="storyTitle"></h2><p id="storyText"></p>
-    <div class="story-voices" id="storyVoices" aria-label="Voices of the era"></div>
+    <b class="story-h" id="storyVoicesH">Influential Singers</b><div class="story-voices" id="storyVoices" aria-label="Influential singers"></div>
     <div class="story-listen"><b id="storyListenH">How we listened</b><div id="storyListen"></div></div>
     <button type="button" class="start" id="storyPlay"></button><p class="note" id="storyMsg" role="status"></p>
   </div>
@@ -4269,10 +4269,10 @@ $("lbBack").addEventListener("click",drawOverall);
 // ---------- era stories ----------
 let storyOpener=null,storyEra=null;
 function openStory(g,opener){const d=ERA_STORY[g];if(!d)return;storyEra=g;storyOpener=opener||null;
-  $("storyImg").style.backgroundImage=`url(${d.img})`;
+  $("storyImg").style.backgroundImage=`url(${d.img})`;$("storyImg").style.backgroundPosition=d.pos||"";
   $("storyDates").textContent=d.dates;$("storyDates").style.color=d.accent;$("storyTitle").textContent=d.name;$("storyText").textContent=d.text;
   $("storyVoices").innerHTML=d.voices.map(v=>`<span>${esc(v)}</span>`).join("");
-  $("storyListenH").style.color=d.accent;
+  $("storyListenH").style.color=d.accent;$("storyVoicesH").style.color=d.accent;
   $("storyListen").innerHTML=d.listen.map(([i,b,t])=>`<div class="story-li"><i aria-hidden="true">${i}</i><span><b>${esc(b)}</b> ${esc(t)}</span></div>`).join("");
   $("storyPlay").textContent=`▶ Play ${d.play}`;$("storyMsg").textContent="";
   $("eraStory").classList.remove("hide");$("eraStory").scrollTop=0;document.body.style.overflow="hidden";$("storyClose").focus()}
@@ -4683,7 +4683,7 @@ const ERA_ORDER=["gold","80s","90s","00s","10s","20s"];
 const eraLabel=g=>{const o=[...$("era").options].find(x=>x.value===g);return o?o.textContent:g};
 let carCards=[],carQuiet=false,carTimer=null,viewingTitle=false;
 var ERA_STORY={
-  gold:{img:"golden-era-poster.jpg",dates:"1950s–70s",name:"The Golden Era",accent:"#b8682c",play:"Golden Era",
+  gold:{img:"golden-era-poster-v2.jpg",pos:"center 58%",dates:"1950s–70s",name:"The Golden Era",accent:"#b8682c",play:"Golden Era",
     text:"Hindi film music found its soul in these decades. Playback singing became an art form, a handful of voices sang for nearly every star, and films took song and dance to Kashmir's lakes and meadows.",
     voices:["Lata Mangeshkar","Mohammed Rafi","Kishore Kumar","Asha Bhosle","Mukesh"],
     listen:[["📻","Binaca Geetmala","on Radio Ceylon: Ameen Sayani's weekly countdown that families gathered round."],["💿","Gramophone records","spun the hits at home and at weddings."],["🎬","The cinema hall","was where you heard a new song first, often more than once."]]}
