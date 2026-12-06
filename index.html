@@ -4676,7 +4676,7 @@ async function listImage(name,items){
 }
 async function shareList(){
   const items=favItems(),pl=players()[me],btn=$("favShare");if(!items.length||!pl)return;
-  const url="https://www.filmiflashback.com",text=`🎶 My Wah! Mixtape on Filmi Flashback. How many of these do you know? ${url}`;
+  const url="https://www.filmiflashback.com",text=`🎶 My Wah! Mixtape on Filmi Flashback. How many of these have you heard? ${url}`;
   btn.disabled=true;
   try{const blob=await listImage(pl.name,items),file=blob&&new File([blob],"filmi-flashback-wah-mixtape.png",{type:"image/png"});
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
