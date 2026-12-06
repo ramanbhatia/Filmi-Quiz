@@ -117,6 +117,22 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 .favfilm .fa{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .favfilm .am{margin-top:0}
 .favplay{background:var(--mag);color:#fff;min-height:40px;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700}
+.favvoice{display:block;font-size:13px;margin-top:2px}.favvoice b{color:var(--ink)}
+.favshare{display:block;width:100%;max-width:340px;margin:4px auto 0;min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;font-size:15px}
+.favchips{display:flex;gap:6px;overflow-x:auto;margin:14px 0 2px;padding-bottom:2px;scrollbar-width:none}
+.favchips button{flex:none;min-height:0;font-size:12.5px;font-weight:600;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;color:var(--muted)}
+.favchips button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.favera{margin-top:16px}
+.favera h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px}.favera h3 i{width:12px;height:12px;border-radius:4px}.favera h3 span{color:var(--muted);font-weight:400;font-size:13px}
+.favera ul{list-style:none;margin:0;padding:0;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.favera li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-top:1px solid var(--line)}.favera li:first-child{border-top:0}
+.favera .fart{position:relative;flex:none;width:52px;height:52px;border-radius:10px;background:var(--line);padding:0;border:0;min-height:0;overflow:hidden;display:grid;place-items:center;cursor:pointer}
+.favera .fart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.favera .fart b{position:relative;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--mag);display:grid;place-items:center;font-size:12px;box-shadow:0 2px 6px #0004}
+.favera .fart.on{outline:3px solid var(--gold);outline-offset:1px}
+.favera .tinfo{flex:1;min-width:0}.favera .tinfo b{display:block;font-size:15px}
+.favera .tinfo small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favera .wah{flex:none}
 .favempty{text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:18px;margin-top:16px}
 .credit{margin:4px 0 0;text-align:center;font-size:12px;color:#c9a7b8}
 .am{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;color:var(--mag2)}
@@ -366,7 +382,7 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
     </div>
     <p class="err" id="setupMsg" role="alert"></p>
     <button class="start" id="startBtn" aria-label="Play">▶ Play</button>
-    <button class="favlink" id="favOpen" type="button"><span aria-hidden="true">✦</span> My Great Song! List <span id="favCount"></span></button>
+    <button class="favlink" id="favOpen" type="button"><span aria-hidden="true">✦</span> My Wah! Mixtape <span id="favCount"></span></button>
     <p class="homecredit">Song previews from Apple Music and Deezer</p>
   </section>
 
@@ -393,7 +409,7 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
       <h2>Songs on this tape</h2>
       <p class="note">Loved one? Tap <b>Wah!</b> to save it, or listen to the full song on Apple Music.</p>
       <ul id="tapeSongs"></ul>
-      <button class="favlink" id="favOpen2" type="button"><span aria-hidden="true">✦</span> Open My Great Song! List</button>
+      <button class="favlink" id="favOpen2" type="button"><span aria-hidden="true">✦</span> Open My Wah! Mixtape</button>
     </div>
     <div class="lb">
       <h2>Leaderboard</h2>
@@ -416,8 +432,9 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
 
   <section id="favView" class="hide fav">
     <button class="link" id="favBack" type="button">← Back</button>
-    <h2 class="favh">My Great Song! List</h2>
+    <h2 class="favh">My Wah! Mixtape</h2>
     <p class="favsub" id="favNote"></p>
+    <div class="favtop hide" id="favTop"><button type="button" class="favshare" id="favShare">↗ Share my mixtape</button><div class="favchips" id="favChips" role="group" aria-label="Filter by era"></div></div>
     <div id="favList"></div>
   </section>
 </main>
@@ -4559,13 +4576,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-title]");i
 $("unlock").addEventListener("click",e=>{if(viewingTitle&&e.target===$("unlock"))closeUnlock()});
 
 
-// ---------- My Great Song! List ----------
+// ---------- My Wah! Mixtape ----------
 const favAudio=new Audio();favAudio.preload="none";let favPlaying=null;
 const favMap=()=>{const p=players()[me];return (p&&p.favs)||{}};
 const isFav=id=>!!favMap()[String(id)];
 const songById=id=>SONGS.find(s=>String(s.id)===String(id));
 function wahBtn(s,sm,short,split){const on=isFav(s.id);
-  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Great Song! List"><span class="wi" aria-hidden="true">${on?"✓":"✦"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`<span>Wah!<span class="wg"> Great Song!</span></span>`:"Wah! Great Song!"}</button>`}
+  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Wah! Mixtape"><span class="wi" aria-hidden="true">${on?"✓":"✦"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`<span>Wah!<span class="wg"> Great Song!</span></span>`:"Wah! Great Song!"}</button>`}
 function updateFavCount(){const n=Object.keys(favMap()).length;$("favCount").textContent=n?`(${n})`:""}
 function paintWah(k){const on=isFav(k);
   document.querySelectorAll(`[data-wah="${CSS.escape(k)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.querySelector(".wi").textContent=on?"✓":"✦"})}
@@ -4600,24 +4617,75 @@ function renderTapeList(){
   $("tapeSongs").innerHTML=seen.map(s=>{const c=cache[s.id]||{};
     return `<li>${c.art?`<img class="tart" alt="" loading="lazy" src="${esc(c.art)}">`:`<span class="tart" aria-hidden="true"></span>`}<span class="tinfo"><b>${esc(s.title)}</b><small>${esc(s.film)} (${s.year})</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(s,true,true)}</li>`}).join("");
 }
-function stopFav(){favAudio.pause();if(favPlaying){const b=document.querySelector(`[data-fplay="${CSS.escape(favPlaying)}"]`);if(b)b.textContent="▶ Play clip"}favPlaying=null}
+function favIcon(b,on){const i=b.querySelector("b");if(i)i.textContent=on?"■":"▶";else b.textContent=on?"■ Stop":"▶ Play clip";b.classList.toggle("on",on)}
+function stopFav(){favAudio.pause();if(favPlaying){const b=document.querySelector(`[data-fplay="${CSS.escape(favPlaying)}"]`);if(b)favIcon(b,false)}favPlaying=null}
 let favFrom="setupView";
 function openFavs(){favFrom=view;stopClip();show("favView");renderFavs();refreshFavs()}
 async function renderFavs(){
   const f=favMap(),items=Object.entries(f).map(([k,m])=>{const s=songById(k);
     return {k,song:s||{id:k,country:"in",title:m.t,film:m.f,year:m.y},title:s?s.title:m.t,film:s?s.film:m.f,year:s?s.year:m.y,singers:s&&s.singers||[],at:m.at||0}});
-  if(!items.length){$("favNote").textContent="";$("favList").innerHTML=`<p class="favempty">Nothing here yet. When a song takes you back, tap <b>✦ Wah! Great Song!</b> after you answer, or on the results screen, and it will be saved here.</p>`;return}
-  $("favNote").textContent=`${items.length} song${items.length>1?"s":""} you loved, grouped by film, newest first.`;
-  if(!$("favList").querySelector(".favfilm"))$("favList").innerHTML=`<p class="favsub">Loading your songs…</p>`;
+  if(!items.length){$("favNote").textContent="";$("favTop").classList.add("hide");$("favList").innerHTML=`<p class="favempty">Nothing here yet. When a song takes you back, tap <b>Wah!</b> after you answer, or on the results screen, and it will be saved here.</p>`;return}
+  const eraOf=y=>FAV_ERA[decadeOf(+y)]||"90s",eras={};for(const it of items){it.era=eraOf(it.year);eras[it.era]=(eras[it.era]||0)+1}
+  const ne=Object.keys(eras).length,v=topVoice(items);
+  $("favNote").innerHTML=`${items.length} song${items.length>1?"s":""} you loved${ne>1?`, across ${ne} eras`:""}`+(v?`<span class="favvoice">Your most-loved voice: <b>${esc(v[0])}</b> (${v[1]} songs)</span>`:"");
+  $("favTop").classList.remove("hide");
+  if(favEra!=="all"&&!eras[favEra])favEra="all";
+  $("favChips").innerHTML=[["all",`All ${items.length}`],...Object.keys(ERA_TILE).filter(g=>eras[g]).map(g=>[g,`${ERA_TILE[g][0]} ${eras[g]}`])]
+    .map(([g,l])=>`<button type="button" data-fera="${g}" aria-pressed="${favEra===g}" class="${favEra===g?"on":""}">${esc(l)}</button>`).join("");
+  if(!$("favList").querySelector(".favera"))$("favList").innerHTML=`<p class="favsub">Loading your songs…</p>`;
   if(!appleDown())await loadPreviews(items.map(i=>i.song).filter(s=>s.id));
   for(const it of items)if(!cache[it.k]&&it.song.id)await findDeezer(it.song);
   if(view!=="favView")return;
-  const groups=new Map();
-  for(const it of items){const g=it.film+"|"+it.year;if(!groups.has(g))groups.set(g,{film:it.film,year:it.year,at:0,songs:[]});const G=groups.get(g);G.songs.push(it);G.at=Math.max(G.at,it.at)}
-  const list=[...groups.values()].sort((a,b)=>b.at-a.at);
-  $("favList").innerHTML=list.map(G=>`<div class="favfilm"><h3>${esc(G.film)} <span>(${G.year})</span></h3><ul>${G.songs.sort((a,b)=>b.at-a.at).map(it=>{const c=cache[it.k]||{};
-    return `<li>${c.art?`<img class="fart" alt="" loading="lazy" src="${esc(c.art)}">`:`<span class="fart" aria-hidden="true"></span>`}<span><b>${esc(it.title)}</b><small>${esc(it.singers.join(", ")||"")}</small></span><span class="fa">${c.url?`<button type="button" class="favplay" data-fplay="${esc(it.k)}">${favPlaying===it.k?"■ Stop":"▶ Play clip"}</button>`:""}${listenLink(c)}${wahBtn(it.song,true,true)}</span></li>`}).join("")}</ul></div>`).join("");
+  const shown=Object.keys(ERA_TILE).filter(g=>eras[g]&&(favEra==="all"||favEra===g));
+  $("favList").innerHTML=shown.map(g=>`<div class="favera"><h3><i style="background:${ERA_TILE[g][1].split(",")[1]}"></i>${esc(ERA_TILE[g][0])} <span>· ${eras[g]}</span></h3><ul>${items.filter(it=>it.era===g).sort((a,b)=>b.at-a.at).map(it=>{const c=cache[it.k]||{},pl=favPlaying===it.k;
+    const art=c.art?`<img alt="" loading="lazy" src="${esc(c.art)}">`:"";
+    return `<li>${c.url?`<button type="button" class="fart" data-fplay="${esc(it.k)}" aria-label="${pl?"Stop":"Play"} the preview of ${esc(it.title)}">${art}<b aria-hidden="true">${pl?"■":"▶"}</b></button>`:`<span class="fart" aria-hidden="true">${art}</span>`}<span class="tinfo"><b>${esc(it.title)}</b><small>${esc(it.film)} (${it.year})${it.singers.length?" · "+esc(it.singers.join(", ")):""}</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(it.song,true,true)}</li>`}).join("")}</ul></div>`).join("");
 }
+let favEra="all";
+const FAV_ERA={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
+function topVoice(items){const n={};for(const it of items)for(const s of it.singers)n[s]=(n[s]||0)+1;
+  const t=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];return t&&t[1]>=2?t:null}
+function favItems(){return Object.entries(favMap()).map(([k,m])=>{const s=songById(k);return {title:s?s.title:m.t,film:s?s.film:m.f,singers:s&&s.singers||[],at:m.at||0}}).sort((a,b)=>b.at-a.at)}
+async function listImage(name,items){
+  try{await Promise.all([document.fonts.load('400 52px "Yatra One"'),document.fonts.load('600 26px Poppins'),document.fonts.load('400 26px Poppins')])}catch(e){}
+  const c=document.createElement("canvas");c.width=600;c.height=1040;const x=c.getContext("2d");
+  x.beginPath();x.roundRect(0,0,600,1040,44);x.clip();
+  const g=x.createLinearGradient(0,0,300,1040);g.addColorStop(0,"#2a1e5a");g.addColorStop(1,"#c2185b");x.fillStyle=g;x.fillRect(0,0,600,1040);
+  x.fillStyle="#ffffff14";for(let i=0;i<40;i++){x.beginPath();x.arc((i*137)%600,(i*251)%1040,2+(i%3),0,7);x.fill()}
+  x.textAlign="center";x.fillStyle="#fff4e2";x.font="600 24px Poppins,system-ui,sans-serif";x.fillText(`${name.toUpperCase()}'S`.split("").join(String.fromCharCode(8202)),300,96);
+  x.font='400 60px "Yatra One",serif';x.fillStyle="#fff";x.fillText("Wah! Mixtape",300,170);
+  x.fillStyle="#ffb300";x.fillRect(250,196,100,4);
+  const top=items.slice(0,5);let y=262;x.textAlign="left";
+  const fit=(t,max,font)=>{x.font=font;if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"};
+  top.forEach((it,i)=>{x.fillStyle="#ffb300";x.font="600 30px Poppins,system-ui,sans-serif";x.fillText(String(i+1),56,y);
+    x.fillStyle="#fff";x.fillText(fit(it.title,450,"600 30px Poppins,system-ui,sans-serif"),96,y);
+    x.fillStyle="#ffffffbb";x.fillText(fit(it.film,450,"400 23px Poppins,system-ui,sans-serif"),96,y+34);
+    if(i<top.length-1){x.fillStyle="#ffffff26";x.fillRect(56,y+54,488,2)}y+=98});
+  x.textAlign="center";x.fillStyle="#ffffffdd";x.font="400 23px Poppins,system-ui,sans-serif";
+  const more=items.length-top.length,v=topVoice(items);
+  if(more>0){x.fillText(`+ ${more} more`,300,y-6);y+=26}
+  if(v){const top=y+6,h=118;x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.roundRect(60,top,480,h,24);x.fill();
+    x.strokeStyle="#ffb300";x.lineWidth=2;x.stroke();
+    x.fillStyle="#ffb300";x.font="600 19px Poppins,system-ui,sans-serif";x.fillText(`♪  MOST-LOVED VOICE · ${v[1]} SONGS  ♪`,300,top+38);
+    x.fillStyle="#fff";let px=40;x.font=`400 ${px}px "Yatra One",serif`;while(x.measureText(v[0]).width>440&&px>24){px-=1;x.font=`400 ${px}px "Yatra One",serif`}
+    x.fillText(v[0],300,top+86)}
+  const t="♫ Rediscover your favorites with filmiflashback.com";let px=22;x.font=`600 ${px}px Poppins,system-ui,sans-serif`;
+  while(x.measureText(t).width>500&&px>14){px-=.5;x.font=`600 ${px}px Poppins,system-ui,sans-serif`}
+  const w=Math.min(552,x.measureText(t).width+44);x.fillStyle="rgba(20,8,20,.45)";x.beginPath();x.roundRect(300-w/2,950,w,52,26);x.fill();x.fillStyle="#fff4e2";x.fillText(t,300,984);
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+async function shareList(){
+  const items=favItems(),pl=players()[me],btn=$("favShare");if(!items.length||!pl)return;
+  const url="https://www.filmiflashback.com",text=`🎶 My Wah! Mixtape on Filmi Flashback. How many of these do you know? ${url}`;
+  btn.disabled=true;
+  try{const blob=await listImage(pl.name,items),file=blob&&new File([blob],"filmi-flashback-wah-mixtape.png",{type:"image/png"});
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  finally{btn.disabled=false}
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+}
+$("favShare").addEventListener("click",shareList);
+$("favChips").addEventListener("click",e=>{const b=e.target.closest("[data-fera]");if(!b)return;favEra=b.dataset.fera;renderFavs()});
 document.addEventListener("click",e=>{
   const w=e.target.closest("[data-wah]");
   if(w){const k=w.dataset.wah,on=!isFav(k),s=songById(k),m=favMap()[k];
@@ -4625,7 +4693,7 @@ document.addEventListener("click",e=>{
     setFav(k,on,meta);if(on){w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}return}
   const pb=e.target.closest("[data-fplay]");
   if(pb){const k=pb.dataset.fplay,c=cache[k];if(favPlaying===k){stopFav();return}
-    stopFav();if(!c||!c.url)return;favAudio.src=c.url;favPlaying=k;pb.textContent="■ Stop";
+    stopFav();if(!c||!c.url)return;favAudio.src=c.url;favPlaying=k;favIcon(pb,true);
     favAudio.play().catch(()=>{stopFav()})}
 });
 favAudio.addEventListener("ended",stopFav);
