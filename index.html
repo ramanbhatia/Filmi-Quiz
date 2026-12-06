@@ -312,6 +312,24 @@ body:has(#setupView:not(.hide)) .howto,body:has(#signupView:not(.hide)) .howto{d
 body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{padding-top:10px}
 #setupView>.who:first-child{margin-top:4px}
 @media(max-width:600px){.howto{font-size:13px;margin-top:6px}}
+.story{position:fixed;inset:0;z-index:40;background:#120a10;overflow-y:auto;overscroll-behavior:contain}
+.story-img{position:sticky;top:0;height:min(56vh,480px);background:#120a10 center 28%/cover no-repeat}
+.story-img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 60%,#120a10cc)}
+.story-x{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:0;background:#000a;color:#fff;font-size:20px}
+.story-sheet{position:relative;margin:-60px auto 0;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 20px max(24px,env(safe-area-inset-bottom));max-width:720px;min-height:calc(44vh + 60px)}
+.story-grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.story-sheet small{font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.story-sheet h2{font:400 28px "Yatra One",serif;margin:2px 0 6px;text-align:left}
+.story-sheet>p{font-size:14.5px;line-height:1.5;margin:0 0 12px}
+.story-voices{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.story-voices span{font-weight:600;font-size:12.5px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px}
+.story-listen{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.story-listen>b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.story-li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;margin:7px 0}.story-li i{font-style:normal;font-size:20px;line-height:1;width:24px;text-align:center;flex:none}
+#storyPlay{width:100%}
+.story.hide{display:none}
+.tban{position:absolute;left:0;right:0;top:0;height:84px;z-index:1;background:none;border:0;padding:0;min-height:0;border-radius:0;cursor:pointer}
+.tban span{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font-weight:600;font-size:11.5px;border-radius:999px;padding:4px 10px}
+.tban:focus-visible{outline:3px solid #fff;outline-offset:-4px}
 </style>
 </head>
 <body>
@@ -445,6 +463,16 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
 <div class="botbar"><button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button><button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button></div>
 <div class="unlock hide" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlockLabel">
   <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button><button type="button" id="unlockShare" aria-label="Share this title"><span aria-hidden="true">↗</span> Share</button></div>
+</div>
+<div class="story hide" id="eraStory" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+  <div class="story-img" id="storyImg"></div>
+  <button type="button" class="story-x" id="storyClose" aria-label="Close">✕</button>
+  <div class="story-sheet"><div class="story-grab" aria-hidden="true"></div>
+    <small id="storyDates"></small><h2 id="storyTitle"></h2><p id="storyText"></p>
+    <div class="story-voices" id="storyVoices" aria-label="Voices of the era"></div>
+    <div class="story-listen"><b id="storyListenH">How we listened</b><div id="storyListen"></div></div>
+    <button type="button" class="start" id="storyPlay"></button><p class="note" id="storyMsg" role="status"></p>
+  </div>
 </div>
 <div class="modal hide" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about">
@@ -4238,6 +4266,22 @@ function drawEra(g){
   else{const tgt=i>=10?9:i-1,need=list[tgt].correct-list[i].correct+1;msg=`${need} more to pass <b>${esc(list[tgt].name)}</b> for #${tgt+1}`}
   $("lbNudgeText").innerHTML=msg;$("lbPlay").textContent=`Play ${lab} ›`;$("lbPlay").dataset.era=g;$("lbNudge").classList.remove("hide")}
 $("lbBack").addEventListener("click",drawOverall);
+// ---------- era stories ----------
+let storyOpener=null,storyEra=null;
+function openStory(g,opener){const d=ERA_STORY[g];if(!d)return;storyEra=g;storyOpener=opener||null;
+  $("storyImg").style.backgroundImage=`url(${d.img})`;
+  $("storyDates").textContent=d.dates;$("storyDates").style.color=d.accent;$("storyTitle").textContent=d.name;$("storyText").textContent=d.text;
+  $("storyVoices").innerHTML=d.voices.map(v=>`<span>${esc(v)}</span>`).join("");
+  $("storyListenH").style.color=d.accent;
+  $("storyListen").innerHTML=d.listen.map(([i,b,t])=>`<div class="story-li"><i aria-hidden="true">${i}</i><span><b>${esc(b)}</b> ${esc(t)}</span></div>`).join("");
+  $("storyPlay").textContent=`▶ Play ${d.play}`;$("storyMsg").textContent="";
+  $("eraStory").classList.remove("hide");$("eraStory").scrollTop=0;document.body.style.overflow="hidden";$("storyClose").focus()}
+function closeStory(){if($("eraStory").classList.contains("hide"))return;$("eraStory").classList.add("hide");document.body.style.overflow="";if(storyOpener&&storyOpener.focus)storyOpener.focus()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-story]");if(b){e.preventDefault();e.stopPropagation();openStory(b.dataset.story,b)}},true);
+$("storyClose").addEventListener("click",closeStory);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeStory()});
+$("storyPlay").addEventListener("click",()=>{const g=storyEra;storyOpener=null;closeStory();$("era").value=g;$("era").dispatchEvent(new Event("change"));$("startBtn").click()});
+
 $("lbPlay").addEventListener("click",()=>{const g=$("lbPlay").dataset.era;$("era").value=g;$("era").dispatchEvent(new Event("change"));start({era:g,btn:$("lbPlay"),msgEl:$("lbNote")})});
 function localRows(){return Object.values(players()).filter(p=>p.played>0).map(p=>({...p,bestStreak:p.bestStreak||0}))
   .sort((a,b)=>b.correct-a.correct||a.played-b.played||a.name.localeCompare(b.name)).slice(0,20)}
@@ -4638,11 +4682,17 @@ $("unlockShare").addEventListener("click",shareTitle);
 const ERA_ORDER=["gold","80s","90s","00s","10s","20s"];
 const eraLabel=g=>{const o=[...$("era").options].find(x=>x.value===g);return o?o.textContent:g};
 let carCards=[],carQuiet=false,carTimer=null,viewingTitle=false;
+var ERA_STORY={
+  gold:{img:"golden-era-poster.jpg",dates:"1950s–70s",name:"The Golden Era",accent:"#b8682c",play:"Golden Era",
+    text:"Hindi film music found its soul in these decades. Playback singing became an art form, a handful of voices sang for nearly every star, and films took song and dance to Kashmir's lakes and meadows.",
+    voices:["Lata Mangeshkar","Mohammed Rafi","Kishore Kumar","Asha Bhosle","Mukesh"],
+    listen:[["📻","Binaca Geetmala","on Radio Ceylon: Ameen Sayani's weekly countdown that families gathered round."],["💿","Gramophone records","spun the hits at home and at weddings."],["🎬","The cinema hall","was where you heard a new song first, often more than once."]]}
+};
 function titleCard(g,p){
   const c=groupCorrect(p,g),t=titleFor(g,c),n=(TITLES[g]||[]).find(x=>c<x.n),prev=t?t.n:0;
   const badge=t?(T=>`<button type="button" class="tbadge" data-title="${g}" style="background:${T[0]};color:${T[2]};border-color:${T[1]}" aria-label="View your ${esc(t.t)} card"><span aria-hidden="true">★</span> ${esc(t.t)}</button>`)(U_TIER[t.tier]):`<div class="tnone">No title yet</div>`;
   const next=n?`<div class="tnext">${n.n-c} more right answer${n.n-c===1?"":"s"} to</div><div class="tname">${esc(n.t)}</div><div class="tbar"><i style="width:${Math.max(3,Math.round((c-prev)/(n.n-prev)*100))}%"></i></div>`:`<div class="tnext">Top title reached. Wah!</div>`;
-  return `<div class="tc" data-g="${g}"><div class="tera">${esc(eraLabel(g))}</div>${badge}${next}</div>`;
+  return `<div class="tc" data-g="${g}">${ERA_STORY[g]?`<button type="button" class="tban" data-story="${g}" aria-label="Explore the ${esc(ERA_STORY[g].name)}"><span aria-hidden="true">ⓘ Explore the era</span></button>`:""}<div class="tera">${esc(eraLabel(g))}</div>${badge}${next}</div>`;
 }
 function renderTitles(){
   const p=players()[me];if(!p)return;
