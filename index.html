@@ -149,6 +149,9 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tcar::-webkit-scrollbar{display:none}
 .tc{flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px 14px;text-align:center}
 .tcar:has(.tc+.tc) .tc{flex-basis:86%}
+.tc{position:relative;overflow:hidden;padding-top:18px}
+.tc:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--era,var(--line))}
+.tc[data-g="gold"]{--era:#d08444}.tc[data-g="80s"]{--era:#c24a7a}.tc[data-g="90s"]{--era:#f06292}.tc[data-g="00s"]{--era:#4fa3c7}.tc[data-g="10s"]{--era:#c77dff}.tc[data-g="20s"]{--era:#2bb3a3}
 .tc.on{border-color:var(--gold)}
 .tera{font-size:13px;color:var(--muted)}
 .tbadge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:40px;padding:5px 16px;border-radius:999px;border:1.5px solid;font-weight:700;font-size:15px;transition:transform .15s}
@@ -4093,7 +4096,7 @@ function drawBoard(rows,meKey,note){
 }
 // ----- era leaderboards -----
 const LB={all:[],eras:null,era:null,saveNote:""},
-  ERA_TILE={gold:["Golden Era","#8a4a26,#d08444"],"80s":["80s","#5b1a6a,#c24a7a"],"90s":["90s","#c2185b,#f06292"],"00s":["2000s","#1f5f8b,#4fa3c7"],"10s":["2010s","#7b2cbf,#c77dff"],"20s":["2020s","#2a1e5a,#6a44ae"]};
+  ERA_TILE={gold:["Golden Era","#8a4a26,#d08444"],"80s":["80s","#5b1a6a,#c24a7a"],"90s":["90s","#c2185b,#f06292"],"00s":["2000s","#1f5f8b,#4fa3c7"],"10s":["2010s","#7b2cbf,#c77dff"],"20s":["2020s","#0f6e6e,#2bb3a3"]};
 function eraBoards(d){
   const dec2era={};for(const [g,v] of Object.entries(TITLE_GROUPS))for(const x of v.decades)dec2era[x]=g;
   const names={};for(const r of LB.all)names[r.key]=r;
