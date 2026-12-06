@@ -4397,9 +4397,9 @@ async function titleImage(t,label,who){
   x.font=`400 ${fs*2}px "Great Vibes","Brush Script MT",cursive`;
   x.fillStyle="rgba(30,7,24,.75)";x.fillText(t.t,305,160);
   x.lineWidth=1.6;x.strokeStyle=T[1];x.fillStyle=T[0];x.strokeText(t.t,300,154);x.fillText(t.t,300,154);
-  const pill=(y,h,txt,font)=>{x.font=font;const w=Math.min(560,x.measureText(txt).width+44);x.fillStyle="rgba(20,8,20,.55)";x.beginPath();x.roundRect(300-w/2,y,w,h,h/2);x.fill();x.fillStyle="#F4F1EA";x.fillText(txt,300,y+h/2+8)};
+  const pill=(y,h,txt,font)=>{x.font=font;let px=parseFloat(font.match(/(\d+(?:\.\d+)?)px/)[1]);while(x.measureText(txt).width>520&&px>14){px-=.5;x.font=font.replace(/\d+(?:\.\d+)?px/,px+"px")}const w=Math.min(564,x.measureText(txt).width+40);x.fillStyle="rgba(20,8,20,.55)";x.beginPath();x.roundRect(300-w/2,y,w,h,h/2);x.fill();x.fillStyle="#F4F1EA";x.fillText(txt,300,y+h/2+8)};
   pill(892,46,`${t.n} songs named from the ${label}`,"400 23px Poppins,system-ui,sans-serif");
-  pill(960,52,"♫ Rediscover yours at filmiflashback.com","600 23px Poppins,system-ui,sans-serif");
+  pill(960,52,"♫ Rediscover your favorite songs at filmiflashback.com","600 23px Poppins,system-ui,sans-serif");
   return new Promise(r=>c.toBlob(r,"image/png"));
 }
 async function shareTitle(){
