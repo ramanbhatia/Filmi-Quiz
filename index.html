@@ -4646,7 +4646,7 @@ function titleCard(g,p){
 }
 function renderTitles(){
   const p=players()[me];if(!p)return;
-  const e=$("era").value,owned=ERA_ORDER.filter(g=>TITLES[g]&&titleFor(g,groupCorrect(p,g)));
+  const e=$("era").value,owned=ERA_ORDER.filter(g=>TITLES[g]&&groupCorrect(p,g)>0);
   carCards=[...owned];if(TITLES[e]&&!owned.includes(e)&&(p.played||owned.length))carCards=ERA_ORDER.filter(g=>carCards.includes(g)||g===e);
   const car=$("titles"),msgEl=$("titleMsg");
   if(!carCards.length){car.innerHTML="";$("tdots").innerHTML="";car.classList.add("hide");msgEl.classList.remove("hide");
