@@ -70,7 +70,22 @@ label{font-size:14px;color:var(--muted);display:grid;gap:4px}
 select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 .start{background:var(--mag);color:#fff;width:100%;margin-top:16px;min-height:52px;font-size:18px}
 .msg{text-align:center;color:var(--muted);min-height:1.5em;margin-top:10px;font-size:14px}
-.end{text-align:center}.end .big{font:400 clamp(44px,10vw,72px)/1 "Yatra One",serif;color:var(--mag2)}
+.end{text-align:center}
+.fnote .verdict{font:400 clamp(28px,7vw,34px)/1.1 "Great Vibes",cursive;color:#8a5a12;margin:2px 0 0}
+.fnote .nc{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px auto 0;max-width:360px;padding:0;list-style:none}
+.fnote .nc li{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;line-height:1}
+.fnote .nc .C{background:#1f8a4c;color:#fff}
+.fnote .nc .W{background:#f3d2cc;color:#d84a4a;position:relative}
+.fnote .nc .W:after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:#d84a4a;transform:rotate(-40deg)}
+.fnote .nc .S{background:#efe2d3;color:#a08a74}
+.fnote .key{display:flex;justify-content:center;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.fnote .key b{font-weight:600}
+.fnote .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.fnote .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;color:var(--ink)}
+.fnote .chip.hot{background:#2a0f22;color:#fff4e2;border-color:#2a0f22}.fnote .chip.hot b{color:#ffb300}
+.fnote .chip.cold{border-style:dashed;color:var(--muted)}.fnote .chip.cold b{color:#c2185b}
+.fnote .chip.best{background:linear-gradient(135deg,#ffcf4a,#ff9f0a);border-color:#e08a00;color:#2a0f22}
+.fnote .small{font-size:12.5px;color:var(--muted);margin:8px 0 0}.end .big{font:400 clamp(44px,10vw,72px)/1 "Yatra One",serif;color:var(--mag2)}
 .hide{display:none}
 .wah{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 16px;min-height:44px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--ink);font-weight:700;font-size:14px;position:relative;white-space:nowrap}
 .wah:hover{background:color-mix(in srgb,var(--gold) 18%,transparent)}
@@ -366,7 +381,7 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
   <section id="endView" class="hide end">
     <p class="q">That's the end of the tape</p>
     <div class="big" id="final">0</div>
-    <p id="finalNote" class="msg"></p>
+    <div id="finalNote" class="fnote"></div>
     <div class="mcmp hide" id="mehfilCmp" aria-live="polite"></div>
     <div class="mshare" id="mehfilShare">
       <button class="start hide" id="mehfilBtn" type="button">🎶 Start a Mehfil</button>
@@ -376,7 +391,7 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
     </div>
     <div class="tapelist hide" id="tapeList">
       <h2>Songs on this tape</h2>
-      <p class="note">Loved one? Tap <b>Wah! Great Song!</b> to save it, or listen to the full song.</p>
+      <p class="note">Loved one? Tap <b>Wah!</b> to save it, or listen to the full song on Apple Music.</p>
       <ul id="tapeSongs"></ul>
       <button class="favlink" id="favOpen2" type="button"><span aria-hidden="true">✦</span> Open My Great Song! List</button>
     </div>
@@ -4135,9 +4150,23 @@ async function renderBoard(game){
     drawBoard(localRows(),me,"Couldn't reach the online leaderboard, so this shows players in this browser only. This game's score wasn't saved online.");
   }
 }
+function verdictFor(c,n){const f=n?c/n:0;
+  return f===1?"Ekdum perfect!":f>=.8?"Wah, ustaad!":f>=.6?"Bahut badhiya!":f>=.4?"Not bad, yaar":"Picture abhi baaki hai…"}
+function endedRun(){   // the streak the last miss or skip broke
+  const r=state.res||[],j=r.length-1;if(j<0||r[j]==="C")return 0;
+  let k=j-1,n=0;while(k>=0&&r[k]==="C"){n++;k--}
+  return k<0?n+(state.carried||0):n}
 function finalNote(){
-  const p=players()[me],s=p.streak||0,b=p.bestStreak||0;
-  $("finalNote").textContent=`Current streak: ${s} in a row`+(state.newBest&&b>0?" · new best streak!":` · best streak: ${b}`);
+  const p=players()[me],s=p.streak||0,b=p.bestStreak||0,r=state.res||[],n=Math.max(0,state.round);
+  const sym={C:["♪","right"],W:["♪","missed"],S:["𝄽","skipped"]};
+  let chips="",small="";
+  if(state.newBest&&b>0){chips+=`<span class="chip best">🏆 New best streak: <b>${b}</b> in a row!</span>`;small=s===b?"Keep it going on your next tape.":"";}
+  if(s>0&&!(state.newBest&&s===b)){chips+=`<span class="chip hot">🔥 <b>${s}</b> in a row</span>`;small="Keep it going on your next tape."}
+  if(s===0){const e=endedRun();chips+=e>0?`<span class="chip cold">💔 Streak ended at <b>${e}</b></span>`:`<span class="chip cold">No streak right now</span>`}
+  if(!state.newBest)chips+=`<span class="chip">★ Best streak ${b}</span>`;
+  $("finalNote").innerHTML=(n?`<p class="verdict">${verdictFor(state.correct,n)}</p>`:"")+
+    (r.length?`<ul class="nc" aria-label="${r.filter(x=>x==="C").length} right, ${r.filter(x=>x==="W").length} missed, ${r.filter(x=>x==="S").length} skipped">${r.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${sym[x][1]}">${sym[x][0]}</li>`).join("")}</ul>`:"")+
+    `<div class="chips">${chips}</div>`+(small?`<p class="small">${small}</p>`:"");
 }
 function finish(){
   clockRun(false);state.done=true;
