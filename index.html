@@ -139,6 +139,23 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lb tr.me td{background:color-mix(in srgb,var(--gold) 28%,transparent);font-weight:700}
 .lb .pct{color:var(--muted)}
 .lb .note{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+.champs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.champ{position:relative;border:0;border-radius:14px;padding:9px 9px 8px;color:#fff;text-align:left;min-height:78px;cursor:pointer;font:inherit;overflow:hidden;transition:opacity .2s}
+.champ small{display:block;font:600 10.5px Poppins,system-ui,sans-serif;opacity:.92;letter-spacing:.04em;text-transform:uppercase}
+.champ b{display:block;font:700 14px Poppins,system-ui,sans-serif;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.champ span{font-size:11px;opacity:.92}
+.champ:after{content:"♛";position:absolute;right:7px;top:5px;font-size:14px;color:#ffd27a}
+.champ.empty:after{content:none}
+.champs.picked .champ{opacity:.45}.champs.picked .champ.on{opacity:1;outline:3px solid var(--ink);outline-offset:2px}
+.champ:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:16px}
+.bh p{margin:0;font-weight:700;font-size:15px}
+.lbback{background:none;border:0;padding:4px 0;min-height:0;color:#c2185b;font:600 13px Poppins,system-ui,sans-serif;cursor:pointer}
+.lb tr.gap td{text-align:center;color:var(--muted);padding:2px;letter-spacing:.2em}
+.lbnudge{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:13px}
+.lbnudge.hide,.champs.hide,.lbback.hide{display:none}
+.lbnudge b{color:var(--gold)}
+.lbnudge button{background:none;border:0;color:inherit;font:600 13px Poppins,system-ui,sans-serif;padding:4px 0;min-height:0;cursor:pointer;white-space:nowrap}
 .botbar{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) 24px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .about-btn{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);min-height:42px;padding:0 14px;font-size:14px}
 .fb-btn{background:var(--ink);color:var(--bg);min-height:42px;padding:0 16px;font-size:14px}
@@ -365,8 +382,11 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
     </div>
     <div class="lb">
       <h2>Leaderboard</h2>
-      <table><thead><tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr></thead><tbody id="lbBody"></tbody></table>
+      <div class="champs hide" id="lbChamps" role="group" aria-label="Era champions"></div>
+      <div class="bh"><p id="lbTitle">All eras</p><button type="button" class="lbback hide" id="lbBack">‹ All eras</button></div>
+      <table><thead id="lbHead"><tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr></thead><tbody id="lbBody"></tbody></table>
       <p class="note" id="lbNote"></p>
+      <div class="lbnudge hide" id="lbNudge"><span id="lbNudgeText"></span><button type="button" id="lbPlay"></button></div>
     </div>
   </section>
 
@@ -4035,14 +4055,59 @@ function logAnswer(result){
 }
 const score=p=>{const pl=+p.played||0,c=+p.correct||0;return pl?`${c}/${pl}<span class="pct"> · ${Math.round(c/pl*100)}%</span>`:"—"};
 function drawBoard(rows,meKey,note){
+  $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr>`;
   $("lbBody").innerHTML=rows.length?rows.map((p,i)=>`<tr class="${keyOf(p.name,p.city)===meKey?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`).join(""):`<tr><td colspan="5">No scores yet.</td></tr>`;
   $("lbNote").textContent=note;
 }
+// ----- era leaderboards -----
+const LB={all:[],eras:null,era:null,saveNote:""},
+  ERA_TILE={gold:["Golden Era","#8a4a26,#d08444"],"80s":["80s","#5b1a6a,#c24a7a"],"90s":["90s","#c2185b,#f06292"],"00s":["2000s","#1f5f8b,#4fa3c7"],"10s":["2010s","#7b2cbf,#c77dff"],"20s":["2020s","#2a1e5a,#6a44ae"]};
+function eraBoards(d){
+  const dec2era={};for(const [g,v] of Object.entries(TITLE_GROUPS))for(const x of v.decades)dec2era[x]=g;
+  const names={};for(const r of LB.all)names[r.key]=r;
+  const out={};for(const g of Object.keys(ERA_TILE))out[g]={};
+  for(const r of d){const g=dec2era[r.decade];if(!g)continue;const k=r.name_key+"|"+r.city_key,n=names[k];if(!n)continue;
+    const o=out[g][k]||(out[g][k]={name:n.name,city:n.city,key:k,played:0,correct:0});o.played+=+r.played||0;o.correct+=+r.correct||0}
+  for(const g in out)out[g]=Object.values(out[g]).filter(r=>r.played>0).sort((a,b)=>b.correct-a.correct||a.played-b.played||a.name.localeCompare(b.name));
+  return out}
+function boardRows(list,cells){   // top 10, plus your own row if you're further down
+  const i=list.findIndex(r=>r.key===me),top=list.slice(0,10).map((r,j)=>cells(r,j));
+  if(i>=10)top.push(`<tr class="gap" aria-hidden="true"><td colspan="5">• • •</td></tr>`,cells(list[i],i));
+  return top.join("")||`<tr><td colspan="5">No scores yet.</td></tr>`}
+function drawOverall(){
+  LB.era=null;$("lbTitle").textContent="All eras";$("lbBack").classList.add("hide");$("lbChamps").classList.remove("picked");
+  document.querySelectorAll("#lbChamps .champ").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")});
+  $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr>`;
+  $("lbBody").innerHTML=boardRows(LB.all,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`);
+  $("lbNote").textContent=LB.saveNote||"Top 10 players everywhere, totals across all their games. Tap an era above to see its top 10.";
+  $("lbNudge").classList.add("hide")}
+function drawChamps(){
+  const box=$("lbChamps");if(!LB.eras){box.classList.add("hide");return}
+  box.innerHTML=Object.entries(ERA_TILE).map(([g,[lab,grad]])=>{const c=LB.eras[g][0];
+    return `<button type="button" class="champ${c?"":" empty"}" data-era="${g}" aria-pressed="false" style="background:linear-gradient(135deg,${grad})"><small>${lab}</small>${c?`<b>${esc(c.name)}</b><span>${c.correct} song${c.correct===1?"":"s"}</span>`:`<b>No champion yet</b><span>Be the first</span>`}</button>`}).join("");
+  box.classList.remove("hide");
+  document.querySelectorAll("#lbChamps .champ").forEach(b=>b.addEventListener("click",()=>{const g=b.dataset.era;if(LB.era===g)drawOverall();else drawEra(g)}));
+  if(LB.era)drawEra(LB.era)}
+function drawEra(g){
+  if(!LB.eras)return;LB.era=g;const list=LB.eras[g],lab=ERA_TILE[g][0],grp=TITLE_GROUPS[g];
+  $("lbTitle").textContent=`${lab} · Top 10`;$("lbBack").classList.remove("hide");$("lbChamps").classList.add("picked");
+  document.querySelectorAll("#lbChamps .champ").forEach(b=>{const on=b.dataset.era===g;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">% right</th></tr>`;
+  $("lbBody").innerHTML=boardRows(list,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${p.correct}</td><td class="n">${Math.round(p.correct/p.played*100)}%</td></tr>`);
+  const span=(grp.name.match(/\((.*)\)/)||[,grp.name])[1];
+  $("lbNote").textContent=`Ranked by correct answers on ${span} songs. % right is correct out of songs played.`;
+  const i=list.findIndex(r=>r.key===me);let msg="";
+  if(i<0)msg=`You're not on the ${lab} board yet.`;
+  else if(i===0)msg=`You're the ${lab} champion!`;
+  else{const tgt=i>=10?9:i-1,need=list[tgt].correct-list[i].correct+1;msg=`${need} more to pass <b>${esc(list[tgt].name)}</b> for #${tgt+1}`}
+  $("lbNudgeText").innerHTML=msg;$("lbPlay").textContent=`Play ${lab} ›`;$("lbPlay").dataset.era=g;$("lbNudge").classList.remove("hide")}
+$("lbBack").addEventListener("click",drawOverall);
+$("lbPlay").addEventListener("click",()=>{const g=$("lbPlay").dataset.era;$("era").value=g;$("era").dispatchEvent(new Event("change"));start({era:g,btn:$("lbPlay"),msgEl:$("lbNote")})});
 function localRows(){return Object.values(players()).filter(p=>p.played>0).map(p=>({...p,bestStreak:p.bestStreak||0}))
   .sort((a,b)=>b.correct-a.correct||a.played-b.played||a.name.localeCompare(b.name)).slice(0,20)}
 async function renderBoard(game){
   if(!online()){drawBoard(localRows(),me,"Totals across all games played in this browser.");return}
-  drawBoard([],me,"Loading the leaderboard…");$("lbBody").innerHTML="";
+  drawBoard([],me,"Loading the leaderboard…");$("lbBody").innerHTML="";$("lbChamps").classList.add("hide");$("lbNudge").classList.add("hide");LB.era=null;$("lbBack").classList.add("hide");$("lbTitle").textContent="All eras";
   const all=players(),p=all[me];
   try{
     let saveNote="";
@@ -4061,9 +4126,11 @@ async function renderBoard(game){
       if(res&&res.current_streak!=null){p.streak=res.current_streak;p.bestStreak=Math.max(p.bestStreak||0,res.best_streak);store("filmiPlayers",all);showWho();finalNote()}
     }
     let rows;
-    try{rows=await sb("players?select=name,city,songs_played,songs_correct,best_streak&order=songs_correct.desc,songs_played.asc,name.asc&limit=20")}
-    catch(e){rows=await sb("players?select=name,city,songs_played,songs_correct&order=songs_correct.desc,songs_played.asc,name.asc&limit=20")}
-    drawBoard(rows.map(r=>({name:r.name,city:r.city,played:r.songs_played,correct:r.songs_correct,bestStreak:r.best_streak})),me,saveNote||"Top 20 players everywhere, totals across all their games.");
+    try{rows=await sb("players?select=name,city,name_key,city_key,songs_played,songs_correct,best_streak&songs_played=gt.0&order=songs_correct.desc,songs_played.asc,name.asc&limit=5000")}
+    catch(e){rows=await sb("players?select=name,city,name_key,city_key,songs_played,songs_correct&songs_played=gt.0&order=songs_correct.desc,songs_played.asc,name.asc&limit=5000")}
+    LB.all=rows.map(r=>({name:r.name,city:r.city,key:r.name_key+"|"+r.city_key,played:r.songs_played,correct:r.songs_correct,bestStreak:r.best_streak}));
+    LB.saveNote=saveNote;LB.eras=null;drawOverall();
+    sb("player_decades?select=name_key,city_key,decade,played,correct&played=gt.0&limit=20000").then(d=>{LB.eras=eraBoards(d);drawChamps();if(LB.era)drawEra(LB.era)}).catch(()=>{});
   }catch(e){
     drawBoard(localRows(),me,"Couldn't reach the online leaderboard, so this shows players in this browser only. This game's score wasn't saved online.");
   }
