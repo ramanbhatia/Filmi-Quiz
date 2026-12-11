@@ -139,6 +139,7 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 .signup{max-width:420px;margin:24px auto 0;display:grid;gap:14px}
 .signup h2,.lb h2{font:400 clamp(24px,4vw,30px)/1.15 "Yatra One",serif;margin:0;text-align:center}
 .signup p{margin:0;text-align:center;color:var(--muted)}
+.signup p.returning{font-size:13px;margin-top:-4px}
 input[type=text]{font:16px Poppins;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;width:100%}
 input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .err{color:var(--mag2);font-size:14px;min-height:1.2em;margin:0;text-align:center}
@@ -357,11 +358,12 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main{paddi
   <section id="signupView" class="hide">
     <form class="signup" id="signupForm" novalidate onsubmit="return false">
       <h2>Who's playing?</h2>
-      <p>Sign up to get on the leaderboard.</p>
-      <label>First name<input type="text" id="firstName" autocomplete="given-name" maxlength="30" required></label>
-      <label>City<input type="text" id="city" autocomplete="address-level2" maxlength="40" required></label>
+      <p>No email, no password. Just your first name and city for the leaderboard.</p>
+      <label>First name<input type="text" id="firstName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label>
+      <label>City<input type="text" id="city" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>
       <p class="err" id="signupErr" role="alert"></p>
-      <button class="start" type="submit">Let's play</button>
+      <button class="start" type="submit">Start a tape</button>
+      <p class="returning">Played before? Use the same name and city to pick up where you left off.</p>
     </form>
   </section>
 
@@ -4898,7 +4900,7 @@ $("fbForm").addEventListener("submit",async e=>{e.preventDefault();
   finally{$("fbSend").disabled=false;$("fbSend").textContent="Send"}
 });
 function nameProblem(n,c){if(!n||!c)return "Please enter your first name and city.";
-  if(!labelOK(n,30)||!labelOK(c,40))return "Please use a real first name and city: letters only, no numbers, symbols or links.";return ""}
+  if(!labelOK(n,30)||!labelOK(c,40))return "Just letters, please, like Priya and Pune.";return ""}
 function addPlayer(n,c){const all=players(),k=keyOf(n,c);
   if(!all[k])all[k]={name:n,city:c,played:0,correct:0,games:0,streak:0,bestStreak:0};
   store("filmiPlayers",all);me=k;store("filmiCurrent",k);showWho();refreshDecades();refreshFavs();refreshMehfils()}
@@ -4906,6 +4908,7 @@ $("signupForm").addEventListener("submit",e=>{e.preventDefault();
   const n=$("firstName").value.trim(),c=$("city").value.trim(),bad=nameProblem(n,c);
   $("signupErr").textContent=bad;if(bad)return;
   addPlayer(n,c);show("setupView")});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="firstName"||e.target.id==="mName")){e.preventDefault();$(e.target.id==="firstName"?"city":"mCity").focus()}});
 $("switchBtn").addEventListener("click",()=>{$("firstName").value="";$("city").value="";show("signupView");$("firstName").focus()});
 // Remember the player's last tape settings (era, question type, songs, clip length) across games and visits
 const PREF_KEYS=["era","mode","rounds","len"];
@@ -5114,7 +5117,7 @@ function renderInvite(ask){
     <h2><span aria-hidden="true">🎶</span> ${esc(m.starter_name)} invited you to a Mehfil!</h2>
     <p>Listen to ${m.n} songs from ${esc(eraFrom(m.era))}. How many can you identify?</p>
     ${st?`<div><p class="mgot">${esc(m.starter_name)} got</p><div class="mbig">${st.score}/${m.n}</div></div>`:""}
-    ${ask?`<label>First name<input type="text" id="mName" autocomplete="given-name" maxlength="30" required></label><label>City<input type="text" id="mCity" autocomplete="address-level2" maxlength="40" required></label>`
+    ${ask?`<label>First name<input type="text" id="mName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label><label>City<input type="text" id="mCity" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>`
       :`<p class="mwho">Playing as <b>${esc(p.name)}</b> · ${esc(p.city)}<br><button class="link" type="button" id="mSwitch">Not you? Switch player</button></p>`}
     <p class="mpriv">Your name, city and score will be shared with this Mehfil.</p>
     <p class="err" id="mErr" role="alert"></p>
