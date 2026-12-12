@@ -477,7 +477,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <p class="err" id="gErr" role="alert"></p>
       <button class="start" type="submit" id="gGo">Save my score</button>
       <button class="btn2 wide" type="button" id="gMehfil">🎶 Save and start a Mehfil</button>
-      <p class="returning" id="gMehfilHelp">Invite friends to play these same songs and see how everyone scores.</p>
+      <p class="returning" id="gMehfilHelp">Invite friends to play these same songs and see how many they remember.</p>
       <p class="returning">Played before? Use the same name and city to add this tape to your score.</p>
     </form>
     <div class="mshare" id="mehfilShare">
@@ -5436,7 +5436,7 @@ function mehfilResults(){
   const st=state,n=st.qlog.length,can=online()&&n>0&&!isGuest();
   $("mehfilBtn").classList.toggle("hide",!can);$("mehfilHelp").classList.toggle("hide",!can);
   $("mehfilBtn").textContent=mBtnLabel(st);$("mehfilBtn").disabled=false;
-  $("mehfilHelp").textContent=n===1?"Invite friends to play this same song and see how everyone scores":`Invite friends to play these same ${n} songs and see how everyone scores`;
+  $("mehfilHelp").textContent=n===1?"Invite friends to play this same song and see if they remember it":"Invite friends to play these same songs and see how many they remember";
   $("mehfilOk").textContent="";$("mehfilOk").classList.remove("bad");
   $("mehfilCmp").classList.add("hide");$("mehfilCmp").innerHTML="";
   if(st.mehfil)mehfilPlayed(st);
