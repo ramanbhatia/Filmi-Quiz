@@ -5411,8 +5411,14 @@ function markSeen(code,n){const s=mSeen();s[code]=n;store("filmiMehfilSeen",s)}
 function mDays(t){const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
 const mAgo=t=>{const d=mDays(t);return d<=0?"today":d===1?"yesterday":d+" days ago"};
 const mDate=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
-function mShareText(name,era,results,code){const r=String(results),n=r.length;
-  return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you grew up with. How many can you name?\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
+// ----- Mehfil countdown -----
+function mLeft(exp){const t=Date.parse(exp);if(!t)return "";const ms=t-Date.now();
+  if(ms<=0)return "Closed";const h=ms/36e5;if(h<1)return "Ends in under an hour";if(h<24)return `Ends in ${Math.floor(h)} hour${Math.floor(h)===1?"":"s"}`;
+  const d=Math.floor(h/24);return `Ends in ${d} day${d===1?"":"s"}`}
+function mPlayBy(exp){const t=Date.parse(exp)||Date.now()+7*864e5;
+  return new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}
+function mShareText(name,era,results,code,exp){const r=String(results),n=r.length;
+  return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you grew up with. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
 function noteQ(r){if(!state||!state.q||!state.song||!state.qlog)return;
   state.qlog.push({id:Number(state.song.id),kind:state.q.kind,prompt:state.q.prompt,options:state.q.options.slice(),answer:state.q.answer,
     offset:Math.min(60,Math.max(0,Math.round((+state.offset||0)*10)/10))});state.res.push(r)}
@@ -5509,10 +5515,11 @@ function mTitle(m){const era=ERA_NAME[m.era]||"",base=m.mine?`Your ${era} Mehfil
   const twin=mList.some(o=>o.code!==m.code&&o.era===m.era&&keyOf(o.starter_name,o.starter_city)===keyOf(m.starter_name,m.starter_city));
   return twin?base+" · "+mDate(m.created_at):base}
 function mSub(m){const n=m.n,k=+m.plays_count||0;
-  if(m.mine&&k<=1)return `Sent ${mAgo(m.created_at)} · Waiting for friends to play`;
+  if(m.mine&&k<=1)return `Sent ${mAgo(m.created_at)} · Waiting for friends to play`+(mLeft(m.expires_at)?" · "+mLeft(m.expires_at):"");
   const who=m.mine?`${k-1} friend${k-1===1?"":"s"} played`:`${k} players`;
   let top="";if(m.top)top=+m.top_count>1?`Tied at the top with ${m.top.score}/${n}`:`${isMe(m.top.name,m.top.city)?"You top":m.top.name+" tops"} with ${m.top.score}/${n}`;
-  return who+(top?" · "+top:"")}
+  const left=mLeft(m.expires_at);
+  return who+(top?" · "+top:"")+(left?" · "+left:"")}
 function mNew(m){const s=mSeen()[m.code];return s==null?0:Math.max(0,(+m.plays_count||0)-s)}
 function mCard(m){const nw=mNew(m);
   return `<button type="button" class="mcard" data-mopen="${esc(m.code)}"><b><span aria-hidden="true">🎶</span> ${esc(mTitle(m))}</b><small>${esc(mSub(m))}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span aria-hidden="true">›</span></span></button>`}
@@ -5543,6 +5550,7 @@ function renderDetail(){
   const {m,plays,vs}=mDet,n=m.n,mine=isMe(m.starter_name,m.starter_city),meRow=plays.find(x=>isMe(x.name,x.city)),k=plays.length;
   const title=mine?`Your ${ERA_NAME[m.era]||""} Mehfil`:`${m.starter_name}'s ${ERA_NAME[m.era]||""} Mehfil`;
   const sub=mine?(k<=1?`Sent ${mAgo(m.created_at)} · Waiting for friends to play`:`Sent ${mAgo(m.created_at)} · ${k-1} friend${k-1===1?"":"s"} played`):`Started ${mAgo(m.created_at)} · ${k} players`;
+  const subL=mLeft(m.expires_at)?`${sub} · ${mLeft(m.expires_at)}`:sub;
   const rows=plays.map((x,i)=>{const r=1+plays.filter(y=>y.score>x.score).length,self=isMe(x.name,x.city);
     const inner=`<span class="mrank">${r<=3?["🥇","🥈","🥉"][r-1]:r}</span><span>${esc(x.name)} <span class="mcity">· ${esc(x.city)}</span>${self?" <span class=\"mcity\">(you)</span>":""}</span><span class="msc">${x.score}/${n}</span>`;
     const cell=self||!meRow?`<div class="mrow">${inner}<span></span></div>`:`<button type="button" data-mvs="${i}" aria-expanded="${vs===i}">${inner}<span class="mgo" aria-hidden="true">›</span><span class="sr-only">Compare with ${esc(x.name)}</span></button>`;
@@ -5552,7 +5560,7 @@ function renderDetail(){
     cmp=`<div class="mvsbox" id="mVsBox"><h3>You vs ${esc(o.name)} · ${meRow.score}–${o.score}</h3><table class="mrows"><thead><tr><th>Song</th><th>You</th><th>${esc(o.name)}</th></tr></thead><tbody>`+
       m.questions.map((q,i)=>{const x=a[i]||"X",y=b[i]||"X",s=songById(q.id);
         return `<tr class="${x!==y?"dif":""}"><td>${i+1}. ${esc(s?s.title:q.answer)}<small>${s?esc(s.film)+" · "+s.year:""}</small></td><td class="mk ${x}"><span aria-hidden="true">${MARK[x]}</span><span class="sr-only">${MARK_SR[x]}</span></td><td class="mk ${y}"><span aria-hidden="true">${MARK[y]}</span><span class="sr-only">${MARK_SR[y]}</span></td></tr>`}).join("")+`</tbody></table></div>`}
-  $("mehfilDetail").innerHTML=backBtn+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(sub)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
+  $("mehfilDetail").innerHTML=backBtn+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(subL)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
     (meRow&&k>1?`<p class="mtip">Tap a name to compare song by song</p>`:"")+cmp+
     (mine&&meRow?`<button class="start" type="button" data-msend>🎶 Invite more friends</button>`:"")+
     `<button class="btn2 wide" type="button" data-manother>${m.era==="all"?"▶ Play a new Mixtape":`▶ Play a new ${ERA_NAME[m.era]||""} tape`}</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`;
@@ -5567,7 +5575,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.mvs!=null){const i=+t.dataset.mvs;mDet.vs=mDet.vs===i?null:i;renderDetail();
     const f=document.querySelector(`[data-mvs="${i}"]`);if(f)f.focus();const b=$("mVsBox");if(b)try{b.scrollIntoView({block:"nearest"})}catch(_){}return}
   if(t.hasAttribute("data-msend")){const p=meP(),r=mDet.plays.find(x=>isMe(x.name,x.city));if(!p||!r)return;
-    if(await mShare(mShareText(p.name,mDet.m.era,r.results,mDet.m.code))!=="aborted"){const ok=$("mDetOk");if(ok)ok.textContent="Sent! You'll see their scores here."}return}
+    if(await mShare(mShareText(p.name,mDet.m.era,r.results,mDet.m.code,mDet.m.expires_at))!=="aborted"){const ok=$("mDetOk");if(ok)ok.textContent="Sent! You'll see their scores here."}return}
   if(t.hasAttribute("data-manother")){const m=mDet.m;$("era").value=m.era;
     start({era:m.era,mode:m.mode,len:m.clip_len,total:m.n,exclude:m.questions.map(q=>q.id),btn:t,msgEl:$("mDetErr")})}
 });
@@ -5588,7 +5596,7 @@ function renderInvite(ask){
   const m=mInv,p=meP(),st=m.plays.find(x=>isStarter(m,x));
   $("mehfilView").innerHTML=`<form class="minvc" id="mForm" novalidate onsubmit="return false">
     <h2><span aria-hidden="true">🎶</span> ${esc(m.starter_name)} invited you to a Mehfil!</h2>
-    <p>Listen to ${m.n} songs from ${esc(eraFrom(m.era))}. How many can you identify?</p>
+    <p>Listen to ${m.n} songs from ${esc(eraFrom(m.era))}. How many can you identify?${m.expires_at?` <b>Play by ${esc(mPlayBy(m.expires_at))}.</b>`:""}</p>
     ${st?`<div><p class="mgot">${esc(m.starter_name)} got</p><div class="mbig">${st.score}/${m.n}</div></div>`:""}
     ${ask?`<label>First name<input type="text" id="mName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label><label>City<input type="text" id="mCity" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>`
       :`<p class="mwho">Playing as <b>${esc(p.name)}</b> · ${esc(p.city)}<br><button class="link" type="button" id="mSwitch">Not you? Switch player</button></p>`}
