@@ -334,12 +334,13 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main,body:
 
 .home{max-width:520px;margin:4px auto 0;display:grid;gap:12px;text-align:center}
 .hero-win{overflow:hidden;border-radius:18px;border:3px solid var(--gold);background:#2a0f22;aspect-ratio:1.75/1;margin:0 -6px}
-.hero-strip{display:flex;width:700%;height:100%;animation:heroSlide 20.4s cubic-bezier(.65,0,.35,1) infinite}
-.hs{margin:0;position:relative;width:calc(100%/7);height:100%}
+.hero-strip{position:relative;width:100%;height:100%}
+.hs{margin:0;position:absolute;inset:0;transform:translateX(100%);animation:heroSlide 20.4s infinite both;will-change:transform}
+.hs:nth-child(1){animation-delay:-0.7s}.hs:nth-child(2){animation-delay:2.7s}.hs:nth-child(3){animation-delay:6.1s}.hs:nth-child(4){animation-delay:9.5s}.hs:nth-child(5){animation-delay:12.9s}.hs:nth-child(6){animation-delay:16.3s}
 .hs img{width:100%;height:100%;object-fit:cover;display:block}
 .hs figcaption{position:absolute;left:12px;bottom:12px;background:#2a0f22d9;color:#fff4e2;font-size:14px;padding:5px 12px;border-radius:999px}
 .hs figcaption b{color:var(--gold)}
-@keyframes heroSlide{0.00%,13.24%{transform:translateX(-0.0000%)}16.67%,29.90%{transform:translateX(-14.2857%)}33.33%,46.57%{transform:translateX(-28.5714%)}50.00%,63.24%{transform:translateX(-42.8571%)}66.67%,79.90%{transform:translateX(-57.1429%)}83.33%,96.57%{transform:translateX(-71.4286%)}100%{transform:translateX(-85.7143%)}}
+@keyframes heroSlide{0%{transform:translateX(100%);animation-timing-function:cubic-bezier(.65,0,.35,1)}3.431%{transform:none}16.667%{transform:none;animation-timing-function:cubic-bezier(.65,0,.35,1)}20.098%{transform:translateX(-100%);animation-timing-function:steps(1,end)}20.1%,100%{transform:translateX(100%)}}
 .hero-line{margin:4px 0 0;font:400 clamp(24px,6.4vw,32px)/1.2 "Yatra One",serif;text-wrap:balance}
 .hero-line span{display:inline-block;opacity:0;transform:translateY(10px);animation:heroIn .7s ease-out forwards}
 .hero-line .hl2{animation-delay:.9s;color:var(--mag)}
@@ -352,7 +353,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .gsave{max-width:420px;margin:18px auto 6px;display:grid;gap:12px;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:18px}
 .gsave h2{font:400 26px/1.15 "Yatra One",serif;margin:0;text-align:center}.gsave>p{margin:0;text-align:center;color:var(--muted)}.gsave .start{margin-top:4px}
 .gsave label{display:grid;gap:6px;font-weight:600;text-align:left}.gsave .returning{font-size:13px}
-@media (prefers-reduced-motion:reduce){.hero-strip{animation:none}.hero-line span{animation:none;opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hs{animation:none}.hs:first-child{transform:none}.hero-line span{animation:none;opacity:1;transform:none}}
 
 .epick{display:grid;gap:12px;margin-top:4px}.epick.hide{display:none}
 .epick h2{font:400 26px/1.15 "Yatra One",serif;margin:0}
@@ -398,7 +399,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 
   <section id="signupView" class="hide">
     <div class="home" id="homeIntro">
-      <div class="hero-win" role="img" aria-label="Six eras of Bollywood songs, from the Golden Era to the Reels Era"><div class="hero-strip"><figure class="hs"><img src="hero-gold.jpg" alt="" width="800" height="457"><figcaption><b>Golden Era</b> 1950s–70s</figcaption></figure><figure class="hs"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Disco Era</b> 1980s</figcaption></figure><figure class="hs"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Romance Era</b> 1990s</figcaption></figure><figure class="hs"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Multiplex Era</b> 2000s</figcaption></figure><figure class="hs"><img src="hero-10s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Streaming Era</b> 2010s</figcaption></figure><figure class="hs"><img src="hero-20s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Reels Era</b> 2020s</figcaption></figure><figure class="hs"><img src="hero-gold.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Golden Era</b> 1950s–70s</figcaption></figure></div></div>
+      <div class="hero-win" role="img" aria-label="Six eras of Bollywood songs, from the Golden Era to the Reels Era"><div class="hero-strip"><figure class="hs"><img src="hero-gold.jpg" alt="" width="800" height="457"><figcaption><b>Golden Era</b> 1950s–70s</figcaption></figure><figure class="hs"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Disco Era</b> 1980s</figcaption></figure><figure class="hs"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Romance Era</b> 1990s</figcaption></figure><figure class="hs"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Multiplex Era</b> 2000s</figcaption></figure><figure class="hs"><img src="hero-10s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Streaming Era</b> 2010s</figcaption></figure><figure class="hs"><img src="hero-20s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Reels Era</b> 2020s</figcaption></figure></div></div>
       <p class="hero-eye" id="heroEye">GOLDEN ERA <span aria-hidden="true">→</span> TODAY'S REELS</p>
       <p class="hero-line"><span class="hl2">Rediscover the songs you grew up with</span></p>
       <p class="hero-how">Hear a few seconds, then name the film.</p>
