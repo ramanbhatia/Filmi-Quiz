@@ -367,6 +367,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .gsave.hide{display:none}
 .lbsub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}#lbSave:empty{display:none}#lbSave{text-align:center}
 .lbpriv{text-align:center;color:var(--muted);font-size:12.5px;margin:2px 0 0}
+#mEndErr:empty{display:none}
 </style>
 </head>
 <body>
@@ -5587,7 +5588,7 @@ async function openInvite(code){
   let m;try{m=online()?await sb("rpc/get_mehfil",{p_code:code}):undefined}catch(e){m=/HTTP 404/.test(e.message)?null:undefined}
   if(m===undefined){box.innerHTML=`<div class="minvc"><h2>Couldn't load the Mehfil</h2><p>Check your internet connection and try again.</p><button class="start" type="button" id="mRetry">Try again</button><button class="link" type="button" data-mhome>Go to Filmi Flashback</button></div>`;
     $("mRetry").addEventListener("click",()=>openInvite(code));return}
-  if(!m){box.innerHTML=`<div class="minvc"><h2>Mehfil not found</h2><p>That Mehfil has ended or the link isn't right.</p><button class="start" type="button" data-mhome>Play Filmi Flashback</button></div>`;return}
+  if(!m)return mEnded(code,box);
   m.qById=Object.fromEntries(m.questions.map(q=>[String(q.id),q]));mInv=m;
   if(meP()&&m.plays.some(x=>isMe(x.name,x.city))){showWho();refreshMehfils();return openDetail(m.code,m)}
   renderInvite(!meP());
@@ -5676,6 +5677,22 @@ async function saveGuest(withMehfil){
   $("guestSave").classList.add("hide");$("againBtn").textContent="Play a new tape";mehfilResults();
   const saved=renderBoard(gm);
   if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
+}
+
+// ----- a Mehfil link that has ended: offer a tape from the same era -----
+async function mEnded(code,box){
+  let e=null;try{e=await sb("rpc/mehfil_ended",{p_code:code})}catch(x){}
+  const era=e&&ERA_NAME[e.era]&&e.era!=="all"?e.era:null,name=era?ERA_NAME[era]:"";
+  box.innerHTML=`<div class="minvc"><h2><span aria-hidden="true">🎶</span> This Mehfil has ended</h2>`+
+    (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[e.era]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 7 days.</p>`:`<p>Mehfils stay open for 7 days, so this link no longer works.</p>`)+
+    (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶ Play a ${esc(name)} tape</button>`:"")+
+    `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`;
+  const home=()=>{if(meP()&&!isGuest())return signIn();me=null;$("signupView").classList.remove("signin");show("signupView");openEraPick()};
+  $("mEndHome").addEventListener("click",home);
+  if(era)$("mEndPlay").addEventListener("click",()=>{const b=$("mEndPlay");
+    if(meP()&&!isGuest()){$("era").value=era;$("era").dispatchEvent(new Event("change"));start({era,btn:b,msgEl:$("mEndErr")})}
+    else{const all=players();if(!all[GUEST]){all[GUEST]={name:"Guest",city:"",played:0,correct:0,games:0,streak:0,bestStreak:0};guestGame=null;store("filmiPlayers",all)}
+      me=GUEST;start({era,mode:"film",len:15,btn:b,msgEl:$("mEndErr")})}});
 }
 
 }
