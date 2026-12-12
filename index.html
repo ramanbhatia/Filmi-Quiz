@@ -140,11 +140,6 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 .signup h2,.lb h2{font:400 clamp(24px,4vw,30px)/1.15 "Yatra One",serif;margin:0;text-align:center}
 .signup p{margin:0;text-align:center;color:var(--muted)}
 .signup p.returning{font-size:13px;margin-top:-4px}
-input[type=text].pin{width:150px;justify-self:start;text-align:center;font-size:24px;font-weight:700;letter-spacing:.45em;padding:0 0 0 .45em;-webkit-text-security:disc}
-.pinhint{font-size:12.5px;color:var(--muted)}
-.pingate{position:fixed;inset:0;z-index:25;background:#2a0f22cc;display:flex;align-items:center;justify-content:center;padding:16px}.pingate.hide{display:none}
-.pgcard{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:22px 20px;max-width:380px;width:100%;display:grid;gap:12px;text-align:center;justify-items:center}
-.pgcard h2{font:400 26px/1.15 "Yatra One",serif;margin:0}.pgcard p{margin:0;color:var(--muted)}.pgcard .start{width:100%}.pgcard .pghelp{font-size:13px}.pgcard input.pin{justify-self:center}.pgcard .pghelp .link{min-height:0;padding:0;vertical-align:baseline}
 input[type=text]{font:16px Poppins;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;width:100%}
 input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .err{color:var(--mag2);font-size:14px;min-height:1.2em;margin:0;text-align:center}
@@ -363,13 +358,12 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main,body:
   <section id="signupView" class="hide">
     <form class="signup" id="signupForm" novalidate onsubmit="return false">
       <h2>Who's playing?</h2>
-      <p>No email needed. Just your first name, city and a 4-digit PIN.</p>
+      <p>No email, no password. Just your first name and city for the leaderboard.</p>
       <label>First name<input type="text" id="firstName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label>
-      <label>City<input type="text" id="city" autocomplete="address-level2" autocapitalize="words" enterkeyhint="next" maxlength="40" required></label>
-      <label>4-digit PIN<input type="text" id="pin" class="pin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" enterkeyhint="go" required><small class="pinhint">Pick any 4 digits. You'll need them to play on another phone.</small></label>
+      <label>City<input type="text" id="city" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>
       <p class="err" id="signupErr" role="alert"></p>
-      <button class="start" type="submit" id="signupGo">Start a tape</button>
-      <p class="returning">Played before? Use the same name, city and PIN to pick up where you left off.</p>
+      <button class="start" type="submit">Start a tape</button>
+      <p class="returning">Played before? Use the same name and city to pick up where you left off.</p>
     </form>
   </section>
 
@@ -468,17 +462,6 @@ body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main,body:
     <div id="favList"></div>
   </section>
 </main>
-<div class="pingate hide" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pgTitle">
-  <form class="pgcard" id="pgForm" novalidate onsubmit="return false">
-    <h2 id="pgTitle">Enter your PIN</h2>
-    <p id="pgText"></p>
-    <input type="text" id="pgPin" class="pin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" enterkeyhint="go" aria-label="4-digit PIN">
-    <p class="err" id="pgErr" role="alert"></p>
-    <button class="start" type="submit" id="pgGo">Continue</button>
-    <p class="pghelp"><button type="button" class="link" id="pgSwitch">Not you? Switch player</button></p>
-    <p class="pghelp" id="pgForgot">Forgot your PIN? <button type="button" class="link" id="pgFb">Send us a note</button> and we'll reset it.</p>
-  </form>
-</div>
 <div class="botbar"><button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button><button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button></div>
 <div class="unlock hide" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlockLabel">
   <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button><button type="button" id="unlockShare" aria-label="Share this title"><span aria-hidden="true">↗</span> Share</button></div>
@@ -4216,7 +4199,7 @@ function answer(i){
   stopAt=Infinity;if(audio.paused){audio.play().then(()=>{$("tape").classList.add("spin")}).catch(()=>{})}
 }
 const online=()=>!!(LEADERBOARD.url&&LEADERBOARD.key);
-function sbHeaders(){const hd={apikey:LEADERBOARD.key,"Content-Type":"application/json"},tk=myToken();if(tk)hd["x-player-token"]=tk;if(LEADERBOARD.key.startsWith("eyJ"))hd.Authorization="Bearer "+LEADERBOARD.key;return hd}
+function sbHeaders(){const hd={apikey:LEADERBOARD.key,"Content-Type":"application/json"};if(LEADERBOARD.key.startsWith("eyJ"))hd.Authorization="Bearer "+LEADERBOARD.key;return hd}
 async function sb(path,body){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
   try{const r=await fetch(LEADERBOARD.url.replace(/\/$/,"")+"/rest/v1/"+path,{method:body?"POST":"GET",headers:sbHeaders(),body:body?JSON.stringify(body):undefined,signal:ctl.signal});
@@ -4313,7 +4296,7 @@ async function renderBoard(game){
     let saveNote="";
     if(game&&game.played>0){
       let res=null;
-      const why=e=>/rate limit/.test(e.message)?"You've saved a lot of games in the last hour, so this one wasn't added to the leaderboard. Try again a bit later.":/invalid name/.test(e.message)?"Your name or city isn't allowed on the leaderboard, so this game wasn't saved online. Tap Switch player to change it.":/pin required/.test(e.message)?"This game wasn't saved online because this phone isn't signed in with your PIN. Reload the page to enter it.":"";
+      const why=e=>/rate limit/.test(e.message)?"You've saved a lot of games in the last hour, so this one wasn't added to the leaderboard. Try again a bit later.":/invalid name/.test(e.message)?"Your name or city isn't allowed on the leaderboard, so this game wasn't saved online. Tap Switch player to change it.":"";
       // newest save function first; older ones keep working until the matching SQL has been run
       const base={p_name:p.name,p_city:p.city,p_played:game.played,p_correct:game.correct,p_lead:game.lead,p_tail:game.tail,p_max_run:game.maxRun};
       const tries=[["record_game_v4",{...base,p_skipped:game.skipped||0,p_seconds:game.seconds||0,p_answer_ms:game.answerMs||0,p_answers_timed:game.answersTimed||0}],
@@ -4922,15 +4905,12 @@ function nameProblem(n,c){if(!n||!c)return "Please enter your first name and cit
 function addPlayer(n,c){const all=players(),k=keyOf(n,c),isNewP=!all[k];
   if(isNewP)all[k]={name:n,city:c,played:0,correct:0,games:0,streak:0,bestStreak:0};
   store("filmiPlayers",all);me=k;store("filmiCurrent",k);if(isNewP)track("signup",{kind:MCODE?"mehfil":"home"});showWho();refreshDecades();refreshFavs();refreshMehfils()}
-$("signupForm").addEventListener("submit",async e=>{e.preventDefault();
-  const n=$("firstName").value.trim(),c=cleanCity($("city").value),pin=$("pin").value.trim(),err=$("signupErr"),b=$("signupGo");
-  const bad=nameProblem(n,c)||pinProblem(pin);err.textContent=bad;if(bad||b.disabled)return;
-  b.disabled=true;const r=await claimPin(n,c,pin);b.disabled=false;
-  if(!r.ok){err.textContent=pinMsg(r,n,c);$("pin").value="";$("pin").focus();return}
-  $("pin").value="";addPlayer(n,c);show("setupView")});
-document.addEventListener("keydown",e=>{const nx={firstName:"city",city:"pin",mName:"mCity",mCity:"mPin"}[e.target.id];if(e.key==="Enter"&&nx&&$(nx)){e.preventDefault();$(nx).focus()}});
-document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("pin"))e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
-$("switchBtn").addEventListener("click",()=>{$("firstName").value="";$("city").value="";$("pin").value="";show("signupView");$("firstName").focus()});
+$("signupForm").addEventListener("submit",e=>{e.preventDefault();
+  const n=$("firstName").value.trim(),c=$("city").value.trim(),bad=nameProblem(n,c);
+  $("signupErr").textContent=bad;if(bad)return;
+  addPlayer(n,c);show("setupView")});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="firstName"||e.target.id==="mName")){e.preventDefault();$(e.target.id==="firstName"?"city":"mCity").focus()}});
+$("switchBtn").addEventListener("click",()=>{$("firstName").value="";$("city").value="";show("signupView");$("firstName").focus()});
 // Remember the player's last tape settings (era, question type, songs, clip length) across games and visits
 const PREF_KEYS=["era","mode","rounds","len"];
 function savePrefs(){try{localStorage.setItem("filmiPrefs",JSON.stringify(Object.fromEntries(PREF_KEYS.map(k=>[k,$(k).value]))))}catch(e){}}
@@ -5139,7 +5119,7 @@ function renderInvite(ask){
     <h2><span aria-hidden="true">🎶</span> ${esc(m.starter_name)} invited you to a Mehfil!</h2>
     <p>Listen to ${m.n} songs from ${esc(eraFrom(m.era))}. How many can you identify?</p>
     ${st?`<div><p class="mgot">${esc(m.starter_name)} got</p><div class="mbig">${st.score}/${m.n}</div></div>`:""}
-    ${ask?`<label>First name<input type="text" id="mName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label><label>City<input type="text" id="mCity" autocomplete="address-level2" autocapitalize="words" enterkeyhint="next" maxlength="40" required></label><label>4-digit PIN<input type="text" id="mPin" class="pin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" enterkeyhint="go" required><small class="pinhint">New here? Pick any 4 digits. Played before? Use your PIN.</small></label>`
+    ${ask?`<label>First name<input type="text" id="mName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label><label>City<input type="text" id="mCity" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>`
       :`<p class="mwho">Playing as <b>${esc(p.name)}</b> · ${esc(p.city)}<br><button class="link" type="button" id="mSwitch">Not you? Switch player</button></p>`}
     <p class="mpriv">Your name, city and score will be shared with this Mehfil.</p>
     <p class="err" id="mErr" role="alert"></p>
@@ -5147,20 +5127,16 @@ function renderInvite(ask){
   if(!ask)$("mSwitch").addEventListener("click",()=>{renderInvite(true);$("mName").focus()});
   $("mForm").addEventListener("submit",e=>{e.preventDefault();invitePlay()});
 }
-async function invitePlay(){
+function invitePlay(){
   const m=mInv;if(!m)return;
-  if($("mName")){const n=$("mName").value.trim(),c=cleanCity($("mCity").value),pin=$("mPin").value.trim(),b=$("mPlay"),bad=nameProblem(n,c)||pinProblem(pin);
-    $("mErr").textContent=bad;if(bad||b.disabled)return;
-    b.disabled=true;const r=await claimPin(n,c,pin);b.disabled=false;
-    if(!r.ok){$("mErr").textContent=pinMsg(r,n,c);$("mPin").value="";$("mPin").focus();return}
-    addPlayer(n,c)}
+  if($("mName")){const n=$("mName").value.trim(),c=$("mCity").value.trim(),bad=nameProblem(n,c);
+    $("mErr").textContent=bad;if(bad)return;addPlayer(n,c)}
   if(!meP())return;
   if(m.plays.some(x=>isMe(x.name,x.city)))return openDetail(m.code,m);
   start({mehfil:m,btn:$("mPlay"),msgEl:$("mErr")});
 }
 
 if(MCODE)openInvite(MCODE);else signIn();
-checkPin();
 $("startBtn").addEventListener("click",()=>{savePrefs();start()});
 $("againBtn").addEventListener("click",()=>{show("setupView")});
 $("nextBtn").addEventListener("click",goNext);
@@ -5185,48 +5161,6 @@ function track(ev,x={}){
     sb("rpc/log_event",{p_vid:TRK.vid,p_ev:ev,p_src:TRK.src,p_first_src:TRK.first.src,p_ref_host:TRK.ref||TRK.first.ref||null,
       p_player:me&&players()[me]?me:null,p_era:x.era||null,p_n:x.n==null?null:x.n,p_score:x.score==null?null:x.score,p_kind:x.kind||null}).catch(()=>{})}catch(e){}}
 track("visit",{kind:TRK.isNew?"new":"return"});
-
-// ----- PINs: each name + city belongs to one person; a phone that knows the PIN keeps a key for it -----
-function tokens(){return store("filmiTokens")||{}}
-function setToken(k,t){const a=tokens();a[k]=t;store("filmiTokens",a)}
-function myToken(){return me?tokens()[me]||null:null}
-const cleanCity=c=>c.replace(/\s+/g," ").trim().replace(/\s*,\s*[A-Za-z.]{2,5}$/,"").trim();   // "Seattle, WA" -> "Seattle"
-const pinProblem=p=>/^\d{4}$/.test(p)?"":"Your PIN needs 4 digits.";
-async function claimPin(n,c,pin){
-  if(!online())return {ok:true};
-  try{const r=await sb("rpc/claim_player",{p_name:n,p_city:c,p_pin:pin});
-    if(r&&r.ok&&r.token)setToken(keyOf(n,c),r.token);return r&&typeof r.ok==="boolean"?r:{ok:true}}
-  catch(e){return {ok:true}}   // no connection, or the PIN setup hasn't been run yet: let them play
-}
-function pinMsg(r,n,c){
-  if(r.error==="locked")return `Too many wrong PINs for ${n} in ${c}. Try again in ${r.minutes||15} minutes, or tap Feedback if you've forgotten it.`;
-  if(r.error==="wrong_pin")return `${n} in ${c} is already playing, and that PIN doesn't match. If that's you, try again${r.tries_left?` (${r.tries_left} ${r.tries_left===1?"try":"tries"} left)`:""}. If not, add your last initial, like ${n} ${(n[0]==="S"?"K":"S")}.`;
-  if(r.error==="bad_pin")return "Your PIN needs 4 digits.";
-  if(r.error==="invalid_name")return "Just letters, please, like Priya and Pune.";
-  return "Something went wrong. Please try again.";
-}
-let pgOpener=null;
-function openPinGate(hasPin){const p=meP();if(!p)return;
-  pgOpener=document.activeElement;
-  $("pgTitle").textContent=hasPin?"Enter your PIN":"Protect your scores";
-  $("pgText").innerHTML=hasPin?`<b>${esc(p.name)}</b> · ${esc(p.city)} has a PIN. Enter it to keep playing on this phone.`
-    :`Choose a 4-digit PIN so nobody else can play as <b>${esc(p.name)}</b> · ${esc(p.city)}. You'll only need it on a new phone.`;
-  $("pgGo").textContent=hasPin?"Continue":"Save my PIN";
-  $("pgForgot").classList.toggle("hide",!hasPin);$("pgErr").textContent="";$("pgPin").value="";
-  $("pinGate").classList.remove("hide");$("pgPin").focus()}
-function closePinGate(){$("pinGate").classList.add("hide");if(pgOpener&&pgOpener.focus&&document.contains(pgOpener))pgOpener.focus()}
-async function checkPin(){
-  if(!online()||!me||myToken())return;const p=meP(),who=me;if(!p)return;
-  let st;try{st=await sb("rpc/player_status",{p_name:p.name,p_city:p.city})}catch(e){return}
-  if(!st||me!==who||myToken())return;
-  openPinGate(!!st.has_pin)}
-$("pgForm").addEventListener("submit",async e=>{e.preventDefault();
-  const p=meP(),pin=$("pgPin").value.trim(),b=$("pgGo"),bad=pinProblem(pin);$("pgErr").textContent=bad;if(!p||bad||b.disabled)return;
-  b.disabled=true;const r=await claimPin(p.name,p.city,pin);b.disabled=false;
-  if(!r.ok){$("pgErr").textContent=r.error==="wrong_pin"?`That PIN doesn't match${r.tries_left?` (${r.tries_left} ${r.tries_left===1?"try":"tries"} left)`:""}.`:pinMsg(r,p.name,p.city);$("pgPin").value="";$("pgPin").focus();return}
-  closePinGate()});
-$("pgSwitch").addEventListener("click",()=>{closePinGate();$("firstName").value="";$("city").value="";$("pin").value="";show("signupView");$("firstName").focus()});
-$("pgFb").addEventListener("click",()=>$("fbBtn").click());
 
 }
 </script>
