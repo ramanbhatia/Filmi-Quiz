@@ -390,7 +390,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <div class="bar"><i id="prog"></i></div>
     </div>
     <div class="controls">
-      <button class="play" id="playBtn" disabled>▶ Play clip</button>
+      <button class="play" id="playBtn" disabled>▶︎ Play clip</button>
       <button class="ghost" id="moreBtn" disabled>+5 sec</button>
       <button class="ghost" id="skipBtn" disabled>Skip</button>
     </div>
@@ -404,7 +404,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <p class="hero-eye" id="heroEye">GOLDEN ERA <span aria-hidden="true">→</span> TODAY'S REELS</p>
       <p class="hero-line"><span class="hl2">Rediscover the songs you grew up with</span></p>
       <p class="hero-how">Hear a few seconds. Remember the film?</p>
-      <button class="start" type="button" id="guestPlay">▶ Play a tape</button>
+      <button class="start" type="button" id="guestPlay">▶︎ Play a tape</button>
       <div class="epick hide" id="eraPick">
         <h2 id="epTitle" tabindex="-1">Pick your era</h2>
         <div class="ep-grid"><button type="button" class="ep" data-gera="gold"><img src="hero-gold.jpg" alt="" width="800" height="457" decoding="async"><span><b>Golden Era</b>1950s–70s</span></button><button type="button" class="ep" data-gera="80s"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Disco Era</b>1980s</span></button><button type="button" class="ep" data-gera="90s"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Romance Era</b>1990s</span></button><button type="button" class="ep" data-gera="00s"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Multiplex Era</b>2000s</span></button><button type="button" class="ep" data-gera="10s"><img src="hero-10s-v2.jpg" alt="" width="800" height="457" decoding="async"><span><b>Streaming Era</b>2010s</span></button><button type="button" class="ep" data-gera="20s"><img src="hero-20s-v2.jpg" alt="" width="800" height="457" decoding="async"><span><b>Reels Era</b>2020s</span></button></div>
@@ -420,7 +420,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <label>First name<input type="text" id="firstName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label>
       <label>City<input type="text" id="city" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>
       <p class="err" id="signupErr" role="alert"></p>
-      <button class="start" type="submit">Start a tape</button>
+      <button class="start" type="submit">▶︎ Start a tape</button>
       <p class="returning">Played before? Use the same name and city to pick up where you left off.</p>
     </form>
   </section>
@@ -463,7 +463,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       </label>
     </div>
     <p class="err" id="setupMsg" role="alert"></p>
-    <button class="start" id="startBtn" aria-label="Play">▶ Play</button>
+    <button class="start" id="startBtn" aria-label="Play">▶︎ Play</button>
     <button class="favlink" id="favOpen" type="button"><span aria-hidden="true">✦</span> My Wah! Mixtape <span id="favCount"></span></button>
     <p class="homecredit">Song previews from Apple Music</p>
   </section>
@@ -495,7 +495,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <button class="start hide" id="mehfilBtn" type="button">🎶 Start a Mehfil</button>
       <p class="mhelp hide" id="mehfilHelp"></p>
       <p class="ok mok" id="mehfilOk" role="status"></p>
-      <button class="btn2 wide" id="againBtn" type="button">Play a new tape</button>
+      <button class="btn2 wide" id="againBtn" type="button">▶︎ Play a new tape</button>
     </div>
     <div class="tapelist hide" id="tapeList">
       <h2>Songs on this tape</h2>
@@ -4624,7 +4624,7 @@ async function next(){
   $("round").textContent=state.round+" / "+state.total;$("roundLbl").textContent="Song "+state.round;
   $("question").textContent=state.q.prompt;
   $("opts").innerHTML=state.q.options.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
-  audio.src=prev.url;$("gameCredit").textContent=prev.src==="deezer"?"Song preview from Deezer":"Song previews from Apple Music";state.offset=fq?+fq.offset:null;$("playBtn").textContent="▶ Play clip";
+  audio.src=prev.url;$("gameCredit").textContent=prev.src==="deezer"?"Song preview from Deezer":"Song previews from Apple Music";state.offset=fq?+fq.offset:null;$("playBtn").textContent="▶︎ Play clip";
   setButtons(true);playClip();
   if(!state.clk)state.clk={ms:0,t0:null};clockRun(true);state.qAt=clockNow();
 }
@@ -4750,7 +4750,7 @@ function openStory(g,opener){const d=ERA_STORY[g];if(!d)return;storyEra=g;storyO
   $("storyVoices").innerHTML=d.voices.map(v=>`<span>${esc(v)}</span>`).join("");
   $("storyListenH").style.color=d.accent;$("storyVoicesH").style.color=d.accent;
   $("storyListen").innerHTML=d.listen.map(([i,b,t])=>`<div class="story-li"><i aria-hidden="true">${i}</i><span><b>${esc(b)}</b> ${esc(t)}</span></div>`).join("");
-  $("storyPlay").textContent=`▶ Play ${d.play}`;$("storyMsg").textContent="";
+  $("storyPlay").textContent=`▶︎ Play ${d.play}`;$("storyMsg").textContent="";
   $("eraStory").classList.remove("hide");$("eraStory").scrollTop=0;document.body.style.overflow="hidden";$("storyClose").focus()}
 function closeStory(){if($("eraStory").classList.contains("hide"))return;$("eraStory").classList.add("hide");document.body.style.overflow="";if(storyOpener&&storyOpener.focus)storyOpener.focus()}
 document.addEventListener("click",e=>{const b=STORIES_ON&&e.target.closest("[data-story]");if(b){e.preventDefault();e.stopPropagation();openStory(b.dataset.story,b)}},true);
@@ -4822,7 +4822,7 @@ function finish(){
   p.streak=cur;p.bestStreak=Math.max(prevBest,state.carried+state.lead,state.maxRun,cur);state.newBest=p.bestStreak>prevBest;
   store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.mehfil?"mehfil":state.mode});
   $("final").textContent=`${state.correct}/${played}`;finalNote();renderTapeList();mehfilResults();
-  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("favOpen2").classList.toggle("hide",isGuest());$("againBtn").textContent=isGuest()?"Play another tape":"Play a new tape";
+  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("favOpen2").classList.toggle("hide",isGuest());$("againBtn").textContent=isGuest()?"▶︎ Play another tape":"▶︎ Play a new tape";
   renderBoard({played,seconds:Math.min(7200,played*600,Math.round((state.clk?state.clk.ms:0)/1000)),answerMs:Math.round(state.ansMs||0),answersTimed:state.ansN||0,correct:state.correct,skipped:Math.min(state.skipped||0,played-state.correct),lead:state.lead,tail:state.run,maxRun:state.maxRun,decades:state.dec});
   $("roundLbl").textContent="Ready";
 }
@@ -5066,7 +5066,7 @@ fx:()=>uSp(256,320,6,1.6)+uSp(444,330,6,1.8)+uSp(214,170,5,1.1)+uSp(470,200,5,1.
 {n:125,t:"Trending Audio Star",fs:30,tier:"s",sky:["#C2185B","#D8285A","#EE4058","#FF6A50","#FF9A4A"],
 scene:()=>`${[150,190,230,270,310].map(y=>`<line x1="190" y1="${y}" x2="490" y2="${y}" stroke="#FFFFFF" stroke-width="1" opacity=".15"/>`).join("")}<polyline points="204,300 250,280 286,288 326,240 362,250 404,190 440,150" fill="none" stroke="#FFF1C9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="${uStar(440,150,0)}" fill="none"/><polygon points="430,136 456,140 444,164" fill="#FFF1C9"/><rect x="190" y="330" width="300" height="210" fill="#7A0E44"/>`,
 obj:()=>`${Array.from({length:17},(_,i)=>{const hgt=[18,34,52,30,64,44,80,58,96,58,80,44,64,30,52,34,18][i];return `<rect x="${226+i*14}" y="${400-hgt/2}" width="9" height="${hgt}" rx="4.5" fill="${["#F6C343","#FF7AC0","#3FC1E0"][i%3]}" style="animation:u-eq ${.5+(i%4)*.15}s ${1.5+(i%5)*.06}s ease-in-out infinite"/>`}).join("")}<circle cx="340" cy="400" r="0" fill="none"/>`,
-fx:()=>`${[[236,330,"♥ 1.2M",1.6],[404,318,"▶ 8.4M",1.8]].map(c=>`<g style="animation:u-rise .6s ${c[3]}s ease-out both"><rect x="${c[0]}" y="${c[1]}" width="58" height="22" rx="11" fill="#FFFFFF" opacity=".92"/><text class="th" x="${c[0]+29}" y="${c[1]+15}" text-anchor="middle" style="fill:#C2185B;font-size:11px">${c[2]}</text></g>`).join("")}`+uSp(250,190,6,1.2)+uSp(470,230,6,1.4)+uSp(330,430,5,2)},
+fx:()=>`${[[236,330,"♥ 1.2M",1.6],[404,318,"▶︎ 8.4M",1.8]].map(c=>`<g style="animation:u-rise .6s ${c[3]}s ease-out both"><rect x="${c[0]}" y="${c[1]}" width="58" height="22" rx="11" fill="#FFFFFF" opacity=".92"/><text class="th" x="${c[0]+29}" y="${c[1]+15}" text-anchor="middle" style="fill:#C2185B;font-size:11px">${c[2]}</text></g>`).join("")}`+uSp(250,190,6,1.2)+uSp(470,230,6,1.4)+uSp(330,430,5,2)},
 {n:150,t:"Kesariya Romantic",fs:31,tier:"s",sky:["#E85A1A","#F07022","#F6882C","#FAA03A","#FDBA4E","#FFD46A"],
 scene:()=>`<circle cx="340" cy="246" r="44" fill="#FFF1A8" opacity=".9"/><g fill="#8A2E12">${[[196,232,30],[226,214,24],[250,244,22],[404,222,26],[430,206,24],[456,236,34]].map(b=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${300-b[1]}"/><path d="M${b[0]} ${b[1]} Q${b[0]+b[2]/2} ${b[1]-22} ${b[0]+b[2]} ${b[1]} Z"/><rect x="${b[0]+b[2]/2-1}" y="${b[1]-32}" width="2" height="12"/>`).join("")}</g>${[0,1,2,3].map(i=>`<rect x="190" y="${276+i*8}" width="300" height="8" fill="${i%2?"#B04A1E":"#C25A26"}"/>`).join("")}<rect x="190" y="308" width="300" height="232" fill="#D8743A"/>${[322,340,362,388].map((y,i)=>`<line x1="${200+i*10}" y1="${y}" x2="${480-i*10}" y2="${y}" stroke="#FFD27A" stroke-width="2" opacity=".35"/>`).join("")}<path d="M190 196 C250 160 300 232 360 186 S450 160 490 196" fill="none" stroke="#FF9A1E" stroke-width="12" stroke-linecap="round" opacity=".9" style="animation:u-sway 3s 1.5s ease-in-out infinite"/><path d="M190 196 C250 160 300 232 360 186 S450 160 490 196" fill="none" stroke="#F4C752" stroke-width="2" stroke-dasharray="2 4" style="animation:u-sway 3s 1.5s ease-in-out infinite"/>`,
 obj:()=>`${[[262,404,1],[340,430,1.2],[418,400,.9],[300,456,.8],[388,456,.85]].map((d,i)=>`<g style="animation:u-sway ${2.4+i*.3}s ${1.5+i*.1}s ease-in-out infinite"><ellipse cx="${d[0]}" cy="${d[1]+8*d[2]}" rx="${26*d[2]}" ry="${6*d[2]}" fill="#FFD27A" opacity=".25"/><path d="M${d[0]-18*d[2]} ${d[1]} Q${d[0]} ${d[1]+16*d[2]} ${d[0]+18*d[2]} ${d[1]} Z" fill="#C2602A" stroke="#7A3010" stroke-width="1.5"/><path d="M${d[0]} ${d[1]-18*d[2]} Q${d[0]+7*d[2]} ${d[1]-6*d[2]} ${d[0]} ${d[1]} Q${d[0]-7*d[2]} ${d[1]-6*d[2]} ${d[0]} ${d[1]-18*d[2]} Z" fill="#FFE08A" style="animation:u-twinkle ${.8+i*.15}s ${1.6+i*.1}s ease-in-out infinite"/></g>`).join("")}`,
@@ -5260,7 +5260,7 @@ function renderTapeList(){
   $("tapeSongs").innerHTML=seen.map(s=>{const c=cache[s.id]||{};
     return `<li>${c.art?`<img class="tart" alt="" loading="lazy" src="${esc(c.art)}">`:`<span class="tart" aria-hidden="true"></span>`}<span class="tinfo"><b>${esc(s.title)}</b><small>${esc(s.film)} (${s.year})</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(s,true,true)}</li>`}).join("");
 }
-function favIcon(b,on){const i=b.querySelector("b");if(i)i.textContent=on?"■":"▶";else b.textContent=on?"■ Stop":"▶ Play clip";b.classList.toggle("on",on)}
+function favIcon(b,on){const i=b.querySelector("b");if(i)i.textContent=on?"■":"▶︎";else b.textContent=on?"■ Stop":"▶︎ Play clip";b.classList.toggle("on",on)}
 function stopFav(){favAudio.pause();if(favPlaying){const b=document.querySelector(`[data-fplay="${CSS.escape(favPlaying)}"]`);if(b)favIcon(b,false)}favPlaying=null}
 let favFrom="setupView";
 function openFavs(){favFrom=view;stopClip();show("favView");renderFavs();refreshFavs()}
@@ -5282,7 +5282,7 @@ async function renderFavs(){
   const shown=Object.keys(ERA_TILE).filter(g=>eras[g]&&(favEra==="all"||favEra===g));
   $("favList").innerHTML=shown.map(g=>`<div class="favera"><h3><i style="background:${ERA_TILE[g][1].split(",")[1]}"></i>${esc(ERA_TILE[g][0])} <span>· ${eras[g]}</span></h3><ul>${items.filter(it=>it.era===g).sort((a,b)=>b.at-a.at).map(it=>{const c=cache[it.k]||{},pl=favPlaying===it.k;
     const art=c.art?`<img alt="" loading="lazy" src="${esc(c.art)}">`:"";
-    return `<li>${c.url?`<button type="button" class="fart" data-fplay="${esc(it.k)}" aria-label="${pl?"Stop":"Play"} the preview of ${esc(it.title)}">${art}<b aria-hidden="true">${pl?"■":"▶"}</b></button>`:`<span class="fart" aria-hidden="true">${art}</span>`}<span class="tinfo"><b>${esc(it.title)}</b><small>${esc(it.film)} (${it.year})${it.singers.length?" · "+esc(it.singers.join(", ")):""}</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(it.song,true,true)}</li>`}).join("")}</ul></div>`).join("");
+    return `<li>${c.url?`<button type="button" class="fart" data-fplay="${esc(it.k)}" aria-label="${pl?"Stop":"Play"} the preview of ${esc(it.title)}">${art}<b aria-hidden="true">${pl?"■":"▶︎"}</b></button>`:`<span class="fart" aria-hidden="true">${art}</span>`}<span class="tinfo"><b>${esc(it.title)}</b><small>${esc(it.film)} (${it.year})${it.singers.length?" · "+esc(it.singers.join(", ")):""}</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(it.song,true,true)}</li>`}).join("")}</ul></div>`).join("");
 }
 let favEra="all";
 const FAV_ERA={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
@@ -5571,7 +5571,7 @@ function renderDetail(){
   $("mehfilDetail").innerHTML=backBtn+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(subL)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
     (meRow&&k>1?`<p class="mtip">Tap a name to compare song by song</p>`:"")+cmp+
     (mine&&meRow?`<button class="start" type="button" data-msend>🎶 Invite more friends</button>`:"")+
-    `<button class="btn2 wide" type="button" data-manother>${m.era==="all"?"▶ Play a new Mixtape":`▶ Play a new ${ERA_NAME[m.era]||""} tape`}</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`;
+    `<button class="btn2 wide" type="button" data-manother>${m.era==="all"?"▶︎ Play a new Mixtape":`▶︎ Play a new ${ERA_NAME[m.era]||""} tape`}</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`;
 }
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-mopen],[data-mlist],[data-mback],[data-mvs],[data-msend],[data-manother],[data-mhome]");if(!t)return;
@@ -5610,7 +5610,7 @@ function renderInvite(ask){
       :`<p class="mwho">Playing as <b>${esc(p.name)}</b> · ${esc(p.city)}<br><button class="link" type="button" id="mSwitch">Not you? Switch player</button></p>`}
     <p class="mpriv">Your name, city and score will be shared with this Mehfil.</p>
     <p class="err" id="mErr" role="alert"></p>
-    <button class="start" type="submit" id="mPlay">Play the tape ▶</button></form>`;
+    <button class="start" type="submit" id="mPlay">▶︎ Play the tape</button></form>`;
   if(!ask)$("mSwitch").addEventListener("click",()=>{renderInvite(true);$("mName").focus()});
   $("mForm").addEventListener("submit",e=>{e.preventDefault();invitePlay()});
 }
@@ -5681,7 +5681,7 @@ async function saveGuest(withMehfil){
   me=null;addPlayer(n,c);
   for(const [id,m] of favs)syncFav(me,id,true,m);
   const gm=guestGame;guestGame=null;
-  $("guestSave").classList.add("hide");$("againBtn").textContent="Play a new tape";mehfilResults();
+  $("guestSave").classList.add("hide");$("againBtn").textContent="▶︎ Play a new tape";mehfilResults();
   const saved=renderBoard(gm);
   if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
 }
@@ -5692,8 +5692,8 @@ async function mEnded(code,box){
   const era=e&&ERA_NAME[e.era]&&e.era!=="all"?e.era:null,name=era?ERA_NAME[era]:"";
   box.innerHTML=`<div class="minvc"><h2><span aria-hidden="true">🎶</span> This Mehfil has ended</h2>`+
     (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[e.era]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 10 days.</p>`:`<p>Mehfils stay open for 10 days, so this link no longer works.</p>`)+
-    (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶ Play a ${esc(name)} tape</button>`:"")+
-    `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`;
+    (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶︎ Play a ${esc(name)} tape</button>`:"")+
+    `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶︎ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`;
   const home=()=>{if(meP()&&!isGuest())return signIn();me=null;$("signupView").classList.remove("signin");show("signupView");openEraPick()};
   $("mEndHome").addEventListener("click",home);
   if(era)$("mEndPlay").addEventListener("click",()=>{const b=$("mEndPlay");
