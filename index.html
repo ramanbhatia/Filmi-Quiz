@@ -525,13 +525,13 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <button class="link" id="favBack" type="button">← Back</button>
     <h2 class="favh">My Wah! Mixtape</h2>
     <p class="favsub" id="favNote"></p>
-    <div class="favtop hide" id="favTop"><button type="button" class="favshare" id="favShare">↗ Share my mixtape</button><div class="favchips" id="favChips" role="group" aria-label="Filter by era"></div></div>
+    <div class="favtop hide" id="favTop"><button type="button" class="favshare" id="favShare">↗︎ Share my mixtape</button><div class="favchips" id="favChips" role="group" aria-label="Filter by era"></div></div>
     <div id="favList"></div>
   </section>
 </main>
 <div class="botbar"><button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button><button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button></div>
 <div class="unlock hide" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlockLabel">
-  <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button><button type="button" id="unlockShare" aria-label="Share this title"><span aria-hidden="true">↗</span> Share</button></div>
+  <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button><button type="button" id="unlockShare" aria-label="Share this title"><span aria-hidden="true">↗︎</span> Share</button></div>
 </div>
 <div class="story hide" id="eraStory" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
   <div class="story-img" id="storyImg"></div>
@@ -4495,8 +4495,8 @@ function listenBadge(c){const l=(c&&c.link)||"";
   if(/^https:\/\/(music|itunes)\.apple\.com\//.test(l))return `<a class="amb-badge" href="${esc(l)}" target="_blank" rel="noopener"><img src="listen-on-apple-music.svg" alt="Listen on Apple Music" width="117" height="34"></a>`;
   return listenLink(c)}
 function listenLink(c){const l=(c&&c.link)||"";
-  if(/^https:\/\/(music|itunes)\.apple\.com\//.test(l))return `<a class="am" href="${esc(l)}" target="_blank" rel="noopener">Listen on Apple Music ↗</a>`;
-  if(/^https:\/\/(www\.)?deezer\.com\//.test(l))return `<a class="am" href="${esc(l)}" target="_blank" rel="noopener">Listen on Deezer ↗</a>`;
+  if(/^https:\/\/(music|itunes)\.apple\.com\//.test(l))return `<a class="am" href="${esc(l)}" target="_blank" rel="noopener">Listen on Apple Music ↗︎</a>`;
+  if(/^https:\/\/(www\.)?deezer\.com\//.test(l))return `<a class="am" href="${esc(l)}" target="_blank" rel="noopener">Listen on Deezer ↗︎</a>`;
   return ""}
 // Backup audio source: if Apple can't supply a preview, look the song up on Deezer's public API.
 let appleMiss=0;const FORCE_DEEZER=/[?&]preview=deezer\b/.test(location.search);
