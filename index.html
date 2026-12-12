@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filmi Flashback</title>
-<meta name="description" content="Rediscover the songs you grew up with. Hear a few seconds, then name the film, the singer or the star.">
+<meta name="description" content="Rediscover the songs you love. Hear a few seconds, then name the film, the singer or the star.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Filmi Flashback">
 <meta property="og:title" content="Filmi Flashback · Rediscover Bollywood songs">
-<meta property="og:description" content="Rediscover the songs you grew up with. Hear a few seconds, then name the film, the singer or the star.">
+<meta property="og:description" content="Rediscover the songs you love. Hear a few seconds, then name the film, the singer or the star.">
 <meta property="og:url" content="https://www.filmiflashback.com/">
-<meta property="og:image" content="https://www.filmiflashback.com/og.png">
+<meta property="og:image" content="https://www.filmiflashback.com/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Filmi Flashback: rediscover the songs you grew up with">
+<meta property="og:image:alt" content="Filmi Flashback: rediscover the songs you love">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Yatra+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -550,7 +550,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 <div class="modal hide" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal-card about">
     <h2 id="aboutTitle">About Filmi Flashback</h2>
-    <p><b>Rediscover the songs you grew up with.</b> Hear a few seconds, then name the film, the singer or the star. Free to play, no ads.</p>
+    <p><b>Rediscover the songs you love.</b> Hear a few seconds, then name the film, the singer or the star. Free to play, no ads.</p>
     <div class="aboutsrc"><span aria-hidden="true">♫</span><p>Song previews come from <b>Apple Music</b>, with <b>Deezer</b> as a backup. They're here to help you rediscover music: tap <b>Listen on Apple Music</b> after any song to hear it in full.</p></div>
     <p class="aboutnote">Filmi Flashback isn't affiliated with or endorsed by Apple or Deezer. All songs, films and artwork belong to their owners. Apple Music and the Listen on Apple Music badge are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
     <p class="aboutnote">Questions or a wrong answer? Use the <b>Feedback</b> button.</p>
@@ -5148,7 +5148,7 @@ async function titleImage(t,label,who){
 async function shareTitle(){
   if(!shareCard)return;const {t,label}=shareCard,btn=$("unlockShare");
   const url="https://www.filmiflashback.com/?src=title";track("share",{kind:"title"});
-  const text=`🎶 I'm officially a “${t.t}”! I named ${t.n} songs from the ${label} on Filmi Flashback. Rediscover the songs you grew up with: ${url}`;
+  const text=`🎶 I'm officially a “${t.t}”! I named ${t.n} songs from the ${label} on Filmi Flashback. Rediscover the songs you love: ${url}`;
   btn.disabled=true;
   try{
     const pl=players()[me],blob=await titleImage(t,label,pl&&pl.name);
@@ -5427,7 +5427,7 @@ function mLeft(exp){const t=Date.parse(exp);if(!t)return "";const ms=t-Date.now(
 function mPlayBy(exp){const t=Date.parse(exp)||Date.now()+10*864e5;
   return new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}
 function mShareText(name,era,results,code,exp){const r=String(results),n=r.length;
-  return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you grew up with. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
+  return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you love. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
 function noteQ(r){if(!state||!state.q||!state.song||!state.qlog)return;
   state.qlog.push({id:Number(state.song.id),kind:state.q.kind,prompt:state.q.prompt,options:state.q.options.slice(),answer:state.q.answer,
     offset:Math.min(60,Math.max(0,Math.round((+state.offset||0)*10)/10))});state.res.push(r)}
