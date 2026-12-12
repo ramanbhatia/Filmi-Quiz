@@ -4124,6 +4124,7 @@ async function start(opt={}){
   const [,srv,dec]=await Promise.all([appleDown()?null:loadPreviews(queue.slice(-(total+20)).filter(s=>s.id)),serverStreak(),serverDecades()]);mergeDecades(dec);
   const all=players(),pl=all[me];
   if(srv){pl.streak=srv.current_streak;pl.bestStreak=Math.max(pl.bestStreak||0,srv.best_streak);store("filmiPlayers",all)}
+  track("tape_start",{era,kind:M?"mehfil":mode});
   state={pool,era,mode,len,total,ready:[],resolved:false,round:0,correct:0,
     carried:pl.streak||0,run:0,lead:0,leadAlive:true,maxRun:0,dec:{},unlock:null,mehfil:M,qlog:[],res:[]};
   $("score").textContent=0;$("streak").textContent=state.carried;
@@ -4342,7 +4343,7 @@ function finish(){
   const cur=state.leadAlive&&state.lead===played?state.carried+played:state.run;
   p.played=(p.played||0)+played;p.correct=(p.correct||0)+state.correct;p.games=(p.games||0)+1;
   p.streak=cur;p.bestStreak=Math.max(prevBest,state.carried+state.lead,state.maxRun,cur);state.newBest=p.bestStreak>prevBest;
-  store("filmiPlayers",all);showWho();
+  store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.mehfil?"mehfil":state.mode});
   $("final").textContent=`${state.correct}/${played}`;finalNote();renderTapeList();mehfilResults();
   renderBoard({played,seconds:Math.min(7200,played*600,Math.round((state.clk?state.clk.ms:0)/1000)),answerMs:Math.round(state.ansMs||0),answersTimed:state.ansN||0,correct:state.correct,skipped:Math.min(state.skipped||0,played-state.correct),lead:state.lead,tail:state.run,maxRun:state.maxRun,decades:state.dec});
   $("roundLbl").textContent="Ready";
@@ -4667,7 +4668,7 @@ async function titleImage(t,label,who){
 }
 async function shareTitle(){
   if(!shareCard)return;const {t,label}=shareCard,btn=$("unlockShare");
-  const url="https://www.filmiflashback.com";
+  const url="https://www.filmiflashback.com/?src=title";track("share",{kind:"title"});
   const text=`🎶 I'm officially a “${t.t}”! I named ${t.n} songs from the ${label} on Filmi Flashback. Rediscover the songs you grew up with: ${url}`;
   btn.disabled=true;
   try{
@@ -4753,7 +4754,7 @@ function paintWah(k){const on=isFav(k);
 function setFav(k,on,meta){
   const pm=me,all=players(),p=all[pm];if(!p)return;
   p.favs=p.favs||{};p.favPend=p.favPend||{};
-  if(on)p.favs[k]={t:meta.t,f:meta.f,y:meta.y,at:Date.now()};else delete p.favs[k];
+  if(on){p.favs[k]={t:meta.t,f:meta.f,y:meta.y,at:Date.now()};track("wah")}else delete p.favs[k];
   p.favPend[k]=on;store("filmiPlayers",all);
   updateFavCount();paintWah(k);syncFav(pm,k,on,meta);
 }
@@ -4840,7 +4841,7 @@ async function listImage(name,items){
 }
 async function shareList(){
   const items=favItems(),pl=players()[me],btn=$("favShare");if(!items.length||!pl)return;
-  const url="https://www.filmiflashback.com",text=`🎶 My Wah! Mixtape on Filmi Flashback. How many of these have you heard? ${url}`;
+  track("share",{kind:"mixtape"});const url="https://www.filmiflashback.com/?src=mixtape",text=`🎶 My Wah! Mixtape on Filmi Flashback. How many of these have you heard? ${url}`;
   btn.disabled=true;
   try{const blob=await listImage(pl.name,items),file=blob&&new File([blob],"filmi-flashback-wah-mixtape.png",{type:"image/png"});
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
@@ -4901,9 +4902,9 @@ $("fbForm").addEventListener("submit",async e=>{e.preventDefault();
 });
 function nameProblem(n,c){if(!n||!c)return "Please enter your first name and city.";
   if(!labelOK(n,30)||!labelOK(c,40))return "Just letters, please, like Priya and Pune.";return ""}
-function addPlayer(n,c){const all=players(),k=keyOf(n,c);
-  if(!all[k])all[k]={name:n,city:c,played:0,correct:0,games:0,streak:0,bestStreak:0};
-  store("filmiPlayers",all);me=k;store("filmiCurrent",k);showWho();refreshDecades();refreshFavs();refreshMehfils()}
+function addPlayer(n,c){const all=players(),k=keyOf(n,c),isNewP=!all[k];
+  if(isNewP)all[k]={name:n,city:c,played:0,correct:0,games:0,streak:0,bestStreak:0};
+  store("filmiPlayers",all);me=k;store("filmiCurrent",k);if(isNewP)track("signup",{kind:MCODE?"mehfil":"home"});showWho();refreshDecades();refreshFavs();refreshMehfils()}
 $("signupForm").addEventListener("submit",e=>{e.preventDefault();
   const n=$("firstName").value.trim(),c=$("city").value.trim(),bad=nameProblem(n,c);
   $("signupErr").textContent=bad;if(bad)return;
@@ -4950,6 +4951,7 @@ function mOrder(plays){return plays.slice().sort((a,b)=>b.score-a.score||String(
 // ----- sharing -----
 let mShareOpener=null;
 async function mShare(text){
+  track("share",{kind:"mehfil"});
   if(navigator.share&&matchMedia("(pointer:coarse)").matches){
     try{await navigator.share({text});return "shared"}catch(e){if(e&&e.name==="AbortError")return "aborted"}
   }
@@ -5144,6 +5146,22 @@ $("skipBtn").addEventListener("click",()=>{if(!state.answered&&!state.busy){stat
 $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)answer(b.dataset.i)});
 audio.addEventListener("ended",stopClip);
 audio.addEventListener("error",()=>msg("This clip didn't load. Press Skip for the next song."));
+// ----- usage tracking: where players come from and what they do (no cookies; a random id kept in this browser) -----
+const TRK=(()=>{let src="",ref="";
+  try{const u=new URL(location.href);src=(u.searchParams.get("src")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
+    if(u.searchParams.has("src")){u.searchParams.delete("src");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash)}}catch(e){}
+  try{const h=document.referrer&&new URL(document.referrer).hostname.replace(/^www\./,"");if(h&&h!==location.hostname.replace(/^www\./,""))ref=h.slice(0,60)}catch(e){}
+  if(!src)src=MCODE?"mehfil":ref?"ref":"direct";
+  let vid=store("filmiVid");const isNew=!vid;
+  if(!vid){vid=Math.random().toString(36).slice(2,12)+Date.now().toString(36);store("filmiVid",vid)}
+  let first=store("filmiFirstSrc");if(!first||!first.src){first={src,ref:ref||null};store("filmiFirstSrc",first)}
+  return {vid,src,ref,first,isNew}})();
+function track(ev,x={}){
+  try{if(!online())return;
+    sb("rpc/log_event",{p_vid:TRK.vid,p_ev:ev,p_src:TRK.src,p_first_src:TRK.first.src,p_ref_host:TRK.ref||TRK.first.ref||null,
+      p_player:me&&players()[me]?me:null,p_era:x.era||null,p_n:x.n==null?null:x.n,p_score:x.score==null?null:x.score,p_kind:x.kind||null}).catch(()=>{})}catch(e){}}
+track("visit",{kind:TRK.isNew?"new":"return"});
+
 }
 </script>
 </body>
