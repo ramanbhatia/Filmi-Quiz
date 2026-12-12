@@ -86,7 +86,7 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 .fnote .chip.cold{border-style:dashed;color:var(--muted)}.fnote .chip.cold b{color:#c2185b}
 .fnote .chip.best{background:linear-gradient(135deg,#ffcf4a,#ff9f0a);border-color:#e08a00;color:#2a0f22}
 .fnote .small{font-size:12.5px;color:var(--muted);margin:8px 0 0}.end .big{font:400 clamp(44px,10vw,72px)/1 "Yatra One",serif;color:var(--mag2)}
-.hide{display:none}
+.hide{display:none!important}
 .wah{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 16px;min-height:44px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--ink);font-weight:700;font-size:14px;position:relative;white-space:nowrap}
 .wah:hover{background:color-mix(in srgb,var(--gold) 18%,transparent)}
 .wah[aria-pressed=true]{background:var(--gold);color:#2a0f22;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
@@ -373,6 +373,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .hero-eye.fade{opacity:0}
 .hero-line .hl2{animation-delay:.25s;color:var(--mag)}
 .hero-sound{margin:-4px 0 0;font-size:13px;color:var(--muted);font-weight:600}
+.fb-song.hide{display:none}
 </style>
 </head>
 <body>
