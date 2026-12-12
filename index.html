@@ -488,7 +488,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <h2>Songs on this tape</h2>
       <p class="note">Loved one? Tap <b>Wah!</b> to save it, or listen to the full song on Apple Music.</p>
       <ul id="tapeSongs"></ul>
-      <button class="favlink" id="favOpen2" type="button"><span aria-hidden="true">✦</span> Open My Wah! Mixtape</button>
+      <button class="favlink" id="favOpen2" type="button"><span aria-hidden="true">✦</span> <span id="favOpen2Lbl">Open My Wah! Mixtape</span></button>
     </div>
     <div class="lb">
       <h2>Leaderboard</h2>
@@ -4803,7 +4803,7 @@ function finish(){
   p.streak=cur;p.bestStreak=Math.max(prevBest,state.carried+state.lead,state.maxRun,cur);state.newBest=p.bestStreak>prevBest;
   store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.mehfil?"mehfil":state.mode});
   $("final").textContent=`${state.correct}/${played}`;finalNote();renderTapeList();mehfilResults();
-  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("againBtn").textContent=isGuest()?"Play another tape":"Play a new tape";
+  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}updateFavCount();if(!isGuest())favAfterSave=false;$("againBtn").textContent=isGuest()?"Play another tape":"Play a new tape";
   renderBoard({played,seconds:Math.min(7200,played*600,Math.round((state.clk?state.clk.ms:0)/1000)),answerMs:Math.round(state.ansMs||0),answersTimed:state.ansN||0,correct:state.correct,skipped:Math.min(state.skipped||0,played-state.correct),lead:state.lead,tail:state.run,maxRun:state.maxRun,decades:state.dec});
   $("roundLbl").textContent="Ready";
 }
@@ -5207,7 +5207,8 @@ const isFav=id=>!!favMap()[String(id)];
 const songById=id=>SONGS.find(s=>String(s.id)===String(id));
 function wahBtn(s,sm,short,split){const on=isFav(s.id);
   return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Wah! Mixtape"><span class="wi" aria-hidden="true">${on?"✓":"✦"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`<span>Wah!<span class="wg"> Great Song!</span></span>`:"Wah! Great Song!"}</button>`}
-function updateFavCount(){const n=Object.keys(favMap()).length;$("favCount").textContent=n?`(${n})`:""}
+function updateFavCount(){const n=Object.keys(favMap()).length;$("favCount").textContent=n?`(${n})`:"";
+  $("favOpen2Lbl").textContent=isGuest()?"Save your score to open your Wah! Mixtape"+(n?` (${n} song${n===1?"":"s"})`:""):"Open My Wah! Mixtape"}
 function paintWah(k){const on=isFav(k);
   document.querySelectorAll(`[data-wah="${CSS.escape(k)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.querySelector(".wi").textContent=on?"✓":"✦"})}
 function setFav(k,on,meta){
@@ -5322,7 +5323,9 @@ document.addEventListener("click",e=>{
 });
 favAudio.addEventListener("ended",stopFav);
 $("favOpen").addEventListener("click",openFavs);
-$("favOpen2").addEventListener("click",openFavs);
+let favAfterSave=false;
+$("favOpen2").addEventListener("click",()=>{if(!isGuest())return openFavs();
+  favAfterSave=true;$("guestSave").scrollIntoView({behavior:"smooth",block:"center"});$("gName").focus({preventScroll:true})});
 $("favBack").addEventListener("click",()=>{stopFav();show(favFrom==="endView"?"endView":"setupView")});
 
 document.addEventListener("keydown",e=>{if($("unlock").classList.contains("hide"))return;if(e.key==="Escape")closeUnlock();else if(e.key==="Tab"){e.preventDefault();$("unlockBtn").focus()}});
@@ -5654,7 +5657,8 @@ async function saveGuest(withMehfil){
   for(const [id,m] of favs)syncFav(me,id,true,m);
   const gm=guestGame;guestGame=null;
   $("guestSave").classList.add("hide");$("againBtn").textContent="Play a new tape";mehfilResults();
-  const saved=renderBoard(gm);
+  const saved=renderBoard(gm);updateFavCount();
+  if(favAfterSave&&!withMehfil){favAfterSave=false;openFavs();return}
   if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
 }
 
