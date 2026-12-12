@@ -4734,6 +4734,7 @@ function drawEra(g){
   $("lbNudgeText").innerHTML=msg;$("lbPlay").textContent=`Play ${lab} ›`;$("lbPlay").dataset.era=g;$("lbNudge").classList.remove("hide")}
 $("lbBack").addEventListener("click",drawOverall);
 // ---------- era stories ----------
+const STORIES_ON=false;   // "Explore the era" story screens: hidden for now (content kept in ERA_STORY)
 let storyOpener=null,storyEra=null;
 function openStory(g,opener){const d=ERA_STORY[g];if(!d)return;storyEra=g;storyOpener=opener||null;
   $("storyImg").style.backgroundImage=`url(${d.img})`;$("storyImg").style.backgroundPosition=d.pos||"";
@@ -4744,7 +4745,7 @@ function openStory(g,opener){const d=ERA_STORY[g];if(!d)return;storyEra=g;storyO
   $("storyPlay").textContent=`▶ Play ${d.play}`;$("storyMsg").textContent="";
   $("eraStory").classList.remove("hide");$("eraStory").scrollTop=0;document.body.style.overflow="hidden";$("storyClose").focus()}
 function closeStory(){if($("eraStory").classList.contains("hide"))return;$("eraStory").classList.add("hide");document.body.style.overflow="";if(storyOpener&&storyOpener.focus)storyOpener.focus()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-story]");if(b){e.preventDefault();e.stopPropagation();openStory(b.dataset.story,b)}},true);
+document.addEventListener("click",e=>{const b=STORIES_ON&&e.target.closest("[data-story]");if(b){e.preventDefault();e.stopPropagation();openStory(b.dataset.story,b)}},true);
 $("storyClose").addEventListener("click",closeStory);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeStory()});
 $("storyPlay").addEventListener("click",()=>{const g=storyEra;storyOpener=null;closeStory();$("era").value=g;$("era").dispatchEvent(new Event("change"));$("startBtn").click()});
@@ -5172,7 +5173,7 @@ function titleCard(g,p){
   const c=groupCorrect(p,g),t=titleFor(g,c),n=(TITLES[g]||[]).find(x=>c<x.n),prev=t?t.n:0;
   const badge=t?(T=>`<button type="button" class="tbadge" data-title="${g}" style="background:${T[0]};color:${T[2]};border-color:${T[1]}" aria-label="View your ${esc(t.t)} card"><span aria-hidden="true">★</span> ${esc(t.t)}</button>`)(U_TIER[t.tier]):`<div class="tnone">No title yet</div>`;
   const next=n?`<div class="tnext">${n.n-c} more right answer${n.n-c===1?"":"s"} to</div><div class="tname">${esc(n.t)}</div><div class="tbar"><i style="width:${Math.max(3,Math.round((c-prev)/(n.n-prev)*100))}%"></i></div>`:`<div class="tnext">Top title reached. Wah!</div>`;
-  return `<div class="tc" data-g="${g}">${ERA_STORY[g]?`<button type="button" class="tban" data-story="${g}" aria-label="Explore the ${esc(ERA_STORY[g].name)}"><span aria-hidden="true">ⓘ Explore the era</span></button>`:""}<div class="tera">${esc(eraLabel(g))}</div>${badge}${next}</div>`;
+  return `<div class="tc" data-g="${g}">${STORIES_ON&&ERA_STORY[g]?`<button type="button" class="tban" data-story="${g}" aria-label="Explore the ${esc(ERA_STORY[g].name)}"><span aria-hidden="true">ⓘ Explore the era</span></button>`:""}<div class="tera">${esc(eraLabel(g))}</div>${badge}${next}</div>`;
 }
 function renderTitles(){
   const p=players()[me];if(!p)return;
