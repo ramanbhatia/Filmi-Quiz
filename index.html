@@ -4529,7 +4529,7 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 const players=()=>store("filmiPlayers")||{};
 const keyOf=(n,c)=>n.trim().toLowerCase()+"|"+c.trim().toLowerCase();
 let me=store("filmiCurrent");
-const GUEST="guest|",CIRCLE_MIN=3;let guestGame=null;const isGuest=()=>me===GUEST;
+const GUEST="guest|",CIRCLE_MIN=2;let guestGame=null;const isGuest=()=>me===GUEST;
 if(me===GUEST)me=null;
 function showWho(){const p=players()[me];updateFavCount();$("whoName").textContent=p.name;$("whoCity").textContent=p.city;
   renderTitles()}

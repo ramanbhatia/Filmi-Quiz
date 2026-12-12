@@ -3,7 +3,7 @@
 -- Safe to run more than once. Does not change any scores, titles, Wah! songs or Mehfils.
 --
 -- Your Mehfil Circle = everyone who has played in the same Mehfil as you, whoever started it.
--- The app shows the leaderboard only when your circle has 3 or more other people.
+-- The app shows the leaderboard only when your circle has 2 or more other people.
 --
 -- Who-played-with-whom is kept in its own table, so circles don't shrink when old Mehfils
 -- expire and are tidied away. It is filled in from the Mehfils that exist today, then kept
