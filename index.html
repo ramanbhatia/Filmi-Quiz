@@ -476,6 +476,8 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <label>City<input type="text" id="gCity" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>
       <p class="err" id="gErr" role="alert"></p>
       <button class="start" type="submit" id="gGo">Save my score</button>
+      <button class="btn2 wide" type="button" id="gMehfil">🎶 Save and start a Mehfil</button>
+      <p class="returning" id="gMehfilHelp">Invite friends to play these same songs and see how everyone scores.</p>
       <p class="returning">Played before? Use the same name and city to add this tape to your score.</p>
     </form>
     <div class="mshare" id="mehfilShare">
@@ -4803,7 +4805,7 @@ function finish(){
   p.streak=cur;p.bestStreak=Math.max(prevBest,state.carried+state.lead,state.maxRun,cur);state.newBest=p.bestStreak>prevBest;
   store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.mehfil?"mehfil":state.mode});
   $("final").textContent=`${state.correct}/${played}`;finalNote();renderTapeList();mehfilResults();
-  $("guestSave").classList.toggle("hide",!isGuest());$("againBtn").textContent=isGuest()?"Play another tape":"Play a new tape";
+  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("againBtn").textContent=isGuest()?"Play another tape":"Play a new tape";
   renderBoard({played,seconds:Math.min(7200,played*600,Math.round((state.clk?state.clk.ms:0)/1000)),answerMs:Math.round(state.ansMs||0),answersTimed:state.ansN||0,correct:state.correct,skipped:Math.min(state.skipped||0,played-state.correct),lead:state.lead,tail:state.run,maxRun:state.maxRun,decades:state.dec});
   $("roundLbl").textContent="Ready";
 }
@@ -5638,7 +5640,9 @@ async function pickEra(era){const pk=$("eraPick");if(pk.classList.contains("busy
 $("guestPlay").addEventListener("click",openEraPick);
 document.querySelectorAll("[data-gera]").forEach(b=>b.addEventListener("click",()=>pickEra(b.dataset.gera)));
 $("showSignin").addEventListener("click",()=>{$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
-$("guestSave").addEventListener("submit",e=>{e.preventDefault();
+$("guestSave").addEventListener("submit",e=>{e.preventDefault();saveGuest(false)});
+$("gMehfil").addEventListener("click",()=>saveGuest(true));
+async function saveGuest(withMehfil){
   const n=$("gName").value.trim(),c=$("gCity").value.trim(),bad=nameProblem(n,c);$("gErr").textContent=bad;if(bad||!isGuest())return;
   const all=players(),g=all[GUEST]||{},k=keyOf(n,c),isNewP=!all[k];
   const p=all[k]=all[k]||{name:n,city:c,played:0,correct:0,games:0,streak:0,bestStreak:0};
@@ -5652,8 +5656,9 @@ $("guestSave").addEventListener("submit",e=>{e.preventDefault();
   for(const [id,m] of favs)syncFav(me,id,true,m);
   const gm=guestGame;guestGame=null;
   $("guestSave").classList.add("hide");$("againBtn").textContent="Play a new tape";mehfilResults();
-  renderBoard(gm);
-});
+  const saved=renderBoard(gm);
+  if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
+}
 
 }
 </script>
