@@ -353,6 +353,16 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .gsave h2{font:400 26px/1.15 "Yatra One",serif;margin:0;text-align:center}.gsave>p{margin:0;text-align:center;color:var(--muted)}.gsave .start{margin-top:4px}
 .gsave label{display:grid;gap:6px;font-weight:600;text-align:left}.gsave .returning{font-size:13px}
 @media (prefers-reduced-motion:reduce){.hero-strip{animation:none}.hero-line span{animation:none;opacity:1;transform:none}}
+
+.epick{display:grid;gap:12px;margin-top:4px}.epick.hide{display:none}
+.epick h2{font:400 26px/1.15 "Yatra One",serif;margin:0}
+.ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ep{position:relative;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#2a0f22;aspect-ratio:1.45/1;cursor:pointer;min-height:0}
+.ep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px;background:linear-gradient(transparent,#2a0f22e6 45%);color:#fff4e2;font-size:12.5px;display:grid;text-align:center;line-height:1.25}
+.ep b{color:var(--gold);font-size:14px}
+.ep:hover,.ep:focus-visible{border-color:var(--gold)}
+.epick.busy .ep{opacity:.55;pointer-events:none}.ep-status:empty{display:none}.ep-status{margin:0;color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -383,6 +393,13 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <p class="hero-line"><span class="hl1">From the Golden Era to the latest reels,</span> <span class="hl2">rediscover the songs you grew up with.</span></p>
       <p class="hero-how">Hear a few seconds, then name the film, the singer or the star.</p>
       <button class="start" type="button" id="guestPlay">▶ Play a tape</button>
+      <div class="epick hide" id="eraPick">
+        <h2 id="epTitle" tabindex="-1">Pick your era</h2>
+        <div class="ep-grid"><button type="button" class="ep" data-gera="gold"><img src="hero-gold.jpg" alt="" width="800" height="457" decoding="async"><span><b>Golden Era</b>1950s–70s</span></button><button type="button" class="ep" data-gera="80s"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Disco Era</b>1980s</span></button><button type="button" class="ep" data-gera="90s"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Romance Era</b>1990s</span></button><button type="button" class="ep" data-gera="00s"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Multiplex Era</b>2000s</span></button><button type="button" class="ep" data-gera="10s"><img src="hero-10s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Streaming Era</b>2010s</span></button><button type="button" class="ep" data-gera="20s"><img src="hero-20s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Reels Era</b>2020s</span></button></div>
+        <button type="button" class="link" id="epAll">Or play a Mixtape from every era</button>
+        <p class="ep-status" id="epStatus" role="status"></p>
+        <button type="button" class="hide" id="epBusy" tabindex="-1" aria-hidden="true">Play</button>
+      </div>
       <p class="err" id="homeMsg" role="alert"></p>
       <p class="hero-back">Played before? <button type="button" class="link" id="showSignin">Sign in</button></p>
     </div>
@@ -4513,7 +4530,7 @@ if(me===GUEST)me=null;
 function showWho(){const p=players()[me];updateFavCount();$("whoName").textContent=p.name;$("whoCity").textContent=p.city;
   renderTitles()}
 function refreshDecades(){serverDecades().then(r=>{if(r&&r.length&&me&&players()[me]){mergeDecades(r);showWho()}})}
-function signIn(){if(me&&players()[me]&&!isGuest()){showWho();show("setupView");refreshDecades();refreshFavs();refreshMehfils()}else{me=null;$("signupView").classList.remove("signin");show("signupView")}}
+function signIn(){if(me&&players()[me]&&!isGuest()){showWho();show("setupView");refreshDecades();refreshFavs();refreshMehfils()}else{me=null;$("signupView").classList.remove("signin");$("guestPlay").classList.remove("hide");$("eraPick").classList.add("hide");show("signupView")}}
 
 let view="signupView";
 function show(v){view=v;for(const id of ["signupView","setupView","gameView","endView","favView","mehfilView","mehfilsView","mehfilDetail"])$(id).classList.toggle("hide",id!==v);
@@ -5581,7 +5598,7 @@ function invitePlay(){
 
 if(MCODE)openInvite(MCODE);else signIn();
 $("startBtn").addEventListener("click",()=>{savePrefs();start()});
-$("againBtn").addEventListener("click",()=>{if(isGuest())startGuest($("againBtn"));else show("setupView")});
+$("againBtn").addEventListener("click",()=>{if(isGuest()){show("signupView");openEraPick()}else show("setupView")});
 $("nextBtn").addEventListener("click",goNext);
 $("playBtn").addEventListener("click",()=>{if(!state.answered)stopAt=state.offset+state.len+state.extra;playClip()});
 $("moreBtn").addEventListener("click",()=>{if(state.answered)return;state.extra+=5;msg("Playing 5 more seconds");playClip()});
@@ -5610,11 +5627,18 @@ function mergeGames(a,b){if(!a)return b;const d={...(a.decades||{})};
   for(const [k,v] of Object.entries(b.decades||{})){const o=d[k]||{played:0,correct:0};d[k]={played:(o.played||0)+(v.played||0),correct:(o.correct||0)+(v.correct||0)}}
   return {played:a.played+b.played,correct:a.correct+b.correct,skipped:(a.skipped||0)+(b.skipped||0),seconds:(a.seconds||0)+(b.seconds||0),answerMs:(a.answerMs||0)+(b.answerMs||0),answersTimed:(a.answersTimed||0)+(b.answersTimed||0),
     lead:a.lead===a.played?a.played+b.lead:a.lead,tail:b.tail===b.played?a.tail+b.played:b.tail,maxRun:Math.max(a.maxRun||0,b.maxRun||0,(a.tail||0)+(b.lead||0)),decades:d}}
-function startGuest(btn){
+function startGuest(btn,era){
   const all=players();if(!isGuest()||!all[GUEST]){all[GUEST]={name:"Guest",city:"",played:0,correct:0,games:0,streak:0,bestStreak:0};guestGame=null}
-  store("filmiPlayers",all);me=GUEST;
-  start({era:"all",mode:"mix",btn:btn||$("guestPlay"),msgEl:$("homeMsg")})}
-$("guestPlay").addEventListener("click",()=>startGuest($("guestPlay")));
+  store("filmiPlayers",all);me=GUEST;$("homeMsg").textContent="";
+  return start({era:era||"all",mode:"mix",btn:btn||$("epBusy"),msgEl:$("homeMsg")})}
+function openEraPick(){$("signupView").classList.remove("signin");$("guestPlay").classList.add("hide");$("eraPick").classList.remove("hide");
+  try{$("eraPick").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}$("epTitle").focus({preventScroll:true})}
+async function pickEra(era){const pk=$("eraPick");if(pk.classList.contains("busy"))return;
+  pk.classList.add("busy");$("epStatus").textContent="Loading your tape…";
+  try{await startGuest($("epBusy"),era)}finally{pk.classList.remove("busy");$("epStatus").textContent=""}}
+$("guestPlay").addEventListener("click",openEraPick);
+document.querySelectorAll("[data-gera]").forEach(b=>b.addEventListener("click",()=>pickEra(b.dataset.gera)));
+$("epAll").addEventListener("click",()=>pickEra("all"));
 $("showSignin").addEventListener("click",()=>{$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
 $("guestSave").addEventListener("submit",e=>{e.preventDefault();
   const n=$("gName").value.trim(),c=$("gCity").value.trim(),bad=nameProblem(n,c);$("gErr").textContent=bad;if(bad||!isGuest())return;
