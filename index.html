@@ -5431,7 +5431,7 @@ $("mShareCopy").addEventListener("click",async()=>{const t=$("mShareText").textC
   $("mShareOk").textContent=ok?"✓ Copied! Paste it in any chat":"Select the message above and copy it."});
 
 // ----- results screen -----
-const mBtnLabel=st=>st.mSent?"🎶 Send it to more friends":st.mCode?"🎶 Send it to friends":st.mehfil?"🎶 Start your own Mehfil":"🎶 Start a Mehfil";
+const mBtnLabel=st=>st.mSent?"🎶 Invite more friends":st.mCode?"🎶 Invite friends":st.mehfil?"🎶 Start your own Mehfil":"🎶 Start a Mehfil";
 function mehfilResults(){
   const st=state,n=st.qlog.length,can=online()&&n>0&&!isGuest();
   $("mehfilBtn").classList.toggle("hide",!can);$("mehfilHelp").classList.toggle("hide",!can);
@@ -5458,7 +5458,7 @@ $("mehfilBtn").addEventListener("click",async()=>{
   }
   const how=await mShare(mShareText(p.name,st.era,st.res.join(""),st.mCode));
   if(how!=="aborted"){st.mSent=true;ok.textContent="Mehfil started! 🎶 Your friends can play it from the link. You'll see their scores here."}
-  else if(!st.mSent)ok.textContent="Your Mehfil is ready. Tap Send it to friends whenever you want to share the link.";
+  else if(!st.mSent)ok.textContent="Your Mehfil is ready. Tap Invite friends whenever you want to share the link.";
   btn.textContent=mBtnLabel(st);
 });
 async function mehfilPlayed(st){
@@ -5545,8 +5545,8 @@ function renderDetail(){
         return `<tr class="${x!==y?"dif":""}"><td>${i+1}. ${esc(s?s.title:q.answer)}<small>${s?esc(s.film)+" · "+s.year:""}</small></td><td class="mk ${x}"><span aria-hidden="true">${MARK[x]}</span><span class="sr-only">${MARK_SR[x]}</span></td><td class="mk ${y}"><span aria-hidden="true">${MARK[y]}</span><span class="sr-only">${MARK_SR[y]}</span></td></tr>`}).join("")+`</tbody></table></div>`}
   $("mehfilDetail").innerHTML=backBtn+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(sub)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
     (meRow&&k>1?`<p class="mtip">Tap a name to compare song by song</p>`:"")+cmp+
-    (mine&&meRow?`<button class="start" type="button" data-msend>🎶 Send it to more friends</button>`:"")+
-    `<button class="btn2 wide" type="button" data-manother>🎶 Another Mehfil</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`;
+    (mine&&meRow?`<button class="start" type="button" data-msend>🎶 Invite more friends</button>`:"")+
+    `<button class="btn2 wide" type="button" data-manother>${m.era==="all"?"▶ Play a new Mixtape":`▶ Play a new ${ERA_NAME[m.era]||""} tape`}</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`;
 }
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-mopen],[data-mlist],[data-mback],[data-mvs],[data-msend],[data-manother],[data-mhome]");if(!t)return;
