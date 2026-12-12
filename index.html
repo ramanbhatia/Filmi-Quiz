@@ -365,6 +365,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .epick.busy .ep{opacity:.55;pointer-events:none}.ep-status:empty{display:none}.ep-status{margin:0;color:var(--muted);font-weight:600}
 .favlink.hide{display:none}
 .gsave.hide{display:none}
+.lbsub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}#lbSave:empty{display:none}#lbSave{text-align:center}
 </style>
 </head>
 <body>
@@ -470,6 +471,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <p class="q">That's the end of the tape</p>
     <div class="big" id="final">0</div>
     <div id="finalNote" class="fnote"></div>
+    <p class="err" id="lbSave" role="status"></p>
     <div class="mcmp hide" id="mehfilCmp" aria-live="polite"></div>
     <form class="gsave hide" id="guestSave" novalidate onsubmit="return false">
       <h2>Save your score</h2>
@@ -492,8 +494,9 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <ul id="tapeSongs"></ul>
       <button class="favlink" id="favOpen2" type="button"><span aria-hidden="true">✦</span> Open My Wah! Mixtape</button>
     </div>
-    <div class="lb">
+    <div class="lb hide" id="lbBox">
       <h2>Leaderboard</h2>
+      <p class="lbsub" id="lbSub"></p>
       <div class="champs hide" id="lbChamps" role="group" aria-label="Era champions"></div>
       <div class="bh"><p id="lbTitle">All eras</p><button type="button" class="lbback hide" id="lbBack">‹ All eras</button></div>
       <table><thead id="lbHead"><tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr></thead><tbody id="lbBody"></tbody></table>
@@ -4526,7 +4529,7 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 const players=()=>store("filmiPlayers")||{};
 const keyOf=(n,c)=>n.trim().toLowerCase()+"|"+c.trim().toLowerCase();
 let me=store("filmiCurrent");
-const GUEST="guest|";let guestGame=null;const isGuest=()=>me===GUEST;
+const GUEST="guest|",CIRCLE_MIN=3;let guestGame=null;const isGuest=()=>me===GUEST;
 if(me===GUEST)me=null;
 function showWho(){const p=players()[me];updateFavCount();$("whoName").textContent=p.name;$("whoCity").textContent=p.city;
   renderTitles()}
@@ -4705,18 +4708,18 @@ function drawOverall(){
   document.querySelectorAll("#lbChamps .champ").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")});
   $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr>`;
   $("lbBody").innerHTML=boardRows(LB.all,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`);
-  $("lbNote").textContent=LB.saveNote||"Top 10 players everywhere, totals across all their games. Tap an era above to see its top 10.";
+  $("lbNote").textContent=LB.saveNote||"Totals across all their games. Tap an era above to see its top players.";
   $("lbNudge").classList.add("hide")}
 function drawChamps(){
   const box=$("lbChamps");if(!LB.eras){box.classList.add("hide");return}
-  box.innerHTML=Object.entries(ERA_TILE).map(([g,[lab,grad]])=>{const c=LB.eras[g][0];
+  box.innerHTML=Object.entries(ERA_TILE).filter(([g])=>LB.eras[g]&&LB.eras[g].length).map(([g,[lab,grad]])=>{const c=LB.eras[g][0];
     return `<button type="button" class="champ${c?"":" empty"}" data-era="${g}" aria-pressed="false" style="background:linear-gradient(135deg,${grad})"><small>${lab}</small>${c?`<b>${esc(c.name)}</b><span>${c.correct} song${c.correct===1?"":"s"}</span>`:`<b>No champion yet</b><span>Be the first</span>`}</button>`}).join("");
-  box.classList.remove("hide");
+  box.classList.toggle("hide",!box.innerHTML);
   document.querySelectorAll("#lbChamps .champ").forEach(b=>b.addEventListener("click",()=>{const g=b.dataset.era;if(LB.era===g)drawOverall();else drawEra(g)}));
   if(LB.era)drawEra(LB.era)}
 function drawEra(g){
   if(!LB.eras)return;LB.era=g;const list=LB.eras[g],lab=ERA_TILE[g][0],grp=TITLE_GROUPS[g];
-  $("lbTitle").textContent=`${lab} · Top 10`;$("lbBack").classList.remove("hide");$("lbChamps").classList.add("picked");
+  $("lbTitle").textContent=lab;$("lbBack").classList.remove("hide");$("lbChamps").classList.add("picked");
   document.querySelectorAll("#lbChamps .champ").forEach(b=>{const on=b.dataset.era===g;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">% right</th></tr>`;
   $("lbBody").innerHTML=boardRows(list,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${p.correct}</td><td class="n">${Math.round(p.correct/p.played*100)}%</td></tr>`);
@@ -4748,7 +4751,8 @@ $("lbPlay").addEventListener("click",()=>{const g=$("lbPlay").dataset.era;$("era
 function localRows(){return Object.entries(players()).filter(([k,p])=>k!==GUEST&&p.played>0).map(([,p])=>p).map(p=>({...p,bestStreak:p.bestStreak||0}))
   .sort((a,b)=>b.correct-a.correct||a.played-b.played||a.name.localeCompare(b.name)).slice(0,20)}
 async function renderBoard(game){
-  if(!online()){drawBoard(localRows(),me,"Totals across all games played in this browser.");return}
+  $("lbBox").classList.add("hide");$("lbSave").textContent="";
+  if(!online())return;
   drawBoard([],me,"Loading the leaderboard…");$("lbBody").innerHTML="";$("lbChamps").classList.add("hide");$("lbNudge").classList.add("hide");LB.era=null;$("lbBack").classList.add("hide");$("lbTitle").textContent="All eras";
   if(isGuest()&&game){guestGame=mergeGames(guestGame,game);game=null}
   const all=players(),p=all[me];
@@ -4764,18 +4768,20 @@ async function renderBoard(game){
       let err=null;
       for(const [fn,body] of tries){try{res=await sb("rpc/"+fn,body);err=null;break}catch(e){err=e;if(why(e))break}}
       if(err){saveNote=why(err);if(!saveNote){try{await sb("rpc/record_game",{p_name:p.name,p_city:p.city,p_played:game.played,p_correct:game.correct,p_score:game.correct})}catch(e2){saveNote=why(e2);if(!saveNote)throw e2}}}
-      if(!saveNote&&game.decades&&Object.keys(game.decades).length)sb("rpc/record_decades",{p_name:p.name,p_city:p.city,p_decades:game.decades}).catch(e=>{   // older databases reject the 2020s: save the rest
+      if(!saveNote&&game.decades&&Object.keys(game.decades).length)await sb("rpc/record_decades",{p_name:p.name,p_city:p.city,p_decades:game.decades}).catch(e=>{   // older databases reject the 2020s: save the rest
         if(/invalid decades/.test(e.message)&&game.decades["20s"]){const d={...game.decades};delete d["20s"];if(Object.keys(d).length)sb("rpc/record_decades",{p_name:p.name,p_city:p.city,p_decades:d}).catch(()=>{})}});
       if(res&&res.current_streak!=null){p.streak=res.current_streak;p.bestStreak=Math.max(p.bestStreak||0,res.best_streak);store("filmiPlayers",all);showWho();finalNote()}
     }
-    let rows;
-    try{rows=await sb("players?select=name,city,name_key,city_key,songs_played,songs_correct,best_streak&songs_played=gt.0&order=songs_correct.desc,songs_played.asc,name.asc&limit=5000")}
-    catch(e){rows=await sb("players?select=name,city,name_key,city_key,songs_played,songs_correct&songs_played=gt.0&order=songs_correct.desc,songs_played.asc,name.asc&limit=5000")}
-    LB.all=rows.map(r=>({name:r.name,city:r.city,key:r.name_key+"|"+r.city_key,played:r.songs_played,correct:r.songs_correct,bestStreak:r.best_streak}));
-    LB.saveNote=saveNote;LB.eras=null;drawOverall();
-    sb("player_decades?select=name_key,city_key,decade,played,correct&played=gt.0&limit=20000").then(d=>{LB.eras=eraBoards(d);drawChamps();if(LB.era)drawEra(LB.era)}).catch(()=>{});
+    // Mehfil Circle: only people you've played a Mehfil with. Shown once there are CIRCLE_MIN or more of them.
+    let c=null;if(!isGuest())try{c=await sb("rpc/my_circle",{p_name:p.name,p_city:p.city})}catch(e){}
+    if(!c||(+c.others||0)<CIRCLE_MIN||!Array.isArray(c.players)){if(saveNote)$("lbSave").textContent=saveNote;return}
+    LB.all=c.players.map(r=>({name:r.name,city:r.city,key:r.name_key+"|"+r.city_key,played:+r.songs_played||0,correct:+r.songs_correct||0,bestStreak:r.best_streak}))
+      .sort((x,y)=>y.correct-x.correct||x.played-y.played||x.name.localeCompare(y.name));
+    LB.saveNote=saveNote;LB.eras=eraBoards(c.decades||[]);
+    $("lbSub").textContent=`You and ${c.others} friend${+c.others===1?"":"s"} from your Mehfils`;
+    drawOverall();drawChamps();$("lbBox").classList.remove("hide");
   }catch(e){
-    drawBoard(localRows(),me,"Couldn't reach the online leaderboard, so this shows players in this browser only. This game's score wasn't saved online.");
+    $("lbBox").classList.add("hide");$("lbSave").textContent="Couldn't reach the server, so this game's score wasn't saved online.";
   }
 }
 function verdictFor(c,n){const f=n?c/n:0;
