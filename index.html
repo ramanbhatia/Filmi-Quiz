@@ -513,7 +513,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <button class="link" id="mehfilsBack" type="button">← Back</button>
     <h2 class="favh">Your Mehfils</h2>
     <div id="mehfilsBody"></div>
-    <p class="note mfoot">Mehfils stay open for 7 days.</p>
+    <p class="note mfoot">Mehfils stay open for 10 days.</p>
   </section>
   <section id="mehfilDetail" class="hide mdet"></section>
 
@@ -556,7 +556,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <pre class="mmsg" id="mShareText"></pre>
     <p class="ok" id="mShareOk" role="status"></p>
     <div class="modal-actions"><button class="btn2" type="button" id="mShareClose">Done</button><button class="btn2 hide" type="button" id="mShareNative">Share…</button><button class="start" type="button" id="mShareCopy">Copy message</button></div>
-    <p class="note mnote">Anyone with the link can join this Mehfil for 7 days.</p>
+    <p class="note mnote">Anyone with the link can join this Mehfil for 10 days.</p>
   </div>
 </div>
 <div class="modal hide" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
@@ -5416,7 +5416,7 @@ const mDate=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"nume
 function mLeft(exp){const t=Date.parse(exp);if(!t)return "";const ms=t-Date.now();
   if(ms<=0)return "Closed";const h=ms/36e5;if(h<1)return "Ends in under an hour";if(h<24)return `Ends in ${Math.floor(h)} hour${Math.floor(h)===1?"":"s"}`;
   const d=Math.floor(h/24);return `Ends in ${d} day${d===1?"":"s"}`}
-function mPlayBy(exp){const t=Date.parse(exp)||Date.now()+7*864e5;
+function mPlayBy(exp){const t=Date.parse(exp)||Date.now()+10*864e5;
   return new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}
 function mShareText(name,era,results,code,exp){const r=String(results),n=r.length;
   return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you grew up with. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
@@ -5684,7 +5684,7 @@ async function mEnded(code,box){
   let e=null;try{e=await sb("rpc/mehfil_ended",{p_code:code})}catch(x){}
   const era=e&&ERA_NAME[e.era]&&e.era!=="all"?e.era:null,name=era?ERA_NAME[era]:"";
   box.innerHTML=`<div class="minvc"><h2><span aria-hidden="true">🎶</span> This Mehfil has ended</h2>`+
-    (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[e.era]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 7 days.</p>`:`<p>Mehfils stay open for 7 days, so this link no longer works.</p>`)+
+    (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[e.era]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 10 days.</p>`:`<p>Mehfils stay open for 10 days, so this link no longer works.</p>`)+
     (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶ Play a ${esc(name)} tape</button>`:"")+
     `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`;
   const home=()=>{if(meP()&&!isGuest())return signIn();me=null;$("signupView").classList.remove("signin");show("signupView");openEraPick()};
