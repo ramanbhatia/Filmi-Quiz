@@ -5631,7 +5631,7 @@ function mergeGames(a,b){if(!a)return b;const d={...(a.decades||{})};
 function startGuest(btn,era){
   const all=players();if(!isGuest()||!all[GUEST]){all[GUEST]={name:"Guest",city:"",played:0,correct:0,games:0,streak:0,bestStreak:0};guestGame=null}
   store("filmiPlayers",all);me=GUEST;$("homeMsg").textContent="";
-  return start({era:era||"all",mode:"mix",btn:btn||$("epBusy"),msgEl:$("homeMsg")})}
+  return start({era:era||"all",mode:"film",len:15,btn:btn||$("epBusy"),msgEl:$("homeMsg")})}   // first tapes: name the film, 15-second clips (easiest)
 function openEraPick(){$("signupView").classList.remove("signin");$("guestPlay").classList.add("hide");$("eraPick").classList.remove("hide");
   try{$("eraPick").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}$("epTitle").focus({preventScroll:true})}
 async function pickEra(era){const pk=$("eraPick");if(pk.classList.contains("busy"))return;
