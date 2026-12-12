@@ -366,6 +366,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .favlink.hide{display:none}
 .gsave.hide{display:none}
 .lbsub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}#lbSave:empty{display:none}#lbSave{text-align:center}
+.lbpriv{text-align:center;color:var(--muted);font-size:12.5px;margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -497,6 +498,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <div class="lb hide" id="lbBox">
       <h2>Leaderboard</h2>
       <p class="lbsub" id="lbSub"></p>
+      <p class="lbpriv">Only you see this list. Each friend sees their own.</p>
       <div class="champs hide" id="lbChamps" role="group" aria-label="Era champions"></div>
       <div class="bh"><p id="lbTitle">All eras</p><button type="button" class="lbback hide" id="lbBack">‹ All eras</button></div>
       <table><thead id="lbHead"><tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr></thead><tbody id="lbBody"></tbody></table>
