@@ -394,7 +394,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <button class="ghost" id="skipBtn" disabled>Skip</button>
     </div>
     <p class="msg" id="msg" style="color:#e8c9d8"></p>
-    <p class="credit">Song previews from Apple Music and Deezer</p>
+    <p class="credit" id="gameCredit">Song previews from Apple Music</p>
   </section>
 
   <section id="signupView" class="hide">
@@ -464,7 +464,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <p class="err" id="setupMsg" role="alert"></p>
     <button class="start" id="startBtn" aria-label="Play">▶ Play</button>
     <button class="favlink" id="favOpen" type="button"><span aria-hidden="true">✦</span> My Wah! Mixtape <span id="favCount"></span></button>
-    <p class="homecredit">Song previews from Apple Music and Deezer</p>
+    <p class="homecredit">Song previews from Apple Music</p>
   </section>
 
   <section id="gameView" class="hide">
@@ -4623,7 +4623,7 @@ async function next(){
   $("round").textContent=state.round+" / "+state.total;$("roundLbl").textContent="Song "+state.round;
   $("question").textContent=state.q.prompt;
   $("opts").innerHTML=state.q.options.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
-  audio.src=prev.url;state.offset=fq?+fq.offset:null;$("playBtn").textContent="▶ Play clip";
+  audio.src=prev.url;$("gameCredit").textContent=prev.src==="deezer"?"Song preview from Deezer":"Song previews from Apple Music";state.offset=fq?+fq.offset:null;$("playBtn").textContent="▶ Play clip";
   setButtons(true);playClip();
   if(!state.clk)state.clk={ms:0,t0:null};clockRun(true);state.qAt=clockNow();
 }
