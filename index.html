@@ -368,6 +368,10 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .lbsub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}#lbSave:empty{display:none}#lbSave{text-align:center}
 .lbpriv{text-align:center;color:var(--muted);font-size:12.5px;margin:2px 0 0}
 #mEndErr:empty{display:none}
+.hero-eye{margin:2px 0 -6px;font-weight:700;font-size:13.5px;letter-spacing:.16em;color:#a0640a;transition:opacity .35s}
+.hero-eye.fade{opacity:0}
+.hero-line .hl2{animation-delay:.25s;color:var(--mag)}
+.hero-sound{margin:-4px 0 0;font-size:13px;color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -395,9 +399,11 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   <section id="signupView" class="hide">
     <div class="home" id="homeIntro">
       <div class="hero-win" role="img" aria-label="Six eras of Bollywood songs, from the Golden Era to the Reels Era"><div class="hero-strip"><figure class="hs"><img src="hero-gold.jpg" alt="" width="800" height="457"><figcaption><b>Golden Era</b> 1950s–70s</figcaption></figure><figure class="hs"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Disco Era</b> 1980s</figcaption></figure><figure class="hs"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Romance Era</b> 1990s</figcaption></figure><figure class="hs"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Multiplex Era</b> 2000s</figcaption></figure><figure class="hs"><img src="hero-10s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Streaming Era</b> 2010s</figcaption></figure><figure class="hs"><img src="hero-20s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Reels Era</b> 2020s</figcaption></figure><figure class="hs"><img src="hero-gold.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Golden Era</b> 1950s–70s</figcaption></figure></div></div>
-      <p class="hero-line"><span class="hl1">From the Golden Era to the latest reels,</span> <span class="hl2">rediscover the songs you grew up with.</span></p>
-      <p class="hero-how">Hear a few seconds, then name the film, the singer or the star.</p>
+      <p class="hero-eye" id="heroEye">GOLDEN ERA <span aria-hidden="true">→</span> TODAY'S REELS</p>
+      <p class="hero-line"><span class="hl2">Rediscover the songs you grew up with.</span></p>
+      <p class="hero-how">Hear a few seconds, then name the film.</p>
       <button class="start" type="button" id="guestPlay">▶ Play a tape</button>
+      <p class="hero-sound"><span aria-hidden="true">🔊</span> Sound on</p>
       <div class="epick hide" id="eraPick">
         <h2 id="epTitle" tabindex="-1">Pick your era</h2>
         <div class="ep-grid"><button type="button" class="ep" data-gera="gold"><img src="hero-gold.jpg" alt="" width="800" height="457" decoding="async"><span><b>Golden Era</b>1950s–70s</span></button><button type="button" class="ep" data-gera="80s"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Disco Era</b>1980s</span></button><button type="button" class="ep" data-gera="90s"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Romance Era</b>1990s</span></button><button type="button" class="ep" data-gera="00s"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Multiplex Era</b>2000s</span></button><button type="button" class="ep" data-gera="10s"><img src="hero-10s-v2.jpg" alt="" width="800" height="457" decoding="async"><span><b>Streaming Era</b>2010s</span></button><button type="button" class="ep" data-gera="20s"><img src="hero-20s-v2.jpg" alt="" width="800" height="457" decoding="async"><span><b>Reels Era</b>2020s</span></button></div>
