@@ -4665,7 +4665,7 @@ function answer(i){
    <dl><dt>Film</dt><dd>${esc(s.film)} (${s.year})</dd><dt>Singers</dt><dd>${esc((s.singers||[]).join(", ")||"—")}</dd><dt>On screen</dt><dd>${esc((s.actors||[]).join(", ")||"—")}</dd></dl></div><div class="revact">${listenBadge(state.prev)}${wahBtn(s,false,false,true)}</div>`;
   $("reveal").classList.remove("hide");$("nextBtn").classList.remove("hide");
   $("nextBtn").textContent=state.round>=state.total?"See results →":"Next song →";
-  try{$("nextBtn").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}
+  try{const rv=$("reveal"),bar=$("nextBtn").parentElement;rv.style.scrollMarginBottom=(bar.offsetHeight+12)+"px";rv.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}
   stopAt=Infinity;if(audio.paused){audio.play().then(()=>{$("tape").classList.add("spin")}).catch(()=>{})}
 }
 const online=()=>!!(LEADERBOARD.url&&LEADERBOARD.key);
