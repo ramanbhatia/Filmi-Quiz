@@ -158,6 +158,8 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tc[data-g="gold"]{--era:#d08444}
 .tc[data-g="gold"],.tc[data-g="80s"],.tc[data-g="90s"],.tc[data-g="00s"],.tc[data-g="10s"],.tc[data-g="20s"]{padding-top:96px}.tc[data-g="gold"]:before{height:84px;background:#2a8f8a url(golden-era-banner-v2.jpg) center 55%/cover no-repeat}.tc[data-g="80s"]:before{height:84px;background:#2a1450 url(disco-era-banner.jpg) center 35%/cover no-repeat}.tc[data-g="90s"]:before{height:84px;background:#d9a53a url(romance-era-banner-v4.jpg) center 55%/cover no-repeat}.tc[data-g="00s"]:before{height:84px;background:#c98a2e url(multiplex-era-banner.jpg) center 40%/cover no-repeat}.tc[data-g="20s"]:before{height:84px;background:#1d4f63 url(reels-era-banner-v2.jpg) center 45%/cover no-repeat}.tc[data-g="10s"]:before{height:84px;background:#c9893a url(streaming-era-banner-v2.jpg) center 45%/cover no-repeat}.tc[data-g="80s"]{--era:#c24a7a}.tc[data-g="90s"]{--era:#f06292}.tc[data-g="00s"]{--era:#4fa3c7}.tc[data-g="10s"]{--era:#c77dff}.tc[data-g="20s"]{--era:#2bb3a3}
 .tc.on{border-color:var(--era,var(--gold))}
+.tfr{margin:11px 6px 0;padding-top:9px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px}.tfr b{color:var(--mag2)}
+.tav{display:inline-flex;width:22px;height:22px;flex:none;border-radius:50%;background:var(--gold);color:#2a0f22;font-size:10px;font-weight:700;align-items:center;justify-content:center}
 .tera{font-size:13px;color:var(--muted)}
 .tbadge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:40px;padding:5px 16px;border-radius:999px;border:1.5px solid;font-weight:700;font-size:15px;transition:transform .15s}
 .tbadge:hover{transform:translateY(-1px)}.tbadge:active{transform:scale(.97)}
@@ -5192,7 +5194,7 @@ function renderTitles(){
   if(!carCards.length){car.innerHTML="";$("tdots").innerHTML="";car.classList.add("hide");msgEl.classList.remove("hide");
     msgEl.innerHTML=p.played?`<span aria-hidden="true">✦</span> Earn your first title in any era, from the Golden Era to the 2020s.`:`<span aria-hidden="true">✦</span> Play your first tape to start earning titles.`;return}
   msgEl.classList.add("hide");car.classList.remove("hide");
-  car.innerHTML=carCards.map(g=>titleCard(g,p)).join("");
+  car.innerHTML=carCards.map(g=>titleCard(g,p)).join("");friendLines();
   $("tdots").innerHTML=carCards.length>1?carCards.map(()=>"<i></i>").join(""):"";
   const target=carCards.includes(e)?e:carCards.map(g=>[g,titleFor(g,groupCorrect(p,g))]).filter(x=>x[1]).sort((a,b)=>b[1].n-a[1].n).map(x=>x[0])[0]||carCards[0];
   (window.requestAnimationFrame||setTimeout)(()=>carGo(target,false));
@@ -5723,6 +5725,31 @@ function showReveal(){try{const rv=$("reveal"),bar=$("nextBtn").parentElement;if
   const vh=(window.visualViewport&&visualViewport.height)||innerHeight,r=rv.getBoundingClientRect();
   let d=r.bottom-(vh-bar.offsetHeight-12);if(d<=0)return;d=Math.min(d,Math.max(0,r.top-8));
   if(d>2)window.scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}}
+
+// ----- era cards: how many more right answers to pass the next friend in your Mehfil Circle -----
+// Shown only when that friend is within reach (PASS_MAX right answers), or when you lead your circle in that era.
+const PASS_MAX=10,ERA_OF={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
+let circ={key:null,at:0,data:null,busy:false};
+function friendLines(){
+  const p=players()[me];if(!p||isGuest()||!online())return;
+  if(circ.key!==me)circ={key:me,at:0,data:null,busy:false};
+  if(circ.data)paintFriends(p);
+  if(circ.busy||Date.now()-circ.at<60000)return;
+  circ.busy=true;const k=me;
+  sb("rpc/my_circle",{p_name:p.name,p_city:p.city}).then(c=>{if(circ.key!==k)return;circ.at=Date.now();
+    circ.data=c&&Array.isArray(c.players)?c:null;const q=players()[me];if(q&&me===k)paintFriends(q)}).catch(()=>{}).finally(()=>{if(circ.key===k)circ.busy=false})}
+function paintFriends(p){
+  const c=circ.data,box=$("titles");if(!c||!box)return;
+  const names={},tot={};for(const x of c.players)names[x.name_key+"|"+x.city_key]=x.name;
+  for(const d of c.decades||[]){const g=ERA_OF[d.decade],k=d.name_key+"|"+d.city_key;if(!g||k===me||!names[k])continue;
+    (tot[g]=tot[g]||{})[k]=(tot[g][k]||0)+(+d.correct||0)}
+  box.querySelectorAll(".tc[data-g]").forEach(card=>{const g=card.dataset.g,old=card.querySelector(".tfr");if(old)old.remove();
+    const rows=Object.entries(tot[g]||{}).filter(([,v])=>v>0).map(([k,v])=>({name:names[k],v}));if(!rows.length)return;
+    const mine=groupCorrect(p,g),above=rows.filter(r=>r.v>=mine).sort((a,b)=>a.v-b.v)[0];let html="";
+    if(above){const gap=above.v-mine+1;if(gap>PASS_MAX)return;
+      html=`<span class="tav" aria-hidden="true">${esc(above.name.slice(0,2).toUpperCase())}</span><span><b>${gap} more</b> to pass ${esc(above.name)}</span>`}
+    else if(mine>0)html=`<span aria-hidden="true">♛</span><span>You lead your Mehfil Circle by <b>${mine-Math.max(...rows.map(r=>r.v))}</b></span>`;
+    if(html)card.insertAdjacentHTML("beforeend",`<div class="tfr">${html}</div>`)})}
 
 }
 </script>
