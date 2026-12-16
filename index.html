@@ -4543,6 +4543,10 @@ const mem={};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){if(v===undefined)return mem[k]??null;mem[k]=v}}
 const players=()=>store("filmiPlayers")||{};
 const keyOf=(n,c)=>n.trim().toLowerCase()+"|"+c.trim().toLowerCase();
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null}catch(e){return null}})();
+// Declared up here (not with friendLines) because renderTitles can call friendLines during start-up.
+const PASS_MAX=10,ERA_OF={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
+let circ={key:null,at:0,data:null,busy:false};
 let me=store("filmiCurrent");
 const GUEST="guest|",CIRCLE_MIN=1;let guestGame=null;const isGuest=()=>me===GUEST;
 if(me===GUEST)me=null;
@@ -5655,7 +5659,6 @@ function track(ev,x={}){
     const send=withTz=>sb("rpc/log_event",withTz?{...body,p_tz:TZ}:body);
     if(TZ&&!track.noTz)send(true).catch(e=>{if(/HTTP 404/.test(e.message)){track.noTz=true;send(false).catch(()=>{})}});
     else send(false).catch(()=>{})}catch(e){}}
-const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null}catch(e){return null}})();
 track("visit",{kind:TRK.isNew?"new":"return"});
 
 // ----- first tape before signing up: new visitors play as a guest, then save their score -----
@@ -5730,8 +5733,6 @@ function showReveal(){try{const rv=$("reveal"),bar=$("nextBtn").parentElement;if
 
 // ----- era cards: how many more right answers to pass the next friend in your Mehfil Circle -----
 // Shown only when that friend is within reach (PASS_MAX right answers), or when you lead your circle in that era.
-const PASS_MAX=10,ERA_OF={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
-let circ={key:null,at:0,data:null,busy:false};
 function friendLines(){
   const p=players()[me];if(!p||isGuest()||!online())return;
   if(circ.key!==me)circ={key:me,at:0,data:null,busy:false};
