@@ -366,7 +366,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .ep:hover,.ep:focus-visible{border-color:var(--gold)}
 .epick.busy .ep{opacity:.55;pointer-events:none}.ep-status:empty{display:none}.ep-status{margin:0;color:var(--muted);font-weight:600}
 .favlink.hide{display:none}
-.gsave.hide{display:none}
+.gsave.hide{display:none}.gsave .err:empty{display:none}
 .lbsub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}#lbSave:empty{display:none}#lbSave{text-align:center}
 .lbpriv{text-align:center;color:var(--muted);font-size:12.5px;margin:2px 0 0}
 #mEndErr:empty{display:none}
@@ -4802,9 +4802,9 @@ function endedRun(){   // the streak the last miss or skip broke
 function finalNote(){
   const p=players()[me],s=p.streak||0,b=p.bestStreak||0,r=state.res||[],n=Math.max(0,state.round);
   const sym={C:["♪","right"],W:["♪","missed"],S:["𝄽","skipped"]};
-  let chips="",small="";
-  if(state.newBest&&b>0){chips+=`<span class="chip best">🏆 New best streak: <b>${b}</b> in a row!</span>`;small=s===b?"Keep it going on your next tape.":"";}
-  if(s>0&&!(state.newBest&&s===b)){chips+=`<span class="chip hot">🔥 <b>${s}</b> in a row</span>`;small="Keep it going on your next tape."}
+  let chips="",small="";const showBest=state.newBest&&b>=3;   // only celebrate a best streak of 3 or more
+  if(showBest){chips+=`<span class="chip best">🏆 New best streak: <b>${b}</b> in a row!</span>`;small=s===b?"Keep it going on your next tape.":"";}
+  if(s>=2&&!(showBest&&s===b)){chips+=`<span class="chip hot">🔥 <b>${s}</b> in a row</span>`;small="Keep it going on your next tape."}
   if(s===0){const e=endedRun();chips+=e>0?`<span class="chip cold">💔 Streak ended at <b>${e}</b></span>`:`<span class="chip cold">No streak right now</span>`}
   if(!state.newBest)chips+=`<span class="chip">★ Best streak ${b}</span>`;
   $("finalNote").innerHTML=(n?`<p class="verdict">${verdictFor(state.correct,n)}</p>`:"")+
