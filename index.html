@@ -88,7 +88,9 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 .fnote .small{font-size:12.5px;color:var(--muted);margin:8px 0 0}.end .big{font:400 clamp(44px,10vw,72px)/1 "Yatra One",serif;color:var(--mag2)}
 .hide{display:none!important}
 .wah{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 16px;min-height:44px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--ink);font-weight:700;font-size:14px;position:relative;white-space:nowrap}
-.wah .wi{color:var(--mag);font-size:1.15em;line-height:1}
+.heart{width:1.2em;height:1.2em;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;overflow:visible}
+.wah .wi{color:var(--mag);display:inline-flex}.wah[aria-pressed=true] .heart{fill:currentColor}
+.favlink .wi{color:var(--mag);display:inline-flex;vertical-align:-0.2em}.favlink .heart{fill:currentColor}
 .wah:hover{background:color-mix(in srgb,var(--gold) 18%,transparent)}
 .wah[aria-pressed=true]{background:var(--gold);color:#2a0f22;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
 .wah .wi{display:inline-block;width:1em;text-align:center}
@@ -463,7 +465,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     </div>
     <p class="err" id="setupMsg" role="alert"></p>
     <button class="start" id="startBtn" aria-label="Play">▶︎ Play</button>
-    <button class="favlink" id="favOpen" type="button"><span aria-hidden="true">✦</span> My Wah! Mixtape <span id="favCount"></span></button>
+    <button class="favlink" id="favOpen" type="button"><span class="wi" aria-hidden="true"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C6 15.1 3 12.4 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.5-3 6.2-7.7 10.5L12 20.6z"/></svg></span> My Wah! Mixtape <span id="favCount"></span></button>
     <p class="homecredit">Song previews from Apple Music</p>
   </section>
 
@@ -500,7 +502,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <h2>Songs on this tape</h2>
       <p class="note">Loved one? Tap <b>Wah!</b> to save it, or listen to the full song on Apple Music.</p>
       <ul id="tapeSongs"></ul>
-      <button class="favlink" id="favOpen2" type="button"><span aria-hidden="true">✦</span> Open My Wah! Mixtape</button>
+      <button class="favlink" id="favOpen2" type="button"><span class="wi" aria-hidden="true"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C6 15.1 3 12.4 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.5-3 6.2-7.7 10.5L12 20.6z"/></svg></span> Open My Wah! Mixtape</button>
     </div>
     <div class="lb hide" id="lbBox">
       <h2>Leaderboard</h2>
@@ -5224,10 +5226,10 @@ const favMap=()=>{const p=players()[me];return (p&&p.favs)||{}};
 const isFav=id=>!!favMap()[String(id)];
 const songById=id=>SONGS.find(s=>String(s.id)===String(id));
 function wahBtn(s,sm,short,split){const on=isFav(s.id);
-  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Wah! Mixtape"><span class="wi" aria-hidden="true">${on?"♥\uFE0E":"♡"}</span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`<span>Wah!<span class="wg"> Great Song!</span></span>`:"Wah! Great Song!"}</button>`}
+  return `<button type="button" class="wah${sm?" sm":""}" data-wah="${esc(String(s.id))}" aria-pressed="${on}" title="Save to My Wah! Mixtape"><span class="wi" aria-hidden="true"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C6 15.1 3 12.4 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.5-3 6.2-7.7 10.5L12 20.6z"/></svg></span>${short?`Wah!<span class="sr-only"> Great Song!</span>`:split?`<span>Wah!<span class="wg"> Great Song!</span></span>`:"Wah! Great Song!"}</button>`}
 function updateFavCount(){const n=Object.keys(favMap()).length;$("favCount").textContent=n?`(${n})`:"";}
 function paintWah(k){const on=isFav(k);
-  document.querySelectorAll(`[data-wah="${CSS.escape(k)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.querySelector(".wi").textContent=on?"♥\uFE0E":"♡"})}
+  document.querySelectorAll(`[data-wah="${CSS.escape(k)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on)})}
 function setFav(k,on,meta){
   const pm=me,all=players(),p=all[pm];if(!p)return;
   p.favs=p.favs||{};p.favPend=p.favPend||{};
