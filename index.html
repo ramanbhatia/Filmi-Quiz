@@ -197,7 +197,8 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lbnudge.hide,.champs.hide,.lbback.hide{display:none}
 .lbnudge b{color:var(--gold)}
 .lbnudge button{background:none;border:0;color:inherit;font:600 13px Poppins,system-ui,sans-serif;padding:4px 0;min-height:0;cursor:pointer;white-space:nowrap}
-.botbar{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) 24px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.copyline{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:11.5px;color:var(--muted)}
+.botbar{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .about-btn{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);min-height:42px;padding:0 14px;font-size:14px}
 .fb-btn{background:var(--ink);color:var(--bg);min-height:42px;padding:0 16px;font-size:14px}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -536,6 +537,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   </section>
 </main>
 <div class="botbar"><button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button><button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button></div>
+<p class="copyline">© 2026 Filmi Flashback · Songs belong to their respective owners.</p>
 <div class="unlock hide" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlockLabel">
   <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button><button type="button" id="unlockShare" aria-label="Share this title"><span aria-hidden="true">↗︎</span> Share</button></div>
 </div>
