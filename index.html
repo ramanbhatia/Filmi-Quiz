@@ -5643,8 +5643,12 @@ const TRK=(()=>{let src="",ref="";
   return {vid,src,ref,first,isNew}})();
 function track(ev,x={}){
   try{if(!online())return;
-    sb("rpc/log_event",{p_vid:TRK.vid,p_ev:ev,p_src:TRK.src,p_first_src:TRK.first.src,p_ref_host:TRK.ref||TRK.first.ref||null,
-      p_player:me&&!isGuest()&&players()[me]?me:null,p_era:x.era||null,p_n:x.n==null?null:x.n,p_score:x.score==null?null:x.score,p_kind:x.kind||null}).catch(()=>{})}catch(e){}}
+    const body={p_vid:TRK.vid,p_ev:ev,p_src:TRK.src,p_first_src:TRK.first.src,p_ref_host:TRK.ref||TRK.first.ref||null,
+      p_player:me&&!isGuest()&&players()[me]?me:null,p_era:x.era||null,p_n:x.n==null?null:x.n,p_score:x.score==null?null:x.score,p_kind:x.kind||null};
+    const send=withTz=>sb("rpc/log_event",withTz?{...body,p_tz:TZ}:body);
+    if(TZ&&!track.noTz)send(true).catch(e=>{if(/HTTP 404/.test(e.message)){track.noTz=true;send(false).catch(()=>{})}});
+    else send(false).catch(()=>{})}catch(e){}}
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null}catch(e){return null}})();
 track("visit",{kind:TRK.isNew?"new":"return"});
 
 // ----- first tape before signing up: new visitors play as a guest, then save their score -----
