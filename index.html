@@ -316,7 +316,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
 header .tagline{font-weight:500}
 #gameView>.controls:has(#nextBtn:not(.hide)){position:sticky;bottom:0;z-index:5;margin-inline:calc(-1*max(4vw,16px));padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
 .howto{display:none;max-width:720px;margin:8px auto 0;padding:0 16px;text-align:center;font-size:14px;color:var(--muted);text-wrap:balance}
-body:has(#setupView:not(.hide)) .howto,body:has(#mehfilView:not(.hide) #mForm) .howto{display:block}
+body:has(#mehfilView:not(.hide) #mForm) .howto{display:block}
 body:has(#setupView:not(.hide)) main,body:has(#signupView:not(.hide)) main,body:has(#mehfilView:not(.hide) #mForm) main{padding-top:10px}
 #setupView>.who:first-child{margin-top:4px}
 @media(max-width:600px){.howto{font-size:13px;margin-top:6px}}
@@ -430,7 +430,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   </section>
 
   <section id="setupView" class="hide">
-    <div class="who"><span>Playing as <b id="whoName"></b> · <span id="whoCity"></span></span><button class="link" id="switchBtn" type="button">Switch player</button></div>
+    <div class="who"><span>Playing as <b id="whoName"></b> · <span id="whoCity"></span></span><button class="link" id="switchBtn" type="button" aria-label="Not you? Switch player">Not you?</button></div>
     <div class="tcar hide" id="titles" aria-label="Your titles"></div>
     <div class="tdots" id="tdots" aria-hidden="true"></div>
     <p class="tmsg hide" id="titleMsg"></p>
@@ -4780,7 +4780,7 @@ async function renderBoard(game){
     let saveNote="";
     if(game&&game.played>0){
       let res=null;
-      const why=e=>/rate limit/.test(e.message)?"You've saved a lot of games in the last hour, so this one wasn't added to the leaderboard. Try again a bit later.":/invalid name/.test(e.message)?"Your name or city isn't allowed on the leaderboard, so this game wasn't saved online. Tap Switch player to change it.":"";
+      const why=e=>/rate limit/.test(e.message)?"You've saved a lot of games in the last hour, so this one wasn't added to the leaderboard. Try again a bit later.":/invalid name/.test(e.message)?"Your name or city isn't allowed on the leaderboard, so this game wasn't saved online. Tap “Not you?” to change it.":"";
       // newest save function first; older ones keep working until the matching SQL has been run
       const base={p_name:p.name,p_city:p.city,p_played:game.played,p_correct:game.correct,p_lead:game.lead,p_tail:game.tail,p_max_run:game.maxRun};
       const tries=[["record_game_v4",{...base,p_skipped:game.skipped||0,p_seconds:game.seconds||0,p_answer_ms:game.answerMs||0,p_answers_timed:game.answersTimed||0}],
@@ -5483,7 +5483,7 @@ $("mehfilBtn").addEventListener("click",async()=>{
       markSeen(st.mCode,1);refreshMehfils()}
     catch(e){ok.classList.add("bad");
       ok.textContent=/rate limit/.test(e.message)?"You've started a lot of Mehfils in the last hour. Try again a bit later.":
-        /invalid name/.test(e.message)?"Your name or city can't be shared, so this Mehfil couldn't start. Tap Switch player to change it.":
+        /invalid name/.test(e.message)?"Your name or city can't be shared, so this Mehfil couldn't start. Tap “Not you?” to change it.":
         "Couldn't start a Mehfil right now. Check your connection and try again."}
     finally{mBusy=false;btn.disabled=false;btn.textContent=mBtnLabel(st)}
     if(!st.mCode)return;
