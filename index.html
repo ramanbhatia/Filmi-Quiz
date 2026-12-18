@@ -261,7 +261,7 @@ button.tkt:active{transform:scale(.98)}
 .start.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
 .dchg{text-align:center;margin:10px 0 0;font-size:14px}
 .etag{margin:-2px 0 2px;text-align:center;font:700 12px Poppins,sans-serif;letter-spacing:.1em;color:#a0640a}
-.emid{margin:10px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.emid{margin:12px 0 0;text-align:center}.emid .tkt{display:inline-flex;width:auto;max-width:none;margin:0;font-size:13.5px;cursor:default;background:color-mix(in srgb,var(--gold) 30%,var(--card));color:var(--ink)}.emid .tkt .ts{min-width:38px;padding:3px 7px;font-size:8.5px}.emid .tkt .ts b{font-size:14px}.emid .tkt .tt{padding:6px 12px;min-height:0}
 .saved{margin:12px 0 0;text-align:center;font-size:14.5px;color:#2e7d4f;background:light-dark(#e8f4ec,#16301f);border-radius:12px;padding:9px 12px}
 
 .ok{color:light-dark(#1b7a3d,#5fd38a);font-size:14px;min-height:1.2em;margin:0}
@@ -546,7 +546,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <p class="mhelp hide" id="mehfilHelp"></p>
       <p class="ok mok" id="mehfilOk" role="status"></p>
       <button class="btn2 wide" id="againBtn" type="button">▶︎ Play a new tape</button>
-      <p class="emid hide" id="endMidnight">A new tape arrives at midnight</p>
+      <div class="emid hide" id="endMidnight"></div>
     </div>
     <div class="tapelist hide" id="tapeList">
       <h2>Songs on this tape</h2>
@@ -5769,7 +5769,7 @@ async function saveGuest(withMehfil){
   mergeGuest(n,c);const pn=(players()[me]||{}).name||n;
   const gm=guestGame;guestGame=null;
   $("guestSave").classList.add("hide");mehfilResults();
-  $("againBtn").classList.remove("hide");$("againBtn").textContent=state&&state.daily?`▶︎ Play another ${ERA_SHORT[state.era]||""} tape`:"▶︎ Play a new tape";
+  $("againBtn").classList.remove("hide");$("againBtn").textContent=state&&state.daily?`▶︎ Play ${eraArt(state.era)} ${ERA_SHORT[state.era]||""} tape`:"▶︎ Play a new tape";
   $("savedNote").textContent=`✓ Saved. Welcome, ${pn}! You can now play any era, any time.`;$("savedNote").classList.remove("hide");
   const saved=renderBoard(gm);
   if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
@@ -5887,10 +5887,12 @@ function dailyEnd(){
   $("endTitle").textContent=D?"That's today's tape":"That's the end of the tape";
   $("endTag").classList.toggle("hide",!D);$("endMidnight").classList.toggle("hide",!D);$("savedNote").classList.add("hide");$("againBtn").classList.remove("hide");
   if(!D)return;
+  {const t=new Date();t.setDate(t.getDate()+1);const mon=t.toLocaleDateString("en-US",{month:"short"}).toUpperCase();
+    $("endMidnight").innerHTML=`<div class="tkt" role="note" aria-label="Next daily tape: tomorrow, ${esc(t.toLocaleDateString("en-US",{month:"long",day:"numeric"}))}"><span class="ts" aria-hidden="true">${esc(mon)}<b>${t.getDate()}</b></span><span class="tt" aria-hidden="true">Next daily tape</span></div>`}
   $("endTag").textContent=(E+" · "+new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})).toUpperCase();
   dPut(me,{day:D.day,era:st.era,results:st.res.join(""),n:st.round,done:true});
   if(isGuest())$("againBtn").classList.add("hide");
-  else{$("againBtn").textContent=`▶︎ Play another ${E} tape`;dailyUpload(me)}}
+  else{$("againBtn").textContent=`▶︎ Play ${eraArt(st.era)} ${E} tape`;dailyUpload(me)}}
 async function dailyUpload(k){const p=players()[k],r=dRec(k);if(!p||!r||r.up||!r.done||k===GUEST||!online()||dailyUpload[k])return;
   dailyUpload[k]=1;try{await sb("rpc/record_daily",{p_day:r.day,p_era:r.era,p_name:p.name,p_city:p.city,p_results:String(r.results).slice(0,5)});
     const all=store("filmiDaily")||{};if(all[k]&&all[k].day===r.day){all[k].up=true;store("filmiDaily",all)}dDay.at=0}catch(e){}finally{delete dailyUpload[k]}}
@@ -5926,7 +5928,7 @@ function renderToday(){const sbtn=$("startBtn");if(!sbtn)return;
   const p=players()[me],e=$("era").value,E=ERA_SHORT[e];
   if(!p||isGuest()||!E)return;
   const r=dRec(me);
-  sbtn.textContent=r&&r.done&&r.era===e?`▶︎ Play another ${E} tape`:`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.remove("alt");
+  sbtn.textContent=`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.remove("alt");
   if(!$("titles").querySelector(".tkt")||paintTickets.last!==(r?r.era+(r.done?"!":""):"")){paintTickets.last=r?r.era+(r.done?"!":""):"";paintTickets()}
   paintSegs();dDayFetch()}
 function tipDone(){store("filmiDailyTip",1);$("dailyTip").classList.add("hide")}
