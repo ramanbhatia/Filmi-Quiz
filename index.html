@@ -4592,7 +4592,7 @@ const players=()=>store("filmiPlayers")||{};
 const keyOf=(n,c)=>n.trim().toLowerCase()+"|"+c.trim().toLowerCase();
 const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null}catch(e){return null}})();
 // Declared up here (not with friendLines) because renderTitles can call friendLines during start-up.
-const PASS_MAX=10,ERA_OF={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
+const PASS_MAX=10,BEHIND_MAX=3,ERA_OF={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
 let circ={key:null,at:0,data:null,busy:false};
 var dCache={},dDay={key:null,at:0,data:null,busy:false},saveMode=false;   // Today's tape
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -5809,7 +5809,7 @@ function showReveal(){try{const rv=$("reveal"),bar=$("nextBtn").parentElement;if
   if(d>2)window.scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}}
 
 // ----- era cards: how many more right answers to pass the next friend in your Mehfil Circle -----
-// Shown only when that friend is within reach (PASS_MAX right answers), or when you lead your circle in that era.
+// Shown when the friend ahead is within reach (PASS_MAX right answers, ties included), or when you lead and a friend is within BEHIND_MAX behind.
 function friendLines(){
   const p=players()[me];if(!p||isGuest()||!online())return;
   if(circ.key!==me)circ={key:me,at:0,data:null,busy:false};
@@ -5828,7 +5828,9 @@ function paintFriends(p){
     const mine=groupCorrect(p,g),above=rows.filter(r=>r.v>=mine).sort((a,b)=>a.v-b.v)[0];let html="";
     if(above){const gap=above.v-mine+1;if(gap>PASS_MAX)return;
       html=`<span class="tav" aria-hidden="true">${esc(above.name.slice(0,2).toUpperCase())}</span><span>`+(above.v===mine?`Tied with ${esc(above.name)} · <b>1 more</b> to pass`:`<b>${gap} more</b> to pass ${esc(above.name)}`)+`</span>`}
-    else if(mine>0)html=`<span aria-hidden="true">♛</span><span>You lead your Mehfil Circle by <b>${mine-Math.max(...rows.map(r=>r.v))}</b></span>`;
+    else if(mine>0){   // leading: only worth a line when someone is close behind; otherwise the next title is the goal
+      const near=rows.slice().sort((a,b)=>b.v-a.v)[0],gap=mine-near.v;
+      if(gap<=BEHIND_MAX)html=`<span class="tav" aria-hidden="true">${esc(near.name.slice(0,2).toUpperCase())}</span><span>${esc(near.name)} is <b>${gap}</b> behind you</span>`}
     if(!html)return;
     // the friend line takes the place of the next-title line; the bar still shows title progress
     const bar=card.querySelector(".tbar"),div=`<div class="tfr">${html}</div>`;card.classList.add("social");
