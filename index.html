@@ -261,7 +261,6 @@ button.tkt:active{transform:scale(.98)}
 .start.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
 .dchg{text-align:center;margin:10px 0 0;font-size:14px}
 .etag{margin:-2px 0 2px;text-align:center;font:700 12px Poppins,sans-serif;letter-spacing:.1em;color:#a0640a}
-.emid{margin:12px 0 0;text-align:center}.ddone .emid{text-align:left;margin-top:10px}.emid .tkt{display:inline-flex;width:auto;max-width:none;margin:0;font-size:13.5px;cursor:default;background:color-mix(in srgb,var(--gold) 30%,var(--card));color:var(--ink)}.emid .tkt .ts{min-width:38px;padding:3px 7px;font-size:8.5px}.emid .tkt .ts b{font-size:14px}.emid .tkt .tt{padding:6px 12px;min-height:0}
 .saved{margin:12px 0 0;text-align:center;font-size:14.5px;color:#2e7d4f;background:light-dark(#e8f4ec,#16301f);border-radius:12px;padding:9px 12px}
 
 .ok{color:light-dark(#1b7a3d,#5fd38a);font-size:14px;min-height:1.2em;margin:0}
@@ -5881,9 +5880,6 @@ async function startDaily(era,btn,msgEl){
 // Today's tape counts once song 1 is answered
 function dailyProgress(){const st=state;if(!st||!st.daily)return;$("dailyChange").classList.add("hide");
   dPut(me,{day:st.daily.day,era:st.era,results:st.res.join(""),n:st.total,done:!!st.done})}
-// Small dated ticket: when the next daily tape arrives (end screen and the guest home screen)
-function nextTicket(){const t=new Date();t.setDate(t.getDate()+1);const mon=t.toLocaleDateString("en-US",{month:"short"}).toUpperCase();
-  return `<div class="tkt" role="note" aria-label="Next daily tape: tomorrow, ${esc(t.toLocaleDateString("en-US",{month:"long",day:"numeric"}))}"><span class="ts" aria-hidden="true">${esc(mon)}<b>${t.getDate()}</b></span><span class="tt" aria-hidden="true">Next daily tape</span></div>`}
 function dailyEnd(){
   const st=state,D=st&&st.daily,E=ERA_SHORT[st.era]||"";
   $("endTitle").textContent=D?"That's today's tape":"That's the end of the tape";
@@ -5906,7 +5902,7 @@ function renderHomeDaily(){let r=dRec(GUEST);
   $("guestPlay").classList.toggle("hide",!!r);$("saveToPlay").classList.toggle("hide",!r);$("dailyDone").classList.toggle("hide",!r);
   const how=document.querySelector(".hero-how");if(how)how.classList.toggle("hide",!!r);
   if(!r)return;$("eraPick").classList.add("hide");
-  $("dailyDone").innerHTML=`<p class="dk">✓ Today's tape · ${esc(ERA_SHORT[r.era]||"")}</p><p class="dv">You got ${dScore(r)}/${r.n||String(r.results).length}</p><div class="emid">${nextTicket()}</div>`}
+  $("dailyDone").innerHTML=`<p class="dk">✓ Today's tape · ${esc(ERA_SHORT[r.era]||"")}</p><p class="dv">You got ${dScore(r)}/${r.n||String(r.results).length}</p>`}
 function suMode(on){saveMode=on;
   $("suTitle").textContent=on?"Save your name":"Who's playing?";
   $("suCopy").textContent=on?"Just your first name and city. Then play any era, any time.":"Use the same first name and city as before to pick up where you left off.";
