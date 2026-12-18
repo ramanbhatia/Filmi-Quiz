@@ -546,7 +546,6 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <p class="mhelp hide" id="mehfilHelp"></p>
       <p class="ok mok" id="mehfilOk" role="status"></p>
       <button class="btn2 wide" id="againBtn" type="button">▶︎ Play a new tape</button>
-      <div class="emid hide" id="endMidnight"></div>
     </div>
     <div class="tapelist hide" id="tapeList">
       <h2>Songs on this tape</h2>
@@ -5888,9 +5887,8 @@ function nextTicket(){const t=new Date();t.setDate(t.getDate()+1);const mon=t.to
 function dailyEnd(){
   const st=state,D=st&&st.daily,E=ERA_SHORT[st.era]||"";
   $("endTitle").textContent=D?"That's today's tape":"That's the end of the tape";
-  $("endTag").classList.toggle("hide",!D);$("endMidnight").classList.toggle("hide",!D);$("savedNote").classList.add("hide");$("againBtn").classList.remove("hide");
+  $("endTag").classList.toggle("hide",!D);$("savedNote").classList.add("hide");$("againBtn").classList.remove("hide");
   if(!D)return;
-  $("endMidnight").innerHTML=nextTicket();
   $("endTag").textContent=(E+" · "+new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})).toUpperCase();
   dPut(me,{day:D.day,era:st.era,results:st.res.join(""),n:st.round,done:true});
   if(isGuest())$("againBtn").classList.add("hide");
