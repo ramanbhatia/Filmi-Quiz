@@ -5682,7 +5682,15 @@ $("moreBtn").addEventListener("click",()=>{if(state.answered)return;state.extra+
 $("skipBtn").addEventListener("click",()=>{if(!state.answered&&!state.busy){state.answered=true;state.skipped=(state.skipped||0)+1;state.userAnswer="Skipped";noteQ("S");tally(false);countDecade(state.song,false);logAnswer("skipped")}goNext()});
 $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)answer(b.dataset.i)});
 audio.addEventListener("ended",stopClip);
-audio.addEventListener("error",()=>msg("This clip didn't load. Press Skip for the next song."));
+// If a clip fails, look it up again once (Apple first) before asking the player to skip it
+audio.addEventListener("error",async()=>{const st=state,s=st&&st.song;
+  if(!s||view!=="gameView"||st.retried===st.round){msg("This clip didn't load. Press Skip for the next song.");return}
+  st.retried=st.round;msg("Loading the clip again…");
+  if(cache[s.id]&&cache[s.id].src==="deezer")appleMiss=0;delete cache[s.id];
+  let ok=false;try{ok=await prepare(s)}catch(e){}
+  if(state!==st||st.song!==s)return;
+  if(ok&&cache[s.id]){st.prev=cache[s.id];audio.src=cache[s.id].url;$("gameCredit").textContent=cache[s.id].src==="deezer"?"Song preview from Deezer":"Song previews from Apple Music";msg("");playClip()}
+  else msg("This clip didn't load. Press Skip for the next song.")});
 // ----- usage tracking: where players come from and what they do (no cookies; a random id kept in this browser) -----
 const TRK=(()=>{let src="",ref="";
   try{const u=new URL(location.href);src=(u.searchParams.get("src")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
@@ -5814,10 +5822,13 @@ async function pickDaily(era){
   const rs=new Set(recent);let src=pool.filter(s=>!rs.has(String(s.id)));if(src.length<25)src=pool;
   src=src.slice().sort((a,b)=>a.year-b.year);
   const N=5,films=new Set(),out=[];
-  for(let b=0;b<N;b++){
-    const slice=shuffle(src.slice(Math.floor(b*src.length/N),Math.floor((b+1)*src.length/N))).filter(s=>!films.has(s.film)).slice(0,6);
-    if(!appleDown())try{await loadPreviews(slice)}catch(e){}
-    for(const s of slice){if(films.has(s.film))continue;if(await prepare(s)){out.push(s);films.add(s.film);break}}
+  const slices=[...Array(N)].map((_,b)=>shuffle(src.slice(Math.floor(b*src.length/N),Math.floor((b+1)*src.length/N))).slice(0,8));
+  if(!appleDown())try{await loadPreviews(slices.flat())}catch(e){}   // one Apple lookup for every candidate, not one per slice
+  for(const slice of slices){
+    const c=slice.filter(s=>!films.has(s.film));
+    let got=c.find(s=>cache[s.id]&&cache[s.id].src!=="deezer");     // prefer songs Apple already gave a preview for
+    if(!got)for(const s of c.slice(0,3))if(await prepare(s)){got=s;break}
+    if(got){out.push(got);films.add(got.film)}
   }
   if(out.length<3)throw new Error("no songs");
   return out.map(s=>{const q=buildQuestion(s,"film",pool);
