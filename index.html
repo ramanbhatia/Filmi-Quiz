@@ -235,10 +235,21 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ddone .dk,.today .tk{margin:0;font:700 11.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#2e7d4f}
 .ddone .dv,.today .tv{margin:2px 0 0;font:700 17px Poppins,sans-serif;color:var(--ink)}
 .ddone .dm,.today .tf{margin:3px 0 0;font-size:13px;color:var(--muted)}
-.today{margin:12px 0 4px;border-radius:14px;padding:10px 12px;text-align:left;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;gap:10px}
+.today{margin:10px 0 12px;border-radius:14px;padding:10px 12px;text-align:left;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;gap:10px}
 .today .tx{flex:1;min-width:0}.today:not(.done) .tk{color:light-dark(#a0640a,var(--gold))}.today .tv{font-size:15.5px}.today .tf{font-size:12.5px}
 .today .tgo{flex:none;background:var(--gold);color:#2a0f22;border:0;border-radius:999px;padding:9px 14px;font:700 14px Poppins,sans-serif;cursor:pointer}
-.today.done{display:block}
+.today.done{display:flex}
+.today .tdate{flex:none;align-self:flex-start;margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.tround{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:var(--mag);display:grid;place-items:center;padding:0;cursor:pointer}
+.tround svg{display:block;margin-left:3px}
+.tnotes{display:flex;gap:5px;margin:6px 0 0;padding:0;list-style:none}
+.tnotes li{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;position:relative}
+.tnotes .C{background:#1f8a4c;color:#fff}.tnotes .W,.tnotes .X{background:#f3d2cc;color:#d84a4a}
+.tnotes .W:after,.tnotes .X:after{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;background:#d84a4a;transform:rotate(-40deg)}
+.tnotes .S{background:#efe2d3;color:#a08a74}
+.dpick{margin:-4px 0 12px;text-align:center}.dpick h3{margin:4px 0 2px;font-size:19px}.dpick .ep-sub{margin:0 0 10px}
+.dpick .dcancel{margin-top:8px}
+
 #setupView .setup{display:none}   /* era, clip length and songs are fixed or picked by the era cards now; the hidden selects keep the values */
 .gsegs{margin-top:14px;text-align:left}.gsegs .gl{margin:0 0 6px;font-size:14px;color:var(--muted)}
 .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -458,11 +469,11 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 
   <section id="setupView" class="hide">
     <div class="who"><span>Playing as <b id="whoName"></b> · <span id="whoCity"></span></span><button class="link" id="switchBtn" type="button" aria-label="Not you? Switch player">Not you?</button></div>
+    <div class="today hide" id="todayCard"></div>
+    <div class="dpick hide" id="dailyPick"></div>
     <div class="tcar hide" id="titles" aria-label="Your titles"></div>
     <div class="tdots" id="tdots" aria-hidden="true"></div>
     <p class="tmsg hide" id="titleMsg"></p>
-    <div class="today hide" id="todayCard"></div>
-    <div class="mhome hide" id="mehfilHome"></div>
     <div class="setup">
       <label class="hide">Choose an Era
         <select id="era">
@@ -497,6 +508,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <div class="gsegs"><p class="gl" id="modeLbl">Guess the</p><div class="segs" id="modeSegs" role="radiogroup" aria-labelledby="modeLbl"><button type="button" role="radio" data-mode="film">Film</button><button type="button" role="radio" data-mode="singer">Singer</button><button type="button" role="radio" data-mode="actor">Star</button><button type="button" role="radio" data-mode="mix">Mix</button></div></div>
     <p class="err" id="setupMsg" role="alert"></p>
     <button class="start" id="startBtn">▶︎ Play a tape</button>
+    <div class="mhome hide" id="mehfilHome"></div>
     <button class="favlink" id="favOpen" type="button"><span class="wi" aria-hidden="true"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C6 15.1 3 12.4 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.5-3 6.2-7.7 10.5L12 20.6z"/></svg></span> My Wah! Mixtape <span id="favCount"></span></button>
     <p class="homecredit">Song previews from Apple Music</p>
   </section>
@@ -5894,22 +5906,21 @@ $("saveToPlay").addEventListener("click",()=>{suMode(true);$("signupView").class
 function renderToday(){const box=$("todayCard"),sbtn=$("startBtn");if(!box||!sbtn)return;
   const p=players()[me],e=$("era").value,E=ERA_SHORT[e];
   if(!p||isGuest()||!E){box.classList.add("hide");return}
-  const r=dRec(me),k=me+"|"+todayStr(),fr=(dDay.key===k&&dDay.data&&Array.isArray(dDay.data.friends))?dDay.data.friends:[];
+  const r=dRec(me),date=new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   box.classList.remove("hide");
-  if(r&&!r.done){box.className="today";const RE=esc(ERA_SHORT[r.era]||"");
-    box.innerHTML=`<div class="tx"><p class="tk">▶︎ Today's tape</p><p class="tv">Play today's ${RE} tape</p><p class="tf">Same 5 songs for everyone</p></div><button class="tgo" type="button" id="todayGo" data-era="${esc(r.era)}">▶︎ Play</button>`;
-    sbtn.textContent=`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.add("alt")}
-  else if(r){box.className="today done";
-    const fl=fr.map(f=>`${esc(f.name)} ${f.score}/5 (${esc(ERA_SHORT[f.era]||f.era)}${f.era===r.era?", same songs":""})`).join(" · ");
-    const RE=esc(ERA_SHORT[r.era]||"");
-    box.innerHTML=r.era===e
-      ?`<p class="tk">✓ Today's tape · ${RE}</p><p class="tv">You got ${dScore(r)}/${r.n||5} · new tape at midnight</p>${fl?`<p class="tf">${fl}</p>`:""}`
-      :`<p class="tk">✓ Today's tape played</p><p class="tv">You played the ${RE} tape: ${dScore(r)}/${r.n||5}</p><p class="tf">One daily tape a day · a new one at midnight${fl?" · "+fl:""}</p>`;
+  if(r&&r.done){box.className="today done";$("dailyPick").classList.add("hide");
+    const res=String(r.results).split(""),sym={C:"♪",W:"♪",S:"𝄽",X:"♪"},lbl={C:"right",W:"missed",S:"skipped",X:"didn't load"};
+    box.innerHTML=`<div class="tx"><p class="tv">✓ Today's ${esc(ERA_SHORT[r.era]||"")} tape</p><ul class="tnotes" aria-label="${res.filter(x=>x==="C").length} of ${res.length} right">${res.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${lbl[x]||""}">${sym[x]||"♪"}</li>`).join("")}</ul></div><p class="tdate">${esc(date)}</p>`;
     sbtn.textContent=r.era===e?`▶︎ Play another ${E} tape`:`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.remove("alt")}
-  else{box.className="today";const here=fr.filter(f=>f.era===e);
-    box.innerHTML=`<div class="tx"><p class="tk">▶︎ Today's tape</p><p class="tv">Play today's ${esc(E)} tape</p><p class="tf">${here.length?here.map(f=>`${esc(f.name)} got ${f.score}/5`).join(" · "):"Same 5 songs for everyone · swipe to pick another era"}</p></div><button class="tgo" type="button" id="todayGo">▶︎ Play</button>`;
+  else{box.className="today";
+    box.innerHTML=`<div class="tx"><p class="tv">Today's tape</p><p class="tf">${esc(date)}${r?" · "+esc(ERA_SHORT[r.era]||""):""}</p></div><button class="tround" type="button" id="todayGo"${r?` data-era="${esc(r.era)}"`:""} aria-label="Play today's tape"><svg width="18" height="20" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1.5v15l13-7.5z" fill="#fff"/></svg></button>`;
     sbtn.textContent=`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.add("alt")}
   paintSegs();dDayFetch()}
+// The era picker for today's tape on the era screen (same tiles as the home screen)
+function openDailyPick(){const box=$("dailyPick");
+  if(!box.innerHTML){const g=document.querySelector("#eraPick .ep-grid");
+    box.innerHTML=`<h3>Pick your era</h3><p class="ep-sub">5 songs, the same for everyone today</p>${g?g.outerHTML.replace(/data-gera=/g,"data-dera="):""}<button type="button" class="link dcancel" id="dailyPickX">Not now</button>`}
+  box.classList.toggle("hide");if(!box.classList.contains("hide"))try{box.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}}
 function dDayFetch(){const p=players()[me];if(!p||isGuest()||!online())return;const k=me+"|"+todayStr();
   if(dDay.key!==k)dDay={key:k,at:0,data:null,busy:false};
   dailyUpload(me);
@@ -5917,7 +5928,13 @@ function dDayFetch(){const p=players()[me];if(!p||isGuest()||!online())return;co
   sb("rpc/daily_day",{p_name:p.name,p_city:p.city,p_day:todayStr()}).then(d=>{if(dDay.key!==k)return;dDay.at=Date.now();dDay.data=d||null;
     if(d&&d.me&&!dRec(me))dPut(me,{day:todayStr(),era:d.me.era,results:d.me.results,n:String(d.me.results).length,done:true,up:true});
     if(view==="setupView"&&me+"|"+todayStr()===k)renderToday()}).catch(()=>{}).finally(()=>{if(dDay.key===k)dDay.busy=false})}
-document.addEventListener("click",e=>{const g=e.target.closest("#todayGo");if(g)startDaily(g.dataset.era||$("era").value,g,$("setupMsg"))});
+function dailyLoading(on){const f=document.querySelector("#todayCard .tf");if(f){if(on){f.dataset.was=f.textContent;f.textContent="Loading today's tape…"}else if(f.dataset.was)f.textContent=f.dataset.was}}
+document.addEventListener("click",e=>{const g=e.target.closest("#todayGo");
+  if(g){if(g.dataset.era){dailyLoading(true);startDaily(g.dataset.era,$("epBusy"),$("setupMsg")).finally(()=>dailyLoading(false))}else openDailyPick();return}
+  const t=e.target.closest("[data-dera]");if(t){const pk=$("dailyPick");if(pk.classList.contains("busy"))return;pk.classList.add("busy");
+    const sub=pk.querySelector(".ep-sub"),was=sub&&sub.textContent;if(sub)sub.textContent="Loading today's tape…";
+    startDaily(t.dataset.dera,$("epBusy"),$("setupMsg")).finally(()=>{pk.classList.remove("busy");if(sub)sub.textContent=was;pk.classList.add("hide")});return}
+  if(e.target.closest("#dailyPickX"))$("dailyPick").classList.add("hide")});
 // "Guess the" buttons (the dropdown stays hidden and remembers the choice)
 function paintSegs(){const v=$("mode").value;document.querySelectorAll("#modeSegs [data-mode]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.mode===v)))}
 document.querySelectorAll("#modeSegs [data-mode]").forEach(b=>b.addEventListener("click",()=>{$("mode").value=b.dataset.mode;savePrefs();paintSegs()}));
