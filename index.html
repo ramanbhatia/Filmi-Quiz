@@ -235,10 +235,10 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ddone .dk,.today .tk{margin:0;font:700 11.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#2e7d4f}
 .ddone .dv,.today .tv{margin:2px 0 0;font:700 17px Poppins,sans-serif;color:var(--ink)}
 .ddone .dm,.today .tf{margin:3px 0 0;font-size:13px;color:var(--muted)}
-.today{margin:12px 0 4px;border-radius:16px;padding:12px 15px;text-align:left;background:#2a0f22;border:2px solid #2a0f22;display:flex;align-items:center;gap:10px}
-.today .tx{flex:1;min-width:0}.today:not(.done) .tk{color:var(--gold)}.today:not(.done) .tv{color:#fff4e2;font-size:15.5px}.today:not(.done) .tf{color:#d9c4b8;font-size:12.5px}
+.today{margin:12px 0 4px;border-radius:14px;padding:10px 12px;text-align:left;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;gap:10px}
+.today .tx{flex:1;min-width:0}.today:not(.done) .tk{color:light-dark(#a0640a,var(--gold))}.today .tv{font-size:15.5px}.today .tf{font-size:12.5px}
 .today .tgo{flex:none;background:var(--gold);color:#2a0f22;border:0;border-radius:999px;padding:9px 14px;font:700 14px Poppins,sans-serif;cursor:pointer}
-.today.done{display:block;background:var(--card);border-color:#2e7d4f}
+.today.done{display:block}
 #setupView .setup{display:none}   /* era, clip length and songs are fixed or picked by the era cards now; the hidden selects keep the values */
 .gsegs{margin-top:14px;text-align:left}.gsegs .gl{margin:0 0 6px;font-size:14px;color:var(--muted)}
 .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -280,6 +280,10 @@ main{padding-bottom:28px}
 .mcard{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;min-height:64px;font-weight:400}
 .mcard b{font-size:16px;line-height:1.3}.mcard small{grid-column:1;font-size:14px;color:var(--muted);line-height:1.35}
 .mcard .mchev{grid-row:1/span 2;grid-column:2;display:flex;align-items:center;gap:8px;color:var(--mag2);font-size:20px}
+.mcard.a2{border-color:var(--line);padding:10px 12px;min-height:0}.mcard.a2 .mchev{grid-row:1/span 3}
+.mcard .mk{grid-column:1;font:700 11.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mag2)}
+.mcard.a2 b{font-size:15.5px}.mcard.a2 small{font-size:12.5px}
+.mopen{background:light-dark(#fbe3ec,#4a1530);color:var(--mag2);border-radius:999px;padding:8px 14px;font:700 14px Poppins,sans-serif}
 .mnew{background:var(--mag);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px;white-space:nowrap}
 .mmore{display:block;margin:4px auto 0;font-size:14px}
 .mlist h3{font-size:13px;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px;font-weight:700}
@@ -5577,12 +5581,14 @@ function mSub(m){const n=m.n,k=+m.plays_count||0;
   const left=mLeft(m.expires_at);
   return who+(top?" · "+top:"")+(left?" · "+left:"")}
 function mNew(m){const s=mSeen()[m.code];return s==null?0:Math.max(0,(+m.plays_count||0)-s)}
+function mCardHome(m){const nw=mNew(m),left=mLeft(m.expires_at),sub=mSub(m).replace(" · "+left,"");
+  return `<button type="button" class="mcard a2" data-mopen="${esc(m.code)}"><span class="mk"><span aria-hidden="true">🎶</span> Mehfil${left?" · "+esc(/^Ends in /.test(left)?left.replace(/^Ends in /,"")+" left":left):""}</span><b>${esc(mTitle(m))}</b><small>${esc(sub)}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span class="mopen">Open</span></span></button>`}
 function mCard(m){const nw=mNew(m);
   return `<button type="button" class="mcard" data-mopen="${esc(m.code)}"><b><span aria-hidden="true">🎶</span> ${esc(mTitle(m))}</b><small>${esc(mSub(m))}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span aria-hidden="true">›</span></span></button>`}
 function renderMehfilHome(){const box=$("mehfilHome");
   if(!(mList&&mList.length)||!meP()){box.classList.add("hide");box.innerHTML="";return}
   const more=mList.length-1;
-  box.innerHTML=mCard(mList[0])+(more?`<button class="link mmore" type="button" data-mlist>+${more} more Mehfil${more===1?"":"s"}</button>`:"");
+  box.innerHTML=mCardHome(mList[0])+(more?`<button class="link mmore" type="button" data-mlist>+${more} more Mehfil${more===1?"":"s"}</button>`:"");
   box.classList.remove("hide")}
 function renderMehfilsList(){
   const sec=(t,a)=>a.length?`<h3>${t}</h3>`+a.map(mCard).join(""):"";
@@ -5891,7 +5897,7 @@ function renderToday(){const box=$("todayCard"),sbtn=$("startBtn");if(!box||!sbt
   const r=dRec(me),k=me+"|"+todayStr(),fr=(dDay.key===k&&dDay.data&&Array.isArray(dDay.data.friends))?dDay.data.friends:[];
   box.classList.remove("hide");
   if(r&&!r.done){box.className="today";const RE=esc(ERA_SHORT[r.era]||"");
-    box.innerHTML=`<div class="tx"><p class="tk">Today's tape</p><p class="tv">Play today's ${RE} tape</p><p class="tf">Same 5 songs for everyone</p></div><button class="tgo" type="button" id="todayGo" data-era="${esc(r.era)}">▶︎ Play</button>`;
+    box.innerHTML=`<div class="tx"><p class="tk">▶︎ Today's tape</p><p class="tv">Play today's ${RE} tape</p><p class="tf">Same 5 songs for everyone</p></div><button class="tgo" type="button" id="todayGo" data-era="${esc(r.era)}">▶︎ Play</button>`;
     sbtn.textContent=`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.add("alt")}
   else if(r){box.className="today done";
     const fl=fr.map(f=>`${esc(f.name)} ${f.score}/5 (${esc(ERA_SHORT[f.era]||f.era)}${f.era===r.era?", same songs":""})`).join(" · ");
@@ -5901,7 +5907,7 @@ function renderToday(){const box=$("todayCard"),sbtn=$("startBtn");if(!box||!sbt
       :`<p class="tk">✓ Today's tape played</p><p class="tv">You played the ${RE} tape: ${dScore(r)}/${r.n||5}</p><p class="tf">One daily tape a day · a new one at midnight${fl?" · "+fl:""}</p>`;
     sbtn.textContent=r.era===e?`▶︎ Play another ${E} tape`:`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.remove("alt")}
   else{box.className="today";const here=fr.filter(f=>f.era===e);
-    box.innerHTML=`<div class="tx"><p class="tk">Today's tape</p><p class="tv">Play today's ${esc(E)} tape</p><p class="tf">${here.length?here.map(f=>`${esc(f.name)} got ${f.score}/5`).join(" · "):"Same 5 songs for everyone · swipe to pick another era"}</p></div><button class="tgo" type="button" id="todayGo">▶︎ Play</button>`;
+    box.innerHTML=`<div class="tx"><p class="tk">▶︎ Today's tape</p><p class="tv">Play today's ${esc(E)} tape</p><p class="tf">${here.length?here.map(f=>`${esc(f.name)} got ${f.score}/5`).join(" · "):"Same 5 songs for everyone · swipe to pick another era"}</p></div><button class="tgo" type="button" id="todayGo">▶︎ Play</button>`;
     sbtn.textContent=`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.add("alt")}
   paintSegs();dDayFetch()}
 function dDayFetch(){const p=players()[me];if(!p||isGuest()||!online())return;const k=me+"|"+todayStr();
