@@ -5577,7 +5577,7 @@ function mTitle(m){const era=ERA_NAME[m.era]||"",base=m.mine?`Your ${era} Mehfil
 function mSub(m){const n=m.n,k=+m.plays_count||0;
   if(m.mine&&k<=1)return `Sent ${mAgo(m.created_at)} · Waiting for friends to play`+(mLeft(m.expires_at)?" · "+mLeft(m.expires_at):"");
   const who=m.mine?`${k-1} friend${k-1===1?"":"s"} played`:`${k} players`;
-  let top="";if(m.top)top=+m.top_count>1?`Tied at the top with ${m.top.score}/${n}`:`${isMe(m.top.name,m.top.city)?"You top":m.top.name+" tops"} with ${m.top.score}/${n}`;
+  let top="";if(m.top)top=+m.top_count>1?`Tied at the top with ${m.top.score}/${n}`:`${isMe(m.top.name,m.top.city)?"You lead":m.top.name+" leads"} with ${m.top.score}/${n}`;
   const left=mLeft(m.expires_at);
   return who+(top?" · "+top:"")+(left?" · "+left:"")}
 function mNew(m){const s=mSeen()[m.code];return s==null?0:Math.max(0,(+m.plays_count||0)-s)}
