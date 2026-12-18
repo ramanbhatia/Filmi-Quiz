@@ -5917,7 +5917,7 @@ function paintTickets(){const car=$("titles");if(!car)return;
   car.querySelectorAll(".tc[data-g]").forEach(card=>{const g=card.dataset.g;if(!ERA_SHORT[g])return;
     if(r&&r.era!==g)return;   // played or started in another era: nothing on this card
     if(r&&r.done){const res=String(r.results).split(""),sym={C:"♪",W:"♪",S:"𝄽",X:"♪"},lbl={C:"right",W:"missed",S:"skipped",X:"didn't load"},n=res.filter(x=>x==="C").length;
-      card.insertAdjacentHTML("beforeend",`<div class="tkt done" role="img" aria-label="Today's tape played: ${n} of ${res.length} right">${stamp}<span class="tt">✓ <ul class="tnotes" aria-hidden="true">${res.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${lbl[x]||""}">${sym[x]||"♪"}</li>`).join("")}</ul></span></div>`)}
+      card.insertAdjacentHTML("beforeend",`<div class="tkt done" role="img" aria-label="Today's tape played: ${n} of ${res.length} right">${stamp}<span class="tt"><ul class="tnotes" aria-hidden="true">${res.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${lbl[x]||""}">${sym[x]||"♪"}</li>`).join("")}</ul></span></div>`)}
     else card.insertAdjacentHTML("beforeend",`<button type="button" class="tkt" data-tday="${esc(g)}" aria-label="Play today's ${esc(ERA_SHORT[g])} tape, ${esc(d.toLocaleDateString("en-US",{month:"long",day:"numeric"}))}">${stamp}<span class="tt">Today's tape</span></button>`)});
   const tip=$("dailyTip");if(tip)tip.classList.toggle("hide",!!(r&&r.done)||!!store("filmiDailyTip")||!car.querySelector("button.tkt"))}
 function renderToday(){const sbtn=$("startBtn");if(!sbtn)return;
