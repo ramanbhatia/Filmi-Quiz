@@ -230,6 +230,26 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end}
 .modal-actions .start{width:auto;margin:0;min-height:46px;padding:0 24px;font-size:16px}
 .btn2{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.ep-sub{margin:-4px 0 12px;text-align:center;font-size:14.5px;color:var(--muted)}
+.ddone{margin:16px 0 4px;background:var(--card);border:2px solid #2e7d4f;border-radius:16px;padding:12px 16px;text-align:left}
+.ddone .dk,.today .tk{margin:0;font:700 11.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#2e7d4f}
+.ddone .dv,.today .tv{margin:2px 0 0;font:700 17px Poppins,sans-serif;color:var(--ink)}
+.ddone .dm,.today .tf{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.today{margin:12px 0 4px;border-radius:16px;padding:12px 15px;text-align:left;background:#2a0f22;border:2px solid #2a0f22;display:flex;align-items:center;gap:10px}
+.today .tx{flex:1;min-width:0}.today:not(.done) .tk{color:var(--gold)}.today:not(.done) .tv{color:#fff4e2;font-size:15.5px}.today:not(.done) .tf{color:#d9c4b8;font-size:12.5px}
+.today .tgo{flex:none;background:var(--gold);color:#2a0f22;border:0;border-radius:999px;padding:9px 14px;font:700 14px Poppins,sans-serif;cursor:pointer}
+.today.done{display:block;background:var(--card);border-color:#2e7d4f}
+#setupView .setup{display:none}   /* era, clip length and songs are fixed or picked by the era cards now; the hidden selects keep the values */
+.gsegs{margin-top:14px;text-align:left}.gsegs .gl{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.segs button{padding:9px 0;border-radius:999px;font:600 14px Poppins,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.segs button[aria-checked=true]{background:#2a0f22;border-color:#2a0f22;color:#fff4e2}
+.start.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.dchg{text-align:center;margin:10px 0 0;font-size:14px}
+.etag{margin:-2px 0 2px;text-align:center;font:700 12px Poppins,sans-serif;letter-spacing:.1em;color:#a0640a}
+.emid{margin:10px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.saved{margin:12px 0 0;text-align:center;font-size:14.5px;color:#2e7d4f;background:light-dark(#e8f4ec,#16301f);border-radius:12px;padding:9px 12px}
+
 .ok{color:light-dark(#1b7a3d,#5fd38a);font-size:14px;min-height:1.2em;margin:0}
 main{padding-bottom:28px}
 .aboutlink{background:none;border:0;padding:4px 2px;min-height:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;border-radius:4px}
@@ -409,9 +429,12 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <div class="hero-win" role="img" aria-label="Six eras of Bollywood songs, from the Golden Era to the Reels Era"><div class="hero-strip"><figure class="hs"><img src="hero-gold.jpg" alt="" width="800" height="457"><figcaption><b>Golden Era</b> 1950s–70s</figcaption></figure><figure class="hs"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Disco Era</b> 1980s</figcaption></figure><figure class="hs"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Romance Era</b> 1990s</figcaption></figure><figure class="hs"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Multiplex Era</b> 2000s</figcaption></figure><figure class="hs"><img src="hero-10s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Streaming Era</b> 2010s</figcaption></figure><figure class="hs"><img src="hero-20s-v2.jpg" alt="" width="800" height="457" decoding="async"><figcaption><b>Reels Era</b> 2020s</figcaption></figure></div></div>
       <p class="hero-line"><span class="hl2"><span class="sr-only">Rediscover the songs you love</span><span aria-hidden="true">Rediscover the songs you <em class="hero-end" id="heroEnd">love</em></span></span></p>
       <p class="hero-how">Hear a few seconds. Remember the film?</p>
-      <button class="start" type="button" id="guestPlay">▶︎ Play a tape</button>
+      <button class="start" type="button" id="guestPlay">▶︎ Play today's tape</button>
+      <div class="ddone hide" id="dailyDone" role="status"></div>
+      <button class="start hide" type="button" id="saveToPlay">Save your name to keep playing</button>
       <div class="epick hide" id="eraPick">
         <h2 id="epTitle" tabindex="-1">Pick your era</h2>
+        <p class="ep-sub">5 songs, the same for everyone today</p>
         <div class="ep-grid"><button type="button" class="ep" data-gera="gold"><img src="hero-gold.jpg" alt="" width="800" height="457" decoding="async"><span><b>Golden Era</b>1950s–70s</span></button><button type="button" class="ep" data-gera="80s"><img src="hero-80s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Disco Era</b>1980s</span></button><button type="button" class="ep" data-gera="90s"><img src="hero-90s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Romance Era</b>1990s</span></button><button type="button" class="ep" data-gera="00s"><img src="hero-00s.jpg" alt="" width="800" height="457" decoding="async"><span><b>Multiplex Era</b>2000s</span></button><button type="button" class="ep" data-gera="10s"><img src="hero-10s-v2.jpg" alt="" width="800" height="457" decoding="async"><span><b>Streaming Era</b>2010s</span></button><button type="button" class="ep" data-gera="20s"><img src="hero-20s-v2.jpg" alt="" width="800" height="457" decoding="async"><span><b>Reels Era</b>2020s</span></button></div>
         <p class="ep-status" id="epStatus" role="status"></p>
         <button type="button" class="hide" id="epBusy" tabindex="-1" aria-hidden="true">Play</button>
@@ -420,12 +443,12 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <p class="hero-back">Played before? <button type="button" class="link" id="showSignin">Sign in</button></p>
     </div>
     <form class="signup" id="signupForm" novalidate onsubmit="return false">
-      <h2>Who's playing?</h2>
-      <p>Use the same first name and city as before to pick up where you left off.</p>
+      <h2 id="suTitle">Who's playing?</h2>
+      <p id="suCopy">Use the same first name and city as before to pick up where you left off.</p>
       <label>First name<input type="text" id="firstName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label>
       <label>City<input type="text" id="city" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>
       <p class="err" id="signupErr" role="alert"></p>
-      <button class="start" type="submit">▶︎ Start a tape</button>
+      <button class="start" type="submit" id="suGo">▶︎ Start a tape</button>
     </form>
   </section>
 
@@ -434,9 +457,10 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <div class="tcar hide" id="titles" aria-label="Your titles"></div>
     <div class="tdots" id="tdots" aria-hidden="true"></div>
     <p class="tmsg hide" id="titleMsg"></p>
+    <div class="today hide" id="todayCard"></div>
     <div class="mhome hide" id="mehfilHome"></div>
     <div class="setup">
-      <label>Choose an Era
+      <label class="hide">Choose an Era
         <select id="era">
           <option value="gold">1950s–70s · Golden Era</option>
           <option value="80s">1980s · Disco Era</option>
@@ -447,7 +471,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
           <option value="all">All</option>
         </select>
       </label>
-      <label>Guess the
+      <label class="hide">Guess the
         <select id="mode">
           <option value="mix">Mix it up</option>
           <option value="film">Soundtrack (film)</option>
@@ -455,19 +479,20 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
           <option value="actor">Actor / actress on screen</option>
         </select>
       </label>
-      <label>Clip length
+      <label class="hide">Clip length
         <select id="len">
           <option value="4">4 sec (hard)</option>
           <option value="8" selected>8 sec</option>
           <option value="15">15 sec (easy)</option>
         </select>
       </label>
-      <label>Songs
+      <label class="hide">Songs
         <select id="rounds"><option selected>5</option><option>10</option><option>20</option></select>
       </label>
     </div>
+    <div class="gsegs"><p class="gl" id="modeLbl">Guess the</p><div class="segs" id="modeSegs" role="radiogroup" aria-labelledby="modeLbl"><button type="button" role="radio" data-mode="film">Film</button><button type="button" role="radio" data-mode="singer">Singer</button><button type="button" role="radio" data-mode="actor">Star</button><button type="button" role="radio" data-mode="mix">Mix</button></div></div>
     <p class="err" id="setupMsg" role="alert"></p>
-    <button class="start" id="startBtn" aria-label="Play">▶︎ Play</button>
+    <button class="start" id="startBtn">▶︎ Play a tape</button>
     <button class="favlink" id="favOpen" type="button"><span class="wi" aria-hidden="true"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C6 15.1 3 12.4 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.5-3 6.2-7.7 10.5L12 20.6z"/></svg></span> My Wah! Mixtape <span id="favCount"></span></button>
     <p class="homecredit">Song previews from Apple Music</p>
   </section>
@@ -475,13 +500,15 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   <section id="gameView" class="hide">
     <h2 class="q" id="question">…</h2>
     <div class="opts" id="opts"></div>
+    <p class="dchg hide" id="dailyChange"><button type="button" class="link" id="dailyChangeBtn">← Change era</button></p>
     <div class="reveal hide" id="reveal"></div>
     <div class="controls"><button class="start hide" id="nextBtn">Next song →</button></div>
     <div class="strip"><span>Correct <strong id="score">0</strong></span><span>Streak <strong id="streak">0</strong></span><span>Song <strong id="round">0</strong></span></div>
   </section>
 
   <section id="endView" class="hide end">
-    <p class="q">That's the end of the tape</p>
+    <p class="q" id="endTitle">That's the end of the tape</p>
+    <p class="etag hide" id="endTag"></p>
     <div class="big" id="final">0</div>
     <div id="finalNote" class="fnote"></div>
     <p class="err" id="lbSave" role="status"></p>
@@ -495,11 +522,13 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <button class="btn2 wide" type="button" id="gMehfil">🎶 Save and start a Mehfil</button>
       <p class="returning" id="gMehfilHelp">Invite friends to see how many of these songs they can remember.</p>
     </form>
+    <p class="saved hide" id="savedNote" role="status"></p>
     <div class="mshare" id="mehfilShare">
       <button class="start hide" id="mehfilBtn" type="button">🎶 Start a Mehfil</button>
       <p class="mhelp hide" id="mehfilHelp"></p>
       <p class="ok mok" id="mehfilOk" role="status"></p>
       <button class="btn2 wide" id="againBtn" type="button">▶︎ Play a new tape</button>
+      <p class="emid hide" id="endMidnight">A new tape arrives at midnight</p>
     </div>
     <div class="tapelist hide" id="tapeList">
       <h2>Songs on this tape</h2>
@@ -4547,13 +4576,18 @@ const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||null
 // Declared up here (not with friendLines) because renderTitles can call friendLines during start-up.
 const PASS_MAX=10,ERA_OF={"50s":"gold","60s":"gold","70s":"gold","80s":"80s","90s":"90s","00s":"00s","10s":"10s","20s":"20s"};
 let circ={key:null,at:0,data:null,busy:false};
+var dCache={},dDay={key:null,at:0,data:null,busy:false},saveMode=false;   // Today's tape
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ERA_SHORT={gold:"Golden Era","80s":"80s","90s":"90s","00s":"2000s","10s":"2010s","20s":"2020s"};
+const eraArt=e=>e==="80s"?"an":"a";
+const dScore=r=>(String(r.results).match(/C/g)||[]).length;
 let me=store("filmiCurrent");
 const GUEST="guest|",CIRCLE_MIN=1;let guestGame=null;const isGuest=()=>me===GUEST;
 if(me===GUEST)me=null;
 function showWho(){const p=players()[me];updateFavCount();$("whoName").textContent=p.name;$("whoCity").textContent=p.city;
   renderTitles()}
 function refreshDecades(){serverDecades().then(r=>{if(r&&r.length&&me&&players()[me]){mergeDecades(r);showWho()}})}
-function signIn(){if(me&&players()[me]&&!isGuest()){showWho();show("setupView");refreshDecades();refreshFavs();refreshMehfils()}else{me=null;$("signupView").classList.remove("signin");$("guestPlay").classList.remove("hide");$("eraPick").classList.add("hide");show("signupView")}}
+function signIn(){if(me&&players()[me]&&!isGuest()){showWho();show("setupView");refreshDecades();refreshFavs();refreshMehfils()}else{me=null;$("signupView").classList.remove("signin");$("guestPlay").classList.remove("hide");$("eraPick").classList.add("hide");show("signupView");renderHomeDaily()}}
 
 let view="signupView";
 function show(v){view=v;for(const id of ["signupView","setupView","gameView","endView","favView","mehfilView","mehfilsView","mehfilDetail"])$(id).classList.toggle("hide",id!==v);
@@ -4563,8 +4597,8 @@ function msg(t){$("msg").textContent=t}
 const ERAS={"gold":{label:"Vol. 0 · Golden Era · 1950–1979",test:y=>y>=1950&&y<1980},"80s":{label:"Vol. 1 · Disco Era · 1980–1989",test:y=>y>=1980&&y<1990},"90s":{label:"Vol. 2 · Romance Era · 1990–1999",test:y=>y>=1990&&y<2000},"00s":{label:"Vol. 3 · Multiplex Era · 2000–2009",test:y=>y>=2000&&y<2010},"10s":{label:"Vol. 4 · Streaming Era · 2010–2019",test:y=>y>=2010&&y<2020},"20s":{label:"Vol. 5 · Reels Era · 2020–2025",test:y=>y>=2020&&y<2030},"all":{label:"Mixtape · 1950–2025",test:()=>true}};
 function setTape(e){const l=(ERAS[e]||ERAS["90s"]).label,i=l.lastIndexOf(" · ");$("sideA").innerHTML=esc(l.slice(0,i))+"<small>"+esc(l.slice(i+3))+"</small>"}
 const eraSongs=e=>SONGS.filter(s=>(ERAS[e]||ERAS["90s"]).test(s.year));
-function buildQuestion(song,mode){
-  const P0=state&&state.pool||SONGS,fam=song.year<1980?FAMOUSG:song.year>=2020?FAMOUS20:song.year>=2010?FAMOUS10:song.year>=2000?FAMOUS00:song.year<1990?FAMOUS80:FAMOUS;
+function buildQuestion(song,mode,poolOverride){
+  const P0=poolOverride||state&&state.pool||SONGS,fam=song.year<1980?FAMOUSG:song.year>=2020?FAMOUS20:song.year>=2010?FAMOUS10:song.year>=2000?FAMOUS00:song.year<1990?FAMOUS80:FAMOUS;
   const hasS=!!(song.singers&&song.singers.length),hasA=!!(song.actors&&song.actors.length);
   const P=nearPool(P0,song);
   let kind=mode==="mix"?pick(["film",...(hasS?["singer"]:[]),...(hasA?["actor"]:[])]):mode;
@@ -4591,7 +4625,7 @@ function balanceDecades(list){
   return out.reverse();
 }
 async function start(opt={}){
-  const M=opt.mehfil||null,btn=opt.btn||$("startBtn"),label=btn.textContent,err=opt.msgEl||$("setupMsg");
+  const M=opt.mehfil||opt.fixed||null,btn=opt.btn||$("startBtn"),label=btn.textContent,err=opt.msgEl||$("setupMsg");
   if(btn.disabled)return;
   btn.disabled=true;btn.textContent="Loading the tape…";
   const era=M?M.era:opt.era||$("era").value,mode=M?M.mode:opt.mode||$("mode").value,len=M?+M.clip_len:+(opt.len||$("len").value),
@@ -4601,13 +4635,13 @@ async function start(opt={}){
   else{let src=mode==="actor"?pool.filter(s=>s.actors&&s.actors.length):pool;
     if(opt.exclude){const ex=new Set(opt.exclude.map(String)),f=src.filter(s=>!ex.has(String(s.id)));if(f.length>=total)src=f}
     queue=(era==="gold"?balanceDecades:shuffle)(src)}
-  setTape(era);
+  setTape(era);if(opt.daily){const a=$("sideA");if(a&&a.firstChild&&a.firstChild.nodeType===3)a.firstChild.nodeValue=a.firstChild.nodeValue.replace(/^Vol\. \d+/,"Today's tape")}
   const [,srv,dec]=await Promise.all([appleDown()?null:loadPreviews(queue.slice(-(total+20)).filter(s=>s.id)),serverStreak(),serverDecades()]);mergeDecades(dec);
   const all=players(),pl=all[me];
   if(srv){pl.streak=srv.current_streak;pl.bestStreak=Math.max(pl.bestStreak||0,srv.best_streak);store("filmiPlayers",all)}
-  track("tape_start",{era,kind:M?"mehfil":mode});
+  track("tape_start",{era,kind:opt.daily?"daily":M?"mehfil":mode});
   state={pool,era,mode,len,total,ready:[],resolved:false,round:0,correct:0,
-    carried:pl.streak||0,run:0,lead:0,leadAlive:true,maxRun:0,dec:{},unlock:null,mehfil:M,qlog:[],res:[]};
+    carried:pl.streak||0,run:0,lead:0,leadAlive:true,maxRun:0,dec:{},unlock:null,mehfil:opt.mehfil||null,fixed:M,daily:opt.daily?M:null,qlog:[],res:[]};
   $("score").textContent=0;$("streak").textContent=state.carried;
   const st=state;
   (async()=>{while(st.ready.length<total&&queue.length&&state===st){const s=queue.pop();if(await prepare(s))st.ready.push(s)}st.resolved=true})();
@@ -4628,7 +4662,8 @@ async function next(){
   msg("");
   const song=state.ready[state.round],prev=cache[song.id];
   state.round++;state.song=song;state.prev=prev;state.answered=false;state.extra=0;state.userAnswer=null;
-  const fq=state.mehfil&&state.mehfil.qById[String(song.id)];
+  const fq=state.fixed&&state.fixed.qById[String(song.id)];
+  $("dailyChange").classList.toggle("hide",!(state.daily&&state.round===1));
   state.q=fq?{kind:fq.kind,answer:fq.answer,prompt:fq.prompt,options:fq.options.slice()}:buildQuestion(song,state.mode);
   $("round").textContent=state.round+" / "+state.total;$("roundLbl").textContent="Song "+state.round;
   $("question").textContent=state.q.prompt;
@@ -4829,10 +4864,11 @@ function finish(){
   const cur=state.leadAlive&&state.lead===played?state.carried+played:state.run;
   p.played=(p.played||0)+played;p.correct=(p.correct||0)+state.correct;p.games=(p.games||0)+1;
   p.streak=cur;p.bestStreak=Math.max(prevBest,state.carried+state.lead,state.maxRun,cur);state.newBest=p.bestStreak>prevBest;
-  store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.mehfil?"mehfil":state.mode});
+  store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.daily?"daily":state.mehfil?"mehfil":state.mode});
   $("final").textContent=`${state.correct}/${played}`;finalNote();renderTapeList();mehfilResults();
   $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("favOpen2").classList.toggle("hide",isGuest());$("againBtn").textContent=isGuest()?"▶︎ Play another tape":"▶︎ Play a new tape";
   renderBoard({played,seconds:Math.min(7200,played*600,Math.round((state.clk?state.clk.ms:0)/1000)),answerMs:Math.round(state.ansMs||0),answersTimed:state.ansN||0,correct:state.correct,skipped:Math.min(state.skipped||0,played-state.correct),lead:state.lead,tail:state.run,maxRun:state.maxRun,decades:state.dec});
+  dailyEnd();
   $("roundLbl").textContent="Ready";
 }
 
@@ -5194,8 +5230,8 @@ function titleCard(g,p){
 }
 function renderTitles(){
   const p=players()[me];if(!p)return;
-  const e=$("era").value,owned=ERA_ORDER.filter(g=>TITLES[g]&&groupCorrect(p,g)>0);
-  carCards=[...owned];if(TITLES[e]&&!owned.includes(e)&&(p.played||owned.length))carCards=ERA_ORDER.filter(g=>carCards.includes(g)||g===e);
+  if(!TITLES[$("era").value])$("era").value="90s";   // the era cards pick the era now; "All" is gone
+  const e=$("era").value;carCards=ERA_ORDER.filter(g=>TITLES[g]);
   const car=$("titles"),msgEl=$("titleMsg");
   if(!carCards.length){car.innerHTML="";$("tdots").innerHTML="";car.classList.add("hide");msgEl.classList.remove("hide");
     msgEl.innerHTML=p.played?`<span aria-hidden="true">✦</span> Earn your first title in any era, from the Golden Era to the 2020s.`:`<span aria-hidden="true">✦</span> Play your first tape to start earning titles.`;return}
@@ -5204,6 +5240,7 @@ function renderTitles(){
   $("tdots").innerHTML=carCards.length>1?carCards.map(()=>"<i></i>").join(""):"";
   const target=carCards.includes(e)?e:carCards.map(g=>[g,titleFor(g,groupCorrect(p,g))]).filter(x=>x[1]).sort((a,b)=>b[1].n-a[1].n).map(x=>x[0])[0]||carCards[0];
   (window.requestAnimationFrame||setTimeout)(()=>carGo(target,false));
+  renderToday();
 }
 function carMark(i){[...$("titles").children].forEach((c,j)=>c.classList.toggle("on",j===i&&carCards.length>1));[...$("tdots").children].forEach((d,j)=>d.classList.toggle("on",j===i))}
 function carGo(g,smooth){const car=$("titles"),i=carCards.indexOf(g);if(i<0||!car.children[i])return;
@@ -5213,9 +5250,9 @@ $("titles").addEventListener("scroll",()=>{clearTimeout(carTimer);carTimer=setTi
   if(carQuiet){carQuiet=false;return}
   const car=$("titles"),mid=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;
   [...car.children].forEach((c,j)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=j}});
-  carMark(best);const g=carCards[best];if(g&&$("era").value!==g){$("era").value=g;savePrefs();setTape(g)}},120)});
+  carMark(best);const g=carCards[best];if(g&&$("era").value!==g){$("era").value=g;savePrefs();setTape(g);renderToday()}},120)});
 $("era").addEventListener("change",()=>{const e=$("era").value;if(!players()[me])return;
-  if(TITLES[e]&&carCards.includes(e)){carGo(e,true)}else renderTitles()});
+  if(TITLES[e]&&carCards.includes(e)){carGo(e,true);renderToday()}else renderTitles()});
 function viewTitle(g){
   const p=players()[me],t=p&&titleFor(g,groupCorrect(p,g));if(!t)return;
   unlockThen=null;unlockOpener=document.activeElement;viewingTitle=true;
@@ -5395,14 +5432,16 @@ function addPlayer(n,c){const all=players(),k=keyOf(n,c),isNewP=!all[k];
 $("signupForm").addEventListener("submit",e=>{e.preventDefault();
   const n=$("firstName").value.trim(),c=$("city").value.trim(),bad=nameProblem(n,c);
   $("signupErr").textContent=bad;if(bad)return;
+  if(saveMode&&players()[GUEST]){mergeGuest(n,c);suMode(false);show("setupView");return}
   addPlayer(n,c);show("setupView")});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="firstName"||e.target.id==="mName")){e.preventDefault();$(e.target.id==="firstName"?"city":"mCity").focus()}});
-$("switchBtn").addEventListener("click",()=>{$("firstName").value="";$("city").value="";$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
+$("switchBtn").addEventListener("click",()=>{suMode(false);$("firstName").value="";$("city").value="";$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
 // Remember the player's last tape settings (era, question type, songs, clip length) across games and visits
 const PREF_KEYS=["era","mode","rounds","len"];
 function savePrefs(){try{localStorage.setItem("filmiPrefs",JSON.stringify(Object.fromEntries(PREF_KEYS.map(k=>[k,$(k).value]))))}catch(e){}}
 (()=>{let p={};try{p=JSON.parse(localStorage.getItem("filmiPrefs")||"{}")||{}}catch(e){}
   for(const k of PREF_KEYS){const el=$(k),v=p[k]!=null?String(p[k]):(k==="era"?"90s":null);if(v!=null&&[...el.options].some(o=>o.value===v))el.value=v}
+  $("len").value="15";$("rounds").value="5";if(!TITLES[$("era").value])$("era").value="90s";
   setTape($("era").value);
   for(const k of PREF_KEYS)$(k).addEventListener("change",()=>{savePrefs();if(k==="era")setTape($("era").value)});})();
 // ---------- About & credits ----------
@@ -5438,7 +5477,7 @@ function mShareText(name,era,results,code,exp){const r=String(results),n=r.lengt
   return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you love. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
 function noteQ(r){if(!state||!state.q||!state.song||!state.qlog)return;
   state.qlog.push({id:Number(state.song.id),kind:state.q.kind,prompt:state.q.prompt,options:state.q.options.slice(),answer:state.q.answer,
-    offset:Math.min(60,Math.max(0,Math.round((+state.offset||0)*10)/10))});state.res.push(r)}
+    offset:Math.min(60,Math.max(0,Math.round((+state.offset||0)*10)/10))});state.res.push(r);dailyProgress()}
 function mOrder(plays){return plays.slice().sort((a,b)=>b.score-a.score||String(a.played_at).localeCompare(String(b.played_at)))}
 
 // ----- sharing -----
@@ -5633,8 +5672,10 @@ function invitePlay(){
 }
 
 if(MCODE)openInvite(MCODE);else signIn();
-$("startBtn").addEventListener("click",()=>{savePrefs();start()});
-$("againBtn").addEventListener("click",()=>{if(isGuest()){show("signupView");openEraPick()}else show("setupView")});
+$("startBtn").addEventListener("click",()=>{savePrefs();$("len").value="15";$("rounds").value="5";start()});
+$("againBtn").addEventListener("click",()=>{if(isGuest()){show("signupView");openEraPick()}
+  else if(state&&state.daily){const e=state.era;$("era").value=e;savePrefs();setTape(e);start({era:e,btn:$("againBtn"),msgEl:$("lbSave")})}
+  else show("setupView")});
 $("nextBtn").addEventListener("click",goNext);
 $("playBtn").addEventListener("click",()=>{if(!state.answered)stopAt=state.offset+state.len+state.extra;playClip()});
 $("moreBtn").addEventListener("click",()=>{if(state.answered)return;state.extra+=5;msg("Playing 5 more seconds");playClip()});
@@ -5670,18 +5711,18 @@ function startGuest(btn,era){
   const all=players();if(!isGuest()||!all[GUEST]){all[GUEST]={name:"Guest",city:"",played:0,correct:0,games:0,streak:0,bestStreak:0};guestGame=null}
   store("filmiPlayers",all);me=GUEST;$("homeMsg").textContent="";
   return start({era:era||"all",mode:"film",len:15,btn:btn||$("epBusy"),msgEl:$("homeMsg")})}   // first tapes: name the film, 15-second clips (easiest)
-function openEraPick(){$("signupView").classList.remove("signin");$("guestPlay").classList.add("hide");$("eraPick").classList.remove("hide");
+function openEraPick(){$("signupView").classList.remove("signin");$("guestPlay").classList.add("hide");$("eraPick").classList.remove("hide");{const h=document.querySelector(".hero-how");if(h)h.classList.add("hide")}
   try{$("eraPick").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}$("epTitle").focus({preventScroll:true})}
 async function pickEra(era){const pk=$("eraPick");if(pk.classList.contains("busy"))return;
-  pk.classList.add("busy");$("epStatus").textContent="Loading your tape…";
-  try{await startGuest($("epBusy"),era)}finally{pk.classList.remove("busy");$("epStatus").textContent=""}}
+  pk.classList.add("busy");$("epStatus").textContent="Loading today's tape…";
+  try{await startDaily(era,$("epBusy"),$("homeMsg"))}finally{pk.classList.remove("busy");$("epStatus").textContent=""}}
 $("guestPlay").addEventListener("click",openEraPick);
 document.querySelectorAll("[data-gera]").forEach(b=>b.addEventListener("click",()=>pickEra(b.dataset.gera)));
-$("showSignin").addEventListener("click",()=>{$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
+$("showSignin").addEventListener("click",()=>{suMode(false);$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
 $("guestSave").addEventListener("submit",e=>{e.preventDefault();saveGuest(false)});
 $("gMehfil").addEventListener("click",()=>saveGuest(true));
-async function saveGuest(withMehfil){
-  const n=$("gName").value.trim(),c=$("gCity").value.trim(),bad=nameProblem(n,c);$("gErr").textContent=bad;if(bad||!isGuest())return;
+// Move a guest's games, titles, Wah! songs and today's tape onto the name and city they save
+function mergeGuest(n,c){
   const all=players(),g=all[GUEST]||{},k=keyOf(n,c),isNewP=!all[k];
   const p=all[k]=all[k]||{name:n,city:c,played:0,correct:0,games:0,streak:0,bestStreak:0};
   p.played=(p.played||0)+(g.played||0);p.correct=(p.correct||0)+(g.correct||0);p.games=(p.games||0)+(g.games||0);
@@ -5690,10 +5731,18 @@ async function saveGuest(withMehfil){
   const favs=Object.entries(g.favs||{});p.favs=p.favs||{};p.favPend=p.favPend||{};for(const [id,m] of favs){p.favs[id]=m;p.favPend[id]=true}
   delete all[GUEST];store("filmiPlayers",all);
   if(isNewP)track("signup",{kind:"after_tape"});
+  {const dl=store("filmiDaily")||{};if(dl[GUEST]){dl[k]=dl[k]&&dl[k].day===dl[GUEST].day?dl[k]:dl[GUEST];delete dl[GUEST];store("filmiDaily",dl)}}
   me=null;addPlayer(n,c);
   for(const [id,m] of favs)syncFav(me,id,true,m);
+  dailyUpload(me);
+}
+async function saveGuest(withMehfil){
+  const n=$("gName").value.trim(),c=$("gCity").value.trim(),bad=nameProblem(n,c);$("gErr").textContent=bad;if(bad||!isGuest())return;
+  mergeGuest(n,c);const pn=(players()[me]||{}).name||n;
   const gm=guestGame;guestGame=null;
-  $("guestSave").classList.add("hide");$("againBtn").textContent="▶︎ Play a new tape";mehfilResults();
+  $("guestSave").classList.add("hide");mehfilResults();
+  $("againBtn").classList.remove("hide");$("againBtn").textContent=state&&state.daily?`▶︎ Play another ${ERA_SHORT[state.era]||""} tape`:"▶︎ Play a new tape";
+  $("savedNote").textContent=`✓ Saved. Welcome, ${pn}! You can now play any era, any time.`;$("savedNote").classList.remove("hide");
   const saved=renderBoard(gm);
   if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
 }
@@ -5753,6 +5802,101 @@ function paintFriends(p){
       html=`<span class="tav" aria-hidden="true">${esc(above.name.slice(0,2).toUpperCase())}</span><span><b>${gap} more</b> to pass ${esc(above.name)}</span>`}
     else if(mine>0)html=`<span aria-hidden="true">♛</span><span>You lead your Mehfil Circle by <b>${mine-Math.max(...rows.map(r=>r.v))}</b></span>`;
     if(html)card.insertAdjacentHTML("beforeend",`<div class="tfr">${html}</div>`)})}
+
+// ---------- Today's tape: one daily tape per player, in the era they pick ----------
+function dRec(k){const r=(store("filmiDaily")||{})[k||me];return r&&r.day===todayStr()&&r.results?r:null}
+function dPut(k,r){const all=store("filmiDaily")||{};if(r)all[k]=r;else delete all[k];
+  for(const x of Object.keys(all))if(x!==k&&all[x]&&all[x].day!==todayStr())delete all[x];store("filmiDaily",all)}
+// Pick 5 songs: one from each fifth of the era (by year), not used recently, never two from one film, with a working preview
+async function pickDaily(era){
+  const pool=eraSongs(era).filter(s=>s.id);
+  let recent=[];try{const r=await sb("rpc/daily_recent",{p_era:era,p_days:Math.max(0,Math.floor(pool.length/5)-2)});if(Array.isArray(r))recent=r.map(String)}catch(e){}
+  const rs=new Set(recent);let src=pool.filter(s=>!rs.has(String(s.id)));if(src.length<25)src=pool;
+  src=src.slice().sort((a,b)=>a.year-b.year);
+  const N=5,films=new Set(),out=[];
+  for(let b=0;b<N;b++){
+    const slice=shuffle(src.slice(Math.floor(b*src.length/N),Math.floor((b+1)*src.length/N))).filter(s=>!films.has(s.film)).slice(0,6);
+    if(!appleDown())try{await loadPreviews(slice)}catch(e){}
+    for(const s of slice){if(films.has(s.film))continue;if(await prepare(s)){out.push(s);films.add(s.film);break}}
+  }
+  if(out.length<3)throw new Error("no songs");
+  return out.map(s=>{const q=buildQuestion(s,"film",pool);
+    return {id:Number(s.id),kind:q.kind,prompt:q.prompt,options:q.options,answer:q.answer,offset:Math.round((3+Math.random()*7)*10)/10}})}
+// The stored tape for today and this era; the first player to open it saves the set everyone else gets
+async function getDaily(era){
+  const day=todayStr(),ck=day+"|"+era;if(dCache[ck])return dCache[ck];
+  let t=null,net=online();
+  if(net){try{t=await sb("rpc/get_daily",{p_day:day,p_era:era})}catch(e){net=false}}
+  if(!t||!Array.isArray(t.questions)){const qs=await pickDaily(era);t=null;
+    if(net){try{t=await sb("rpc/get_daily",{p_day:day,p_era:era,p_questions:qs})}catch(e){}}
+    if(!t||!Array.isArray(t.questions))t={questions:qs,local:true}}
+  const D={day,era,mode:"film",clip_len:15,questions:t.questions,qById:Object.fromEntries(t.questions.map(q=>[String(q.id),q]))};
+  if(!t.local)dCache[ck]=D;return D}
+async function startDaily(era,btn,msgEl){
+  if(startDaily.busy)return;startDaily.busy=true;
+  const b=btn||$("startBtn"),lbl=b.textContent,err=msgEl||$("setupMsg");b.disabled=true;b.textContent="Loading today's tape…";err.textContent="";
+  try{
+    const D=await getDaily(era);
+    if(!me||isGuest()){const all=players();if(!all[GUEST]){all[GUEST]={name:"Guest",city:"",played:0,correct:0,games:0,streak:0,bestStreak:0};guestGame=null}store("filmiPlayers",all);me=GUEST}
+    b.disabled=false;b.textContent=lbl;
+    await start({fixed:D,daily:true,btn:b,msgEl:err});
+  }catch(e){b.disabled=false;b.textContent=lbl;err.textContent="Couldn't load today's tape. Check your internet connection and try again."}
+  finally{startDaily.busy=false}}
+// Today's tape counts once song 1 is answered
+function dailyProgress(){const st=state;if(!st||!st.daily)return;$("dailyChange").classList.add("hide");
+  dPut(me,{day:st.daily.day,era:st.era,results:st.res.join(""),n:st.total,done:!!st.done})}
+function dailyEnd(){
+  const st=state,D=st&&st.daily,E=ERA_SHORT[st.era]||"";
+  $("endTitle").textContent=D?"That's today's tape":"That's the end of the tape";
+  $("endTag").classList.toggle("hide",!D);$("endMidnight").classList.toggle("hide",!D);$("savedNote").classList.add("hide");$("againBtn").classList.remove("hide");
+  if(!D)return;
+  $("endTag").textContent=(E+" · "+new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})).toUpperCase();
+  dPut(me,{day:D.day,era:st.era,results:st.res.join(""),n:st.round,done:true});
+  if(isGuest())$("againBtn").classList.add("hide");
+  else{$("againBtn").textContent=`▶︎ Play another ${E} tape`;dailyUpload(me)}}
+async function dailyUpload(k){const p=players()[k],r=dRec(k);if(!p||!r||r.up||!r.done||k===GUEST||!online()||dailyUpload[k])return;
+  dailyUpload[k]=1;try{await sb("rpc/record_daily",{p_day:r.day,p_era:r.era,p_name:p.name,p_city:p.city,p_results:String(r.results).slice(0,5)});
+    const all=store("filmiDaily")||{};if(all[k]&&all[k].day===r.day){all[k].up=true;store("filmiDaily",all)}dDay.at=0}catch(e){}finally{delete dailyUpload[k]}}
+$("dailyChangeBtn").addEventListener("click",()=>{const st=state;if(!st||!st.daily||st.answered||st.round>1)return;
+  stopClip();clockRun(false);st.done=true;$("dailyChange").classList.add("hide");
+  if(isGuest()){me=null;show("signupView");openEraPick()}else show("setupView")});
+// Home screen for a guest who has already played today's tape
+function renderHomeDaily(){const r=dRec(GUEST);
+  $("guestPlay").classList.toggle("hide",!!r);$("saveToPlay").classList.toggle("hide",!r);$("dailyDone").classList.toggle("hide",!r);
+  const how=document.querySelector(".hero-how");if(how)how.classList.toggle("hide",!!r);
+  if(!r)return;$("eraPick").classList.add("hide");
+  $("dailyDone").innerHTML=`<p class="dk">✓ Today's tape · ${esc(ERA_SHORT[r.era]||"")}</p><p class="dv">You got ${dScore(r)}/${r.n||String(r.results).length}</p><p class="dm">A new tape arrives at midnight</p>`}
+function suMode(on){saveMode=on;
+  $("suTitle").textContent=on?"Save your name":"Who's playing?";
+  $("suCopy").textContent=on?"Just your first name and city. Then play any era, any time.":"Use the same first name and city as before to pick up where you left off.";
+  $("suGo").textContent=on?"Save and keep playing":"▶︎ Start a tape"}
+$("saveToPlay").addEventListener("click",()=>{suMode(true);$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
+// Era screen: the Today's tape card and the Play button wording
+function renderToday(){const box=$("todayCard"),sbtn=$("startBtn");if(!box||!sbtn)return;
+  const p=players()[me],e=$("era").value,E=ERA_SHORT[e];
+  if(!p||isGuest()||!E){box.classList.add("hide");return}
+  const r=dRec(me),k=me+"|"+todayStr(),fr=(dDay.key===k&&dDay.data&&Array.isArray(dDay.data.friends))?dDay.data.friends:[];
+  box.classList.remove("hide");
+  if(r){box.className="today done";
+    const fl=fr.map(f=>`${esc(f.name)} ${f.score}/5 (${esc(ERA_SHORT[f.era]||f.era)}${f.era===r.era?", same songs":""})`).join(" · ");
+    box.innerHTML=`<p class="tk">✓ Today's tape · ${esc(ERA_SHORT[r.era]||"")}</p><p class="tv">You got ${dScore(r)}/${r.n||5} · new tape at midnight</p>${fl?`<p class="tf">${fl}</p>`:""}`;
+    sbtn.textContent=r.era===e?`▶︎ Play another ${E} tape`:`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.remove("alt")}
+  else{box.className="today";const here=fr.filter(f=>f.era===e);
+    box.innerHTML=`<div class="tx"><p class="tk">Today's tape</p><p class="tv">Play today's ${esc(E)} tape</p><p class="tf">${here.length?here.map(f=>`${esc(f.name)} got ${f.score}/5`).join(" · "):"Same 5 songs for everyone · swipe to pick another era"}</p></div><button class="tgo" type="button" id="todayGo">▶︎ Play</button>`;
+    sbtn.textContent=`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.add("alt")}
+  paintSegs();dDayFetch()}
+function dDayFetch(){const p=players()[me];if(!p||isGuest()||!online())return;const k=me+"|"+todayStr();
+  if(dDay.key!==k)dDay={key:k,at:0,data:null,busy:false};
+  dailyUpload(me);
+  if(dDay.busy||Date.now()-dDay.at<60000)return;dDay.busy=true;
+  sb("rpc/daily_day",{p_name:p.name,p_city:p.city,p_day:todayStr()}).then(d=>{if(dDay.key!==k)return;dDay.at=Date.now();dDay.data=d||null;
+    if(d&&d.me&&!dRec(me))dPut(me,{day:todayStr(),era:d.me.era,results:d.me.results,n:String(d.me.results).length,done:true,up:true});
+    if(view==="setupView"&&me+"|"+todayStr()===k)renderToday()}).catch(()=>{}).finally(()=>{if(dDay.key===k)dDay.busy=false})}
+document.addEventListener("click",e=>{if(e.target.closest("#todayGo"))startDaily($("era").value,$("todayGo"),$("setupMsg"))});
+// "Guess the" buttons (the dropdown stays hidden and remembers the choice)
+function paintSegs(){const v=$("mode").value;document.querySelectorAll("#modeSegs [data-mode]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.mode===v)))}
+document.querySelectorAll("#modeSegs [data-mode]").forEach(b=>b.addEventListener("click",()=>{$("mode").value=b.dataset.mode;savePrefs();paintSegs()}));
+paintSegs();
 
 }
 </script>
