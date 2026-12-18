@@ -5873,7 +5873,7 @@ $("dailyChangeBtn").addEventListener("click",()=>{const st=state;if(!st||!st.dai
   if(isGuest()){me=null;show("signupView");openEraPick()}else show("setupView")});
 // Home screen for a guest who has already played today's tape
 function renderHomeDaily(){let r=dRec(GUEST);
-  if(r&&!r.done){$("guestPlay").textContent=`▶︎ Finish today's ${ERA_SHORT[r.era]||""} tape`;$("guestPlay").dataset.era=r.era;r=null}
+  if(r&&!r.done){$("guestPlay").textContent=`▶︎ Play today's ${ERA_SHORT[r.era]||""} tape`;$("guestPlay").dataset.era=r.era;r=null}
   else{$("guestPlay").textContent="▶︎ Play today's tape";delete $("guestPlay").dataset.era}
   $("guestPlay").classList.toggle("hide",!!r);$("saveToPlay").classList.toggle("hide",!r);$("dailyDone").classList.toggle("hide",!r);
   const how=document.querySelector(".hero-how");if(how)how.classList.toggle("hide",!!r);
@@ -5891,7 +5891,7 @@ function renderToday(){const box=$("todayCard"),sbtn=$("startBtn");if(!box||!sbt
   const r=dRec(me),k=me+"|"+todayStr(),fr=(dDay.key===k&&dDay.data&&Array.isArray(dDay.data.friends))?dDay.data.friends:[];
   box.classList.remove("hide");
   if(r&&!r.done){box.className="today";const RE=esc(ERA_SHORT[r.era]||"");
-    box.innerHTML=`<div class="tx"><p class="tk">Today's tape</p><p class="tv">Finish today's ${RE} tape</p><p class="tf">It stopped partway · plays again from song 1</p></div><button class="tgo" type="button" id="todayGo" data-era="${esc(r.era)}">▶︎ Play</button>`;
+    box.innerHTML=`<div class="tx"><p class="tk">Today's tape</p><p class="tv">Play today's ${RE} tape</p><p class="tf">Same 5 songs for everyone</p></div><button class="tgo" type="button" id="todayGo" data-era="${esc(r.era)}">▶︎ Play</button>`;
     sbtn.textContent=`▶︎ Play ${eraArt(e)} ${E} tape`;sbtn.classList.add("alt")}
   else if(r){box.className="today done";
     const fl=fr.map(f=>`${esc(f.name)} ${f.score}/5 (${esc(ERA_SHORT[f.era]||f.era)}${f.era===r.era?", same songs":""})`).join(" · ");
