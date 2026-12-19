@@ -5568,8 +5568,8 @@ $("mehfilsBack").addEventListener("click",()=>show("setupView"));
 // ----- one Mehfil: standings and song-by-song comparison -----
 let mDet=null,mBack="setupView";
 const backBtn=`<button class="link" type="button" data-mback>← Back</button>`;
-// Top of a Mehfil's page: Back, plus a link to all your Mehfils when you have more than one
-const detTop=()=>`<div class="mtop">${backBtn}${meP()&&mList&&mList.length>1?`<button class="link" type="button" data-mlist>All Mehfils (${mList.length}) ›</button>`:""}</div>`;
+// Top of a Mehfil's page: Back, plus a link to all your Mehfils when you have more than one (not when Back already goes to that list)
+const detTop=()=>`<div class="mtop">${backBtn}${meP()&&mList&&mList.length>1&&mBack!=="mehfilsView"?`<button class="link" type="button" data-mlist>All Mehfils (${mList.length}) ›</button>`:""}</div>`;
 async function openDetail(code,pre){
   const from=view;if(from!=="mehfilDetail")mBack=["endView","mehfilsView"].includes(from)?from:"setupView";
   show("mehfilDetail");const box=$("mehfilDetail");
