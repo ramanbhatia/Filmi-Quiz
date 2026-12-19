@@ -275,7 +275,8 @@ main{padding-bottom:28px}
 .mcard.ml b,.mcard.ml small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcard.ml .mchev{grid-row:1/span 3}
 .mcard.ml.ended{opacity:.6}.mcard.ml.ended .mk{color:var(--muted)}
-.mlb .lb{margin-top:22px}.mfoot{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
+.mlb .lb{margin-top:22px}
+.mtopnote{text-align:center;margin:4px 0 6px}.mfoot{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
 .minv{text-align:center}
 .minvc{max-width:440px;margin:18px auto 0;display:grid;gap:12px;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:20px}
 .minvc h2{font:400 clamp(24px,4.5vw,30px)/1.2 "Yatra One",serif;margin:0;text-wrap:balance}
@@ -543,8 +544,8 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   <section id="mehfilsView" class="hide mlist">
     <button class="link" id="mehfilsBack" type="button">← Back</button>
     <h2 class="favh">Your Mehfils</h2>
+    <p class="msub mtopnote">Mehfils stay open for 10 days.</p>
     <div id="mehfilsBody"></div>
-    <p class="note mfoot">Mehfils stay open for 10 days.</p>
   </section>
   <section id="mehfilDetail" class="hide mdet"></section>
 
