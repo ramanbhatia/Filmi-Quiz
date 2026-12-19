@@ -247,6 +247,34 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.tkt:active{transform:scale(.98)}
 .tkt.done{background:light-dark(#e8f4ec,#183d28);color:light-dark(#2e7d4f,#7fd6a0);cursor:default}.tkt.done .ts{background:#2e7d4f;color:#cfe9d8;border-right-color:light-dark(#e8f4ec,#183d28)}
 .tkt .tnotes{margin:0;gap:4px}.tkt .tnotes li{width:20px;height:20px;font-size:12px}
+button.tkt.done{cursor:pointer}button.tkt.done .tt:after{content:"›";margin-left:6px;font-size:20px;line-height:1;opacity:.6}
+.dsoc{margin:16px 0 -8px;text-align:left}
+.dsec{margin:14px 0 6px;font:700 12px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mag2)}
+.dsoc .dsec{margin-top:0}
+.dlb{list-style:none;margin:0;padding:2px 12px;background:var(--card);border:2px solid var(--line,#f0d6c0);border-radius:12px}
+.dlb>li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:15px}
+.dlb>li+li{border-top:1px solid var(--line,#f0d6c0)}
+.dlb>li.me{font-weight:700}
+.dlb small{margin-left:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.dlb .tnotes{margin:0;gap:4px;flex:none}.dlb .tnotes li{width:20px;height:20px;font-size:12px}
+.dempty{margin:0;padding:12px;border:2px dashed var(--line,#f0d6c0);border-radius:12px;color:var(--muted);font-size:14.5px;text-align:center;line-height:1.45}
+.dsoc .start,.dsheet .start{margin-top:10px;width:100%}
+.dsoc .ok,.dsheet .ok{white-space:pre-line;margin:6px 0 0;text-align:center}
+.modal.sheet{align-items:flex-end;padding:0}
+.modal.sheet .modal-card{max-width:520px;border-radius:20px 20px 0 0;max-height:88dvh;gap:0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));animation:dsUp .22s ease-out}
+@keyframes dsUp{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.modal.sheet .modal-card{animation:none}}
+.dgrab{width:40px;height:5px;border-radius:99px;background:var(--line,#e0c8b8);margin:0 auto 10px}
+.dtop{display:flex;align-items:center;gap:12px}
+.dtop .ts{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;padding:6px 8px;border-radius:9px;background:#2e7d4f;color:#cfe9d8;font:700 10px Poppins,sans-serif;letter-spacing:.1em;line-height:1.1}
+.dtop .ts b{font-size:18px;letter-spacing:0;color:#fff}
+.dtop h2{margin:0;font-size:21px}.dtop p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+.dx{margin-left:auto;align-self:flex-start;background:none;border:0;font-size:22px;color:var(--muted);min-width:44px;min-height:44px;cursor:pointer}
+.dsongs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dsongs li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card);border:2px solid var(--line,#f0d6c0);border-radius:12px}
+.dsongs .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#efe2d3}.dsongs .dot.C{background:#1f8a4c}.dsongs .dot.W,.dsongs .dot.X{background:#d84a4a}
+.dsongs .tinfo{flex:1;min-width:0;display:flex;flex-direction:column}.dsongs .tinfo b{font-size:14.5px}.dsongs .tinfo small{color:var(--muted);font-size:13px}
+.dsongs .am{font-size:12.5px}
 .tc.social .tnext,.tc.social .tname{display:none}
 .tc.social .tfr{margin:9px 6px 0;padding-top:0;border-top:0}
 .dtip{position:relative;margin:12px 2px 2px;padding:11px 14px;border-radius:12px;background:#2a0f22;color:#fff;font-size:14px;line-height:1.45;text-align:left}
@@ -540,6 +568,11 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <p class="returning" id="gMehfilHelp">Invite friends to see how many of these songs they can remember.</p>
     </form>
     <p class="saved hide" id="savedNote" role="status"></p>
+    <div class="dsoc hide" id="dailySoc">
+      <div id="dSocCircle"><h3 class="dsec">Your Mehfil Circle · today</h3><div id="dSocList"></div></div>
+      <button class="start" type="button" id="dShareBtn">Share my result</button>
+      <p class="ok" id="dShareOk" role="status"></p>
+    </div>
     <div class="mshare" id="mehfilShare">
       <button class="start hide" id="mehfilBtn" type="button">🎶 Start a Mehfil</button>
       <p class="mhelp hide" id="mehfilHelp"></p>
@@ -616,6 +649,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <p class="note mnote">Anyone with the link can join this Mehfil for 10 days.</p>
   </div>
 </div>
+<div class="modal sheet hide" id="dSheet" role="dialog" aria-modal="true" aria-labelledby="dSheetTitle"><div class="modal-card dsheet" id="dSheetCard"></div></div>
 <div class="modal hide" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
   <form class="modal-card" id="fbForm" novalidate>
     <h2 id="fbTitle">Send feedback</h2>
@@ -4882,7 +4916,7 @@ function finish(){
   p.streak=cur;p.bestStreak=Math.max(prevBest,state.carried+state.lead,state.maxRun,cur);state.newBest=p.bestStreak>prevBest;
   store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.daily?"daily":state.mehfil?"mehfil":state.mode});
   $("final").textContent=`${state.correct}/${played}`;finalNote();renderTapeList();mehfilResults();
-  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("favOpen2").classList.toggle("hide",isGuest());$("againBtn").textContent=isGuest()?"▶︎ Play another tape":"▶︎ Play a new tape";
+  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length||!!state.daily;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("favOpen2").classList.toggle("hide",isGuest());$("againBtn").textContent=isGuest()?"▶︎ Play another tape":"▶︎ Play a new tape";
   renderBoard({played,seconds:Math.min(7200,played*600,Math.round((state.clk?state.clk.ms:0)/1000)),answerMs:Math.round(state.ansMs||0),answersTimed:state.ansN||0,correct:state.correct,skipped:Math.min(state.skipped||0,played-state.correct),lead:state.lead,tail:state.run,maxRun:state.maxRun,decades:state.dec});
   dailyEnd();
   $("roundLbl").textContent="Ready";
@@ -5520,7 +5554,7 @@ $("mShareCopy").addEventListener("click",async()=>{const t=$("mShareText").textC
 // ----- results screen -----
 const mBtnLabel=st=>st.mSent?"🎶 Invite more friends":st.mCode?"🎶 Invite friends":st.mehfil?"🎶 Start your own Mehfil":"🎶 Start a Mehfil";
 function mehfilResults(){
-  const st=state,n=st.qlog.length,can=online()&&n>0&&!isGuest();
+  const st=state,n=st.qlog.length,can=online()&&n>0&&!isGuest()&&!st.daily;   // today's tape: share a result, never a Mehfil of today's songs
   $("mehfilBtn").classList.toggle("hide",!can);$("mehfilHelp").classList.toggle("hide",!can);
   $("mehfilBtn").textContent=mBtnLabel(st);$("mehfilBtn").disabled=false;
   $("mehfilHelp").textContent=n===1?"Invite friends to see if they can remember this song":"Invite friends to see how many of these songs they can remember";
@@ -5770,6 +5804,7 @@ async function saveGuest(withMehfil){
   $("againBtn").classList.remove("hide");$("againBtn").textContent=state&&state.daily?`▶︎ Play ${eraArt(state.era)} ${ERA_SHORT[state.era]||""} tape`:"▶︎ Play a new tape";
   $("savedNote").textContent=`✓ Saved. Welcome, ${pn}! You can now play any era, any time.`;$("savedNote").classList.remove("hide");
   const saved=renderBoard(gm);
+  if(state&&state.daily)paintDailySoc();
   if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
 }
 
@@ -5884,11 +5919,13 @@ function dailyEnd(){
   const st=state,D=st&&st.daily,E=ERA_SHORT[st.era]||"";
   $("endTitle").textContent=D?"That's today's tape":"That's the end of the tape";
   $("endTag").classList.toggle("hide",!D);$("savedNote").classList.add("hide");$("againBtn").classList.remove("hide");
+  $("dailySoc").classList.toggle("hide",!D);$("gGo").textContent=D?"Save your name":"Save my score";
   if(!D)return;
   $("endTag").textContent=(E+" · "+new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})).toUpperCase();
   dPut(me,{day:D.day,era:st.era,results:st.res.join(""),n:st.round,done:true});
   if(isGuest())$("againBtn").classList.add("hide");
-  else{$("againBtn").textContent=`▶︎ Play ${eraArt(st.era)} ${E} tape`;dailyUpload(me)}}
+  else{$("againBtn").textContent=`▶︎ Play ${eraArt(st.era)} ${E} tape`;dailyUpload(me)}
+  paintDailySoc()}
 async function dailyUpload(k){const p=players()[k],r=dRec(k);if(!p||!r||r.up||!r.done||k===GUEST||!online()||dailyUpload[k])return;
   dailyUpload[k]=1;try{await sb("rpc/record_daily",{p_day:r.day,p_era:r.era,p_name:p.name,p_city:p.city,p_results:String(r.results).slice(0,5)});
     const all=store("filmiDaily")||{};if(all[k]&&all[k].day===r.day){all[k].up=true;store("filmiDaily",all)}dDay.at=0}catch(e){}finally{delete dailyUpload[k]}}
@@ -5917,7 +5954,7 @@ function paintTickets(){const car=$("titles");if(!car)return;
   car.querySelectorAll(".tc[data-g]").forEach(card=>{const g=card.dataset.g;if(!ERA_SHORT[g])return;
     if(r&&r.era!==g)return;   // played or started in another era: nothing on this card
     if(r&&r.done){const res=String(r.results).split(""),sym={C:"♪",W:"♪",S:"𝄽",X:"♪"},lbl={C:"right",W:"missed",S:"skipped",X:"didn't load"},n=res.filter(x=>x==="C").length;
-      card.insertAdjacentHTML("beforeend",`<div class="tkt done" role="img" aria-label="Today's tape played: ${n} of ${res.length} right">${stamp}<span class="tt"><ul class="tnotes" aria-hidden="true">${res.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${lbl[x]||""}">${sym[x]||"♪"}</li>`).join("")}</ul></span></div>`)}
+      card.insertAdjacentHTML("beforeend",`<button type="button" class="tkt done" data-tres="1" aria-label="Today's tape: ${n} of ${res.length} right. See how your Mehfil Circle did">${stamp}<span class="tt"><ul class="tnotes" aria-hidden="true">${res.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${lbl[x]||""}">${sym[x]||"♪"}</li>`).join("")}</ul></span></button>`)}
     else card.insertAdjacentHTML("beforeend",`<button type="button" class="tkt" data-tday="${esc(g)}" aria-label="Play today's ${esc(ERA_SHORT[g])} tape, ${esc(d.toLocaleDateString("en-US",{month:"long",day:"numeric"}))}">${stamp}<span class="tt">Today's tape</span></button>`)});
   const tip=$("dailyTip");if(tip)tip.classList.toggle("hide",!!(r&&r.done)||!!store("filmiDailyTip")||!car.querySelector("button.tkt"))}
 function renderToday(){const sbtn=$("startBtn");if(!sbtn)return;
@@ -5944,6 +5981,60 @@ document.addEventListener("click",e=>{const t=e.target.closest("button.tkt[data-
 function paintSegs(){const v=$("mode").value;document.querySelectorAll("#modeSegs [data-mode]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.mode===v)))}
 document.querySelectorAll("#modeSegs [data-mode]").forEach(b=>b.addEventListener("click",()=>{$("mode").value=b.dataset.mode;savePrefs();paintSegs()}));
 paintSegs();
+
+
+// ---------- Today's tape: your Mehfil Circle's results, sharing, and the results sheet ----------
+const D_EMO={C:"🎵",W:"❌",S:"⏭️",X:"⬜"};
+const dNotes=res=>`<ul class="tnotes" aria-hidden="true">${String(res).split("").map(x=>`<li class="${esc(x)}">${x==="S"?"𝄽":"♪"}</li>`).join("")}</ul>`;
+function dShareText(r){const res=String(r.results).slice(0,5),d=new Date(r.day+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  return `Filmi Flashback · ${d} · ${ERA_SHORT[r.era]||""}\n${res.split("").map(x=>D_EMO[x]||"⬜").join("")} ${dScore(r)}/${res.length}\nCan you beat me? https://www.filmiflashback.com`}
+async function dShare(okEl){const r=dRec(me);if(!r||!r.done)return;const t=dShareText(r);okEl.textContent="";track("share",{kind:"daily",era:r.era,score:dScore(r)});
+  if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  okEl.textContent=ok?"✓ Copied! Paste it in any chat":"Copy this and paste it in any chat:\n"+t}
+// Friends who played today's tape (any era), plus you. Results come from daily_day.
+function dCircleHTML(d,r){
+  if(!d)return `<p class="dempty">Loading your Mehfil Circle…</p>`;
+  const fr=Array.isArray(d.friends)?d.friends:[];
+  if(!fr.length){const none=circ.key===me&&circ.data&&!(circ.data.others>0)&&!(Array.isArray(circ.data.players)&&circ.data.players.length>1);
+    return `<p class="dempty">${none?"Start a Mehfil to see how your friends do on today's tape.":"None of your Mehfil Circle has played today's tape yet."}</p>`}
+  const rows=fr.map(f=>({name:f.name,era:f.era,score:Number(f.score)||0,res:f.results}));
+  rows.push({me:1,name:"You",era:r.era,score:dScore(r),res:r.results});rows.sort((a,b)=>b.score-a.score);
+  return `<ul class="dlb">${rows.map(x=>`<li${x.me?' class="me"':""}><span>${esc(x.name)}${x.era!==r.era&&ERA_SHORT[x.era]?`<small>${esc(ERA_SHORT[x.era])}</small>`:""}</span>${x.res?dNotes(x.res):`<b>${x.score}/5</b>`}<span class="sr-only">${x.score} of 5 right</span></li>`).join("")}</ul>`}
+async function dDayNow(){const p=players()[me];if(!p||isGuest())return null;if(!online())return {friends:[]};
+  try{await dailyUpload(me)}catch(e){}
+  try{const d=await sb("rpc/daily_day",{p_name:p.name,p_city:p.city,p_day:todayStr()});dDay={key:me+"|"+todayStr(),at:Date.now(),data:d||null,busy:false};return d||{friends:[]}}
+  catch(e){return dDay.key===me+"|"+todayStr()&&dDay.data?dDay.data:{friends:[]}}}
+// End of today's tape: the circle (signed-in only) and the Share button
+function paintDailySoc(){const r=dRec(me),g=isGuest()||!players()[me];
+  $("dShareOk").textContent="";$("dShareBtn").classList.toggle("hide",!r||!r.done);
+  $("dSocCircle").classList.toggle("hide",g);if(g||!r)return;
+  const tok=paintDailySoc.tok=(paintDailySoc.tok||0)+1;$("dSocList").innerHTML=dCircleHTML(null,r);
+  dDayNow().then(d=>{if(paintDailySoc.tok===tok&&view==="endView")$("dSocList").innerHTML=dCircleHTML(d,r)})}
+$("dShareBtn").addEventListener("click",()=>dShare($("dShareOk")));
+// The sheet behind the played ticket on the era card
+let dSheetFrom=null;
+function openDSheet(){const r=dRec(me);if(!r||!r.done)return;dSheetFrom=document.activeElement;
+  const d=new Date(r.day+"T12:00:00"),mon=d.toLocaleDateString("en-US",{month:"short"}).toUpperCase(),len=String(r.results).length;
+  $("dSheetCard").innerHTML=`<div class="dgrab" aria-hidden="true"></div>
+    <div class="dtop"><span class="ts" aria-hidden="true">${esc(mon)}<b>${d.getDate()}</b></span><div><h2 id="dSheetTitle">Today's ${esc(ERA_SHORT[r.era]||"")} tape</h2><p>You got ${dScore(r)}/${len}</p></div><button type="button" class="dx" id="dSheetX" aria-label="Close">✕</button></div>
+    <h3 class="dsec">Your Mehfil Circle · today</h3><div id="dShList">${dCircleHTML(null,r)}</div>
+    <button class="start" type="button" id="dShShare">Share my result</button><p class="ok" id="dShOk" role="status"></p>
+    <h3 class="dsec">Today's songs</h3><ul class="dsongs" id="dShSongs"><li><span class="tinfo"><small>Loading…</small></span></li></ul>`;
+  $("dSheet").classList.remove("hide");$("dSheetCard").scrollTop=0;$("dSheetX").focus();
+  $("dSheetX").addEventListener("click",closeDSheet);$("dShShare").addEventListener("click",()=>dShare($("dShOk")));
+  dDayNow().then(x=>{const l=$("dShList");if(l&&!$("dSheet").classList.contains("hide"))l.innerHTML=dCircleHTML(x,r)});
+  getDaily(r.era).then(D=>{const ul=$("dShSongs");if(!ul)return;const res=String(r.results);
+    ul.innerHTML=D.questions.map((q,i)=>{const s=songById(q.id);if(!s)return "";const c=cache[s.id]||{},x=res[i]||"";
+      return `<li><span class="dot ${esc(x)}" aria-hidden="true"></span><span class="tinfo"><b>${esc(s.title)}</b><small>${esc(s.film)} (${s.year})</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(s,true,true)}</li>`}).join("")})
+   .catch(()=>{const ul=$("dShSongs");if(ul)ul.innerHTML=`<li><span class="tinfo"><small>Couldn't load today's songs. Check your internet connection.</small></span></li>`})}
+function closeDSheet(){if($("dSheet").classList.contains("hide"))return;$("dSheet").classList.add("hide");if(dSheetFrom&&dSheetFrom.isConnected&&dSheetFrom.focus)dSheetFrom.focus()}
+$("dSheet").addEventListener("click",e=>{if(e.target===$("dSheet"))closeDSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDSheet()});
+{let y0=null;const c=$("dSheetCard");
+  c.addEventListener("touchstart",e=>{y0=c.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  c.addEventListener("touchend",e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>70)closeDSheet();y0=null},{passive:true})}
+document.addEventListener("click",e=>{if(e.target.closest("button.tkt[data-tres]"))openDSheet()});
 
 }
 </script>
