@@ -302,6 +302,7 @@ main{padding-bottom:28px}
 .mstand tr.on td{background:color-mix(in srgb,var(--mag) 12%,transparent)}
 .mtip{font-size:13px;color:var(--muted);margin:8px 0 0;text-align:center}
 /* one Mehfil's page: give each part room to breathe */
+.ok .mlnk{display:block;margin:2px auto 0}
 .mdet .mtop{margin-bottom:20px}
 .mdet .favh{margin-bottom:10px}
 .mdet>.msub{margin:0 0 24px;text-align:center;line-height:1.45}
@@ -5503,7 +5504,8 @@ $("mehfilBtn").addEventListener("click",async()=>{
     if(!st.mCode)return;
   }
   const how=await mShare(mShareText(p.name,st.era,st.res.join(""),st.mCode));
-  if(how!=="aborted"){st.mSent=true;ok.textContent="Mehfil started! 🎶 Your friends can play it from the link. You'll see their scores here."}
+  if(how!=="aborted"){st.mSent=true;   // scores live on the Mehfil's own page, not on this results screen
+    ok.innerHTML=`Mehfil started! 🎶 Your friends can play it from the link. <button class="link mlnk" type="button" data-mopen="${esc(st.mCode)}">See their scores ›</button>`}
   else if(!st.mSent)ok.textContent="Your Mehfil is ready. Tap Invite friends whenever you want to share the link.";
   btn.textContent=mBtnLabel(st);
 });
