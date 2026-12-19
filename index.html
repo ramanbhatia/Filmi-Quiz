@@ -5900,7 +5900,7 @@ async function mEnded(code,box){
 
 /* Rotating headline ending, kept in step with the era slides */
 {const end=$("heroEnd"),first=document.querySelector(".hs");
- const ENDS=["sang along to","grooved to","danced to","fell in love to","grew up with","played on repeat","escaped to"];
+ const ENDS=["sang along to","swayed to","danced to","fell in love to","grew up with","played on repeat","escaped to"];
  const calm=matchMedia("(prefers-reduced-motion: reduce)");let cur=-1,started=false;
  const tick=()=>{if(!end||!first||calm.matches)return;const v=$("signupView");if(!v||v.classList.contains("hide"))return;
   const a=first.getAnimations&&first.getAnimations()[0];if(!a||a.currentTime==null)return;
