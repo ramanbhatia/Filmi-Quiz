@@ -4902,7 +4902,7 @@ function finalNote(){
   if(showBest){chips+=`<span class="chip best">🏆 New best streak: <b>${b}</b> in a row!</span>`;small=s===b?"Keep it going on your next tape.":"";}
   if(s>=2&&!(showBest&&s===b)){chips+=`<span class="chip hot">🔥 <b>${s}</b> in a row</span>`;small="Keep it going on your next tape."}
   if(s===0){const e=endedRun();if(e>0)chips+=`<span class="chip cold">💔 Streak ended at <b>${e}</b></span>`;else if((p.games||0)>1)chips+=`<span class="chip cold">No streak right now</span>`}   // skip the gloomy chip on a first tape
-  if(!state.newBest)chips+=`<span class="chip">★ Best streak ${b}</span>`;
+  if(!state.newBest&&b>0&&state.correct>0)chips+=`<span class="chip">★ Best streak ${b}</span>`;   // nothing to show off with 0 right
   $("finalNote").innerHTML=(n?`<p class="verdict">${verdictFor(state.correct,n)}</p>`:"")+
     (r.length?`<ul class="nc" aria-label="${r.filter(x=>x==="C").length} right, ${r.filter(x=>x==="W").length} missed, ${r.filter(x=>x==="S").length} skipped">${r.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${sym[x][1]}">${sym[x][0]}</li>`).join("")}</ul>`:"")+
     `<div class="chips">${chips}</div>`+(small?`<p class="small">${small}</p>`:"");
@@ -4916,7 +4916,7 @@ function finish(){
   p.streak=cur;p.bestStreak=Math.max(prevBest,state.carried+state.lead,state.maxRun,cur);state.newBest=p.bestStreak>prevBest;
   store("filmiPlayers",all);showWho();track("tape_end",{era:state.era,n:played,score:state.correct,kind:state.daily?"daily":state.mehfil?"mehfil":state.mode});
   $("final").textContent=`${state.correct}/${played}`;finalNote();renderTapeList();mehfilResults();
-  $("guestSave").classList.toggle("hide",!isGuest());{const m=!online()||!state.qlog.length||!!state.daily;$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("favOpen2").classList.toggle("hide",isGuest());$("againBtn").textContent=isGuest()?"▶︎ Play another tape":"▶︎ Play a new tape";
+  $("guestSave").classList.toggle("hide",!isGuest());{const m=!state.daily&&(!online()||!state.qlog.length);$("gMehfil").classList.toggle("hide",m);$("gMehfilHelp").classList.toggle("hide",m)}$("favOpen2").classList.toggle("hide",isGuest());$("againBtn").textContent=isGuest()?"▶︎ Play another tape":"▶︎ Play a new tape";
   renderBoard({played,seconds:Math.min(7200,played*600,Math.round((state.clk?state.clk.ms:0)/1000)),answerMs:Math.round(state.ansMs||0),answersTimed:state.ansN||0,correct:state.correct,skipped:Math.min(state.skipped||0,played-state.correct),lead:state.lead,tail:state.run,maxRun:state.maxRun,decades:state.dec});
   dailyEnd();
   $("roundLbl").textContent="Ready";
@@ -5780,7 +5780,7 @@ $("guestPlay").addEventListener("click",()=>{const e=$("guestPlay").dataset.era;
 document.querySelectorAll("[data-gera]").forEach(b=>b.addEventListener("click",()=>pickEra(b.dataset.gera)));
 $("showSignin").addEventListener("click",()=>{suMode(false);$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
 $("guestSave").addEventListener("submit",e=>{e.preventDefault();saveGuest(false)});
-$("gMehfil").addEventListener("click",()=>saveGuest(true));
+$("gMehfil").addEventListener("click",()=>saveGuest(state&&state.daily?"play":true));   // after today's tape: save, then a regular tape in that era
 // Move a guest's games, titles, Wah! songs and today's tape onto the name and city they save
 function mergeGuest(n,c){
   const all=players(),g=all[GUEST]||{},k=keyOf(n,c),isNewP=!all[k];
@@ -5804,7 +5804,8 @@ async function saveGuest(withMehfil){
   $("againBtn").classList.remove("hide");$("againBtn").textContent=state&&state.daily?`▶︎ Play ${eraArt(state.era)} ${ERA_SHORT[state.era]||""} tape`:"▶︎ Play a new tape";
   $("savedNote").textContent=`✓ Saved. Welcome, ${pn}! You can now play any era, any time.`;$("savedNote").classList.remove("hide");
   const saved=renderBoard(gm);
-  if(state&&state.daily)paintDailySoc();
+  if(state&&state.daily){$("dailySoc").classList.remove("hide");paintDailySoc()}
+  if(withMehfil==="play"){await saved;$("againBtn").click();return}
   if(withMehfil){await saved;$("mehfilShare").scrollIntoView({behavior:"smooth",block:"center"});$("mehfilBtn").click()}
 }
 
@@ -5919,7 +5920,8 @@ function dailyEnd(){
   const st=state,D=st&&st.daily,E=ERA_SHORT[st.era]||"";
   $("endTitle").textContent=D?"That's today's tape":"That's the end of the tape";
   $("endTag").classList.toggle("hide",!D);$("savedNote").classList.add("hide");$("againBtn").classList.remove("hide");
-  $("dailySoc").classList.toggle("hide",!D);$("gGo").textContent=D?"Save your name":"Save my score";
+  $("dailySoc").classList.toggle("hide",!D||isGuest());$("gGo").textContent="Save my score";
+  $("gMehfil").textContent=D?"▶︎ Save and play another tape":"🎶 Save and start a Mehfil";if(D)$("gMehfilHelp").classList.add("hide");
   if(!D)return;
   $("endTag").textContent=(E+" · "+new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})).toUpperCase();
   dPut(me,{day:D.day,era:st.era,results:st.res.join(""),n:st.round,done:true});
