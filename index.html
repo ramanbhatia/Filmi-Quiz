@@ -5552,14 +5552,13 @@ function mSub(m){const n=m.n,k=+m.plays_count||0;
   const left=mLeft(m.expires_at);
   return who+(top?" · "+top:"")+(left?" · "+left:"")}
 function mNew(m){const s=mSeen()[m.code];return s==null?0:Math.max(0,(+m.plays_count||0)-s)}
-function mCardHome(m){const nw=mNew(m),left=mLeft(m.expires_at),sub=mSub(m).replace(" · "+left,"");
-  return `<button type="button" class="mcard a2" data-mopen="${esc(m.code)}"><span class="mk"><span aria-hidden="true">🎶</span> Mehfil${left?" · "+esc(/^Ends in /.test(left)?left.replace(/^Ends in /,"")+" left":left):""}</span><b>${esc(mTitle(m))}</b><small>${esc(sub)}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span class="mopen">Open</span></span></button>`}
+function mCardHome(m,all){const nw=mNew(m),left=mLeft(m.expires_at),sub=mSub(m).replace(" · "+left,"");
+  return `<button type="button" class="mcard a2" ${all?`data-mlist aria-label="${esc(mTitle(m))}. Open all ${mList.length} Mehfils"`:`data-mopen="${esc(m.code)}"`}><span class="mk"><span aria-hidden="true">🎶</span> Mehfil${left?" · "+esc(/^Ends in /.test(left)?left.replace(/^Ends in /,"")+" left":left):""}</span><b>${esc(mTitle(m))}</b><small>${esc(sub)}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span class="mopen">Open</span></span></button>`}
 function mCard(m){const nw=mNew(m);
   return `<button type="button" class="mcard" data-mopen="${esc(m.code)}"><b><span aria-hidden="true">🎶</span> ${esc(mTitle(m))}</b><small>${esc(mSub(m))}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span aria-hidden="true">›</span></span></button>`}
 function renderMehfilHome(){const box=$("mehfilHome");
   if(!(mList&&mList.length)||!meP()){box.classList.add("hide");box.innerHTML="";return}
-  const more=mList.length-1;
-  box.innerHTML=mCardHome(mList[0])+(more?`<button class="link mmore" type="button" data-mlist>+${more} more Mehfil${more===1?"":"s"}</button>`:"");
+  box.innerHTML=mCardHome(mList[0],mList.length>1);   // more than one: Open goes to the list of all your Mehfils
   box.classList.remove("hide")}
 function renderMehfilsList(){
   const sec=(t,a)=>a.length?`<h3>${t}</h3>`+a.map(mCard).join(""):"";
