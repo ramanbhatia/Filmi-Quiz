@@ -258,7 +258,7 @@ button.tkt.done{cursor:pointer}button.tkt.done .tt:after{content:"›";margin-le
 .dlb small{margin-left:6px;font-size:12px;font-weight:600;color:var(--muted)}
 .dlb .tnotes{margin:0;gap:4px;flex:none}.dlb .tnotes li{width:20px;height:20px;font-size:12px}
 .dempty{margin:0;padding:12px;border:2px dashed var(--line,#f0d6c0);border-radius:12px;color:var(--muted);font-size:14.5px;text-align:center;line-height:1.45}
-.dsoc .start,.dsheet .start{margin-top:10px;width:100%}
+.dsoc .start,.dsheet .start{margin-top:14px;width:100%}
 .dsoc .ok,.dsheet .ok{white-space:pre-line;margin:6px 0 0;text-align:center}
 .modal.sheet{align-items:flex-end;padding:0}
 .modal.sheet .modal-card{max-width:520px;border-radius:20px 20px 0 0;max-height:88dvh;gap:0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));animation:dsUp .22s ease-out}
@@ -5956,7 +5956,7 @@ function paintTickets(){const car=$("titles");if(!car)return;
   car.querySelectorAll(".tc[data-g]").forEach(card=>{const g=card.dataset.g;if(!ERA_SHORT[g])return;
     if(r&&r.era!==g)return;   // played or started in another era: nothing on this card
     if(r&&r.done){const res=String(r.results).split(""),sym={C:"♪",W:"♪",S:"𝄽",X:"♪"},lbl={C:"right",W:"missed",S:"skipped",X:"didn't load"},n=res.filter(x=>x==="C").length;
-      card.insertAdjacentHTML("beforeend",`<button type="button" class="tkt done" data-tres="1" aria-label="Today's tape: ${n} of ${res.length} right. See how your Mehfil Circle did">${stamp}<span class="tt"><ul class="tnotes" aria-hidden="true">${res.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${lbl[x]||""}">${sym[x]||"♪"}</li>`).join("")}</ul></span></button>`)}
+      card.insertAdjacentHTML("beforeend",`<button type="button" class="tkt done" data-tres="1" aria-label="Today's tape: ${n} of ${res.length} right. See today's results">${stamp}<span class="tt"><ul class="tnotes" aria-hidden="true">${res.map((x,i)=>`<li class="${x}" title="Song ${i+1}: ${lbl[x]||""}">${sym[x]||"♪"}</li>`).join("")}</ul></span></button>`)}
     else card.insertAdjacentHTML("beforeend",`<button type="button" class="tkt" data-tday="${esc(g)}" aria-label="Play today's ${esc(ERA_SHORT[g])} tape, ${esc(d.toLocaleDateString("en-US",{month:"long",day:"numeric"}))}">${stamp}<span class="tt">Today's tape</span></button>`)});
   const tip=$("dailyTip");if(tip)tip.classList.toggle("hide",!!(r&&r.done)||!!store("filmiDailyTip")||!car.querySelector("button.tkt"))}
 function renderToday(){const sbtn=$("startBtn");if(!sbtn)return;
@@ -5996,23 +5996,25 @@ async function dShare(okEl){const r=dRec(me);if(!r||!r.done)return;const t=dShar
   okEl.textContent=ok?"✓ Copied! Paste it in any chat":"Copy this and paste it in any chat:\n"+t}
 // Friends who played today's tape (any era), plus you. Results come from daily_day.
 function dCircleHTML(d,r){
-  if(!d)return `<p class="dempty">Loading your Mehfil Circle…</p>`;
+  if(!d)return "";
   const fr=Array.isArray(d.friends)?d.friends:[];
-  if(!fr.length){const none=circ.key===me&&circ.data&&!(circ.data.others>0)&&!(Array.isArray(circ.data.players)&&circ.data.players.length>1);
-    return `<p class="dempty">${none?"Start a Mehfil to see how your friends do on today's tape.":"None of your Mehfil Circle has played today's tape yet."}</p>`}
+  if(!fr.length)return hasCircle()?`<p class="dempty">None of your Mehfil Circle has played today's tape yet.</p>`:"";
   const rows=fr.map(f=>({name:f.name,era:f.era,score:Number(f.score)||0,res:f.results}));
   rows.push({me:1,name:"You",era:r.era,score:dScore(r),res:r.results});rows.sort((a,b)=>b.score-a.score);
   return `<ul class="dlb">${rows.map(x=>`<li${x.me?' class="me"':""}><span>${esc(x.name)}${x.era!==r.era&&ERA_SHORT[x.era]?`<small>${esc(ERA_SHORT[x.era])}</small>`:""}</span>${x.res?dNotes(x.res):`<b>${x.score}/5</b>`}<span class="sr-only">${x.score} of 5 right</span></li>`).join("")}</ul>`}
+// Has this player shared a Mehfil with anyone? Unknown or offline counts as no.
+const hasCircle=()=>!!(circ.key===me&&circ.data&&(circ.data.others>0||(Array.isArray(circ.data.players)&&circ.data.players.length>1)));
 async function dDayNow(){const p=players()[me];if(!p||isGuest())return null;if(!online())return {friends:[]};
   try{await dailyUpload(me)}catch(e){}
+  if(circ.key!==me||!circ.data){const k=me;try{const c=await sb("rpc/my_circle",{p_name:p.name,p_city:p.city});if(me===k)circ={key:k,at:Date.now(),data:c&&Array.isArray(c.players)?c:null,busy:false}}catch(e){}}
   try{const d=await sb("rpc/daily_day",{p_name:p.name,p_city:p.city,p_day:todayStr()});dDay={key:me+"|"+todayStr(),at:Date.now(),data:d||null,busy:false};return d||{friends:[]}}
   catch(e){return dDay.key===me+"|"+todayStr()&&dDay.data?dDay.data:{friends:[]}}}
 // End of today's tape: the circle (signed-in only) and the Share button
 function paintDailySoc(){const r=dRec(me),g=isGuest()||!players()[me];
   $("dShareOk").textContent="";$("dShareBtn").classList.toggle("hide",!r||!r.done);
-  $("dSocCircle").classList.toggle("hide",g);if(g||!r)return;
-  const tok=paintDailySoc.tok=(paintDailySoc.tok||0)+1;$("dSocList").innerHTML=dCircleHTML(null,r);
-  dDayNow().then(d=>{if(paintDailySoc.tok===tok&&view==="endView")$("dSocList").innerHTML=dCircleHTML(d,r)})}
+  $("dSocCircle").classList.add("hide");if(g||!r)return;
+  const tok=paintDailySoc.tok=(paintDailySoc.tok||0)+1;$("dSocList").innerHTML="";
+  dDayNow().then(d=>{if(paintDailySoc.tok!==tok||view!=="endView")return;const h=dCircleHTML(d,r);$("dSocList").innerHTML=h;$("dSocCircle").classList.toggle("hide",!h)})}
 $("dShareBtn").addEventListener("click",()=>dShare($("dShareOk")));
 // The sheet behind the played ticket on the era card
 let dSheetFrom=null;
@@ -6020,12 +6022,12 @@ function openDSheet(){const r=dRec(me);if(!r||!r.done)return;dSheetFrom=document
   const d=new Date(r.day+"T12:00:00"),mon=d.toLocaleDateString("en-US",{month:"short"}).toUpperCase(),len=String(r.results).length;
   $("dSheetCard").innerHTML=`<div class="dgrab" aria-hidden="true"></div>
     <div class="dtop"><span class="ts" aria-hidden="true">${esc(mon)}<b>${d.getDate()}</b></span><div><h2 id="dSheetTitle">Today's ${esc(ERA_SHORT[r.era]||"")} tape</h2><p>You got ${dScore(r)}/${len}</p></div><button type="button" class="dx" id="dSheetX" aria-label="Close">✕</button></div>
-    <h3 class="dsec">Your Mehfil Circle · today</h3><div id="dShList">${dCircleHTML(null,r)}</div>
+    <div id="dShCircle" class="hide"><h3 class="dsec">Your Mehfil Circle · today</h3><div id="dShList"></div></div>
     <button class="start" type="button" id="dShShare">Share my result</button><p class="ok" id="dShOk" role="status"></p>
     <h3 class="dsec">Today's songs</h3><ul class="dsongs" id="dShSongs"><li><span class="tinfo"><small>Loading…</small></span></li></ul>`;
   $("dSheet").classList.remove("hide");$("dSheetCard").scrollTop=0;$("dSheetX").focus();
   $("dSheetX").addEventListener("click",closeDSheet);$("dShShare").addEventListener("click",()=>dShare($("dShOk")));
-  dDayNow().then(x=>{const l=$("dShList");if(l&&!$("dSheet").classList.contains("hide"))l.innerHTML=dCircleHTML(x,r)});
+  dDayNow().then(x=>{const l=$("dShList");if(!l||$("dSheet").classList.contains("hide"))return;const h=dCircleHTML(x,r);l.innerHTML=h;$("dShCircle").classList.toggle("hide",!h)});
   getDaily(r.era).then(D=>{const ul=$("dShSongs");if(!ul)return;const res=String(r.results);
     ul.innerHTML=D.questions.map((q,i)=>{const s=songById(q.id);if(!s)return "";const c=cache[s.id]||{},x=res[i]||"";
       return `<li><span class="dot ${esc(x)}" aria-hidden="true"></span><span class="tinfo"><b>${esc(s.title)}</b><small>${esc(s.film)} (${s.year})</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(s,true,true)}</li>`}).join("")})
