@@ -5804,11 +5804,11 @@ let mShowOld=false;
 function renderMehfilsList(load){
   $("lbHome").after($("lbBox"));   // park the leaderboard before the list is redrawn
   if(load)mShowOld=false;
-  const exp=m=>Date.parse(m.expires_at)||0;
-  const live=a=>a.filter(m=>mOpen(m)&&!isHid(m)).sort((x,y)=>(mNew(y)>0)-(mNew(x)>0)||exp(x)-exp(y));   // new plays first, then ending soonest
+  const made=m=>Date.parse(m.created_at)||0;
+  const live=a=>a.filter(m=>mOpen(m)&&!isHid(m)).sort((x,y)=>made(y)-made(x));   // most recently started first
   const sec=(t,a)=>a.length?`<h3>${t}</h3>`+a.map(mCardList).join(""):"";
   // ended and hidden Mehfils share one folded section at the bottom
-  const old=mList.filter(m=>!mOpen(m)||isHid(m)).sort((x,y)=>mOpen(y)-mOpen(x)||exp(y)-exp(x));
+  const old=mList.filter(m=>!mOpen(m)||isHid(m)).sort((x,y)=>mOpen(y)-mOpen(x)||made(y)-made(x));
   const nEnd=old.filter(m=>!mOpen(m)).length,nHid=old.length-nEnd,fold=nHid>0||nEnd>=2;
   const oldT=nHid&&nEnd?"ENDED & HIDDEN":nHid?"HIDDEN":"ENDED",
     noun=nHid&&nEnd?"ended or hidden Mehfils":(nHid?"hidden":"ended")+` Mehfil${old.length===1?"":"s"}`;
