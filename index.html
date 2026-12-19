@@ -181,8 +181,8 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lb tr.me td{background:color-mix(in srgb,var(--gold) 28%,transparent);font-weight:700}
 .lb .pct{color:var(--muted)}
 .lb .note{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
-.champs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.champ{position:relative;border:0;border-radius:14px;padding:9px 9px 8px;color:#fff;text-align:left;min-height:78px;cursor:pointer;font:inherit;overflow:hidden;transition:opacity .2s}
+.champs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.champ{position:relative;border:0;border-radius:14px;padding:8px 7px 7px;color:#fff;text-align:left;min-height:70px;cursor:pointer;font:inherit;overflow:hidden;transition:opacity .2s}
 .champ small{display:block;font:600 10.5px Poppins,system-ui,sans-serif;opacity:.92;letter-spacing:.04em;text-transform:uppercase}
 .champ b{display:block;font:700 14px Poppins,system-ui,sans-serif;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .champ span{font-size:11px;opacity:.92}
@@ -4747,7 +4747,7 @@ function drawBoard(rows,meKey,note){
 }
 // ----- era leaderboards -----
 const LB={all:[],eras:null,era:null,saveNote:""},
-  ERA_TILE={gold:["Golden Era","#8a4a26,#d08444"],"70s":["70s","#9a2a1a,#e8743b"],"80s":["80s","#5b1a6a,#c24a7a"],"90s":["90s","#c2185b,#f06292"],"00s":["2000s","#1f5f8b,#4fa3c7"],"10s":["2010s","#7b2cbf,#c77dff"],"20s":["2020s","#0f6e6e,#2bb3a3"]};
+  ERA_TILE={gold:["Golden","#8a4a26,#d08444"],"70s":["70s","#9a2a1a,#e8743b"],"80s":["80s","#5b1a6a,#c24a7a"],"90s":["90s","#c2185b,#f06292"],"00s":["2000s","#1f5f8b,#4fa3c7"],"10s":["2010s","#7b2cbf,#c77dff"],"20s":["2020s","#0f6e6e,#2bb3a3"]};
 function eraBoards(d){
   const dec2era={};for(const [g,v] of Object.entries(TITLE_GROUPS))for(const x of v.decades)dec2era[x]=g;
   const names={};for(const r of LB.all)names[r.key]=r;
