@@ -256,7 +256,7 @@ main{padding-bottom:28px}
 .mhelp{margin:8px 0 0;color:var(--muted);font-size:14px;text-wrap:balance}
 .mok:empty{display:none}.mok{margin-top:10px;text-wrap:balance}.mok.bad{color:var(--mag2)}
 .btn2.wide{width:100%;min-height:50px;margin-top:12px;border-radius:999px}
-.mhome{margin-top:10px}
+.mhome{margin-top:22px}.mtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .mcard{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;min-height:64px;font-weight:400}
 .mcard b{font-size:16px;line-height:1.3}.mcard small{grid-column:1;font-size:14px;color:var(--muted);line-height:1.35}
 .mcard .mchev{grid-row:1/span 2;grid-column:2;display:flex;align-items:center;gap:8px;color:var(--mag2);font-size:20px}
@@ -5562,6 +5562,8 @@ $("mehfilsBack").addEventListener("click",()=>show("setupView"));
 // ----- one Mehfil: standings and song-by-song comparison -----
 let mDet=null,mBack="setupView";
 const backBtn=`<button class="link" type="button" data-mback>← Back</button>`;
+// Top of a Mehfil's page: Back, plus a link to all your Mehfils when you have more than one
+const detTop=()=>`<div class="mtop">${backBtn}${meP()&&mList&&mList.length>1?`<button class="link" type="button" data-mlist>All Mehfils (${mList.length}) ›</button>`:""}</div>`;
 async function openDetail(code,pre){
   const from=view;if(from!=="mehfilDetail")mBack=["endView","mehfilsView"].includes(from)?from:"setupView";
   show("mehfilDetail");const box=$("mehfilDetail");
@@ -5586,7 +5588,7 @@ function renderDetail(){
     cmp=`<div class="mvsbox" id="mVsBox"><h3>You vs ${esc(o.name)} · ${meRow.score}–${o.score}</h3><table class="mrows"><thead><tr><th>Song</th><th>You</th><th>${esc(o.name)}</th></tr></thead><tbody>`+
       m.questions.map((q,i)=>{const x=a[i]||"X",y=b[i]||"X",s=songById(q.id);
         return `<tr class="${x!==y?"dif":""}"><td>${i+1}. ${esc(s?s.title:q.answer)}<small>${s?esc(s.film)+" · "+s.year:""}</small></td><td class="mk ${x}"><span aria-hidden="true">${MARK[x]}</span><span class="sr-only">${MARK_SR[x]}</span></td><td class="mk ${y}"><span aria-hidden="true">${MARK[y]}</span><span class="sr-only">${MARK_SR[y]}</span></td></tr>`}).join("")+`</tbody></table></div>`}
-  $("mehfilDetail").innerHTML=backBtn+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(subL)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
+  $("mehfilDetail").innerHTML=detTop()+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(subL)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
     (meRow&&k>1?`<p class="mtip">Tap a name to compare song by song</p>`:"")+cmp+
     (mine&&meRow?`<button class="start" type="button" data-msend>🎶 Invite more friends</button>`:"")+
     `<button class="btn2 wide" type="button" data-manother>${m.era==="all"?"▶︎ Play a new Mixtape":`▶︎ Play a new ${ERA_NAME[m.era]||""} tape`}</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`;
