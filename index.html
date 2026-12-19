@@ -469,11 +469,11 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
           <option value="actor">Actor / actress on screen</option>
         </select>
       </label>
-      <label>Clip length
+      <label class="hide">Clip length
         <select id="len">
           <option value="4">4 sec (hard)</option>
-          <option value="8" selected>8 sec</option>
-          <option value="15">15 sec (easy)</option>
+          <option value="8">8 sec</option>
+          <option value="15" selected>15 sec (easy)</option>
         </select>
       </label>
       <label>Songs
@@ -5413,7 +5413,7 @@ $("signupForm").addEventListener("submit",e=>{e.preventDefault();
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="firstName"||e.target.id==="mName")){e.preventDefault();$(e.target.id==="firstName"?"city":"mCity").focus()}});
 $("switchBtn").addEventListener("click",()=>{$("firstName").value="";$("city").value="";$("signupView").classList.add("signin");show("signupView");$("firstName").focus()});
 // Remember the player's last tape settings (era, question type, songs, clip length) across games and visits
-const PREF_KEYS=["era","mode","rounds","len"];
+const PREF_KEYS=["era","mode","rounds"];   // clip length is hidden and always 15 seconds
 function savePrefs(){try{localStorage.setItem("filmiPrefs",JSON.stringify(Object.fromEntries(PREF_KEYS.map(k=>[k,$(k).value]))))}catch(e){}}
 (()=>{let p={};try{p=JSON.parse(localStorage.getItem("filmiPrefs")||"{}")||{}}catch(e){}
   for(const k of PREF_KEYS){const el=$(k),v=p[k]!=null?String(p[k]):(k==="era"?"90s":null);if(v!=null&&[...el.options].some(o=>o.value===v))el.value=v}
