@@ -101,6 +101,13 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 @keyframes wah-fly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
 @media (prefers-reduced-motion:reduce){.wah.pop,.wah.pop::before,.wah.pop::after{animation:none}}
 .wah.sm{margin-top:0;padding:4px 12px;font-size:13px}
+.tapelist .wah.sm{padding:6px 14px;font-size:14px}.tapelist .wah.sm .heart{width:19px;height:19px}
+.tapelist li.kept{background:color-mix(in srgb,var(--gold) 13%,transparent)}
+.keptl{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--mag2)}
+.wahhint{flex-basis:100%;margin:0 0 -8px;font-size:13px;font-weight:600;color:var(--mag2)}.reveal .wahhint b{display:inline;font-size:inherit}
+.wah.nudge:not([aria-pressed=true]){animation:wah-nudge 1.4s ease-in-out 3}
+@keyframes wah-nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 60%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent);transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.wah.nudge{animation:none}}
 .favlink{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;min-height:44px;border-radius:14px;border:2px dashed var(--gold);background:transparent;color:var(--ink);font-weight:700}
 .favlink span:first-child{color:var(--gold)}
 .tapelist{margin-top:22px;text-align:left}
@@ -538,8 +545,8 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <button class="btn2 wide" id="againBtn" type="button">▶︎ Play a new tape</button>
     </div>
     <div class="tapelist hide" id="tapeList">
-      <h2>Songs on this tape</h2>
-      <p class="note">Loved one? Tap <b>Wah!</b> to save it, or listen to the full song on Apple Music.</p>
+      <h2>Which ones took you back?</h2>
+      <p class="note">Tap <b>Wah!</b> to save them to your mixtape, or listen to the full song on Apple Music.</p>
       <ul id="tapeSongs"></ul>
       <button class="favlink" id="favOpen2" type="button"><span class="wi" aria-hidden="true"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C6 15.1 3 12.4 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.5-3 6.2-7.7 10.5L12 20.6z"/></svg></span> Open My Wah! Mixtape</button>
     </div>
@@ -4916,7 +4923,7 @@ async function start(opt={}){
   show("gameView");next();
 }
 async function next(){
-  if(state.busy)return;state.busy=true;state.song=null;state.q=null;
+  if(state.busy)return;noteListen();state.busy=true;state.song=null;state.q=null;
   stopClip();
   $("reveal").classList.add("hide");$("nextBtn").classList.add("hide");$("opts").innerHTML="";
   if(state.ready.length<=state.round&&!state.resolved){setButtons(false);$("question").textContent="Finding the next tape…";while(state.ready.length<=state.round&&!state.resolved)await sleep(150)}
@@ -4971,12 +4978,20 @@ function answer(i){
   tally(ok);countDecade(state.song,ok);
   const s=state.song;
   $("reveal").innerHTML=`${state.prev.art?`<img alt="" src="${esc(state.prev.art)}">`:""}<div><b>${ok?"Sahi jawab!":"Not quite"} · ${esc(s.title)}</b>
-   <dl><dt>Film</dt><dd>${esc(s.film)} (${s.year})</dd><dt>Singers</dt><dd>${esc((s.singers||[]).join(", ")||"—")}</dd><dt>On screen</dt><dd>${esc((s.actors||[]).join(", ")||"—")}</dd></dl></div><div class="revact">${listenBadge(state.prev)}${wahBtn(s,false,false,true)}</div>`;
+   <dl><dt>Film</dt><dd>${esc(s.film)} (${s.year})</dd><dt>Singers</dt><dd>${esc((s.singers||[]).join(", ")||"—")}</dd><dt>On screen</dt><dd>${esc((s.actors||[]).join(", ")||"—")}</dd></dl></div><p class="wahhint" id="wahHint" hidden>Taking you back? Tap <b>Wah!</b> to keep it.</p><div class="revact">${listenBadge(state.prev)}${wahBtn(s,false,false,true)}</div>`;
   $("reveal").classList.remove("hide");$("nextBtn").classList.remove("hide");
   $("nextBtn").textContent=state.round>=state.total?"See results →":"Next song →";
   showReveal();setTimeout(showReveal,450);
   stopAt=Infinity;if(audio.paused){audio.play().then(()=>{$("tape").classList.add("spin")}).catch(()=>{})}
+  state.revT={id:String(s.id),pos:audio.currentTime||0};wahNudge(String(s.id));
 }
+// once per tape, for players who have never saved a song: if they let the song keep playing ~8s after the answer, point at Wah!
+function wahNudge(k){if(state.nudged||Object.keys(favMap()).length)return;const g=state;
+  setTimeout(()=>{if(state!==g||!g.revT||g.revT.id!==k||audio.paused||isFav(k)||Object.keys(favMap()).length||g.nudged)return;
+    g.nudged=1;const b=document.querySelector(`#reveal [data-wah="${CSS.escape(k)}"]`),t=$("wahHint");if(b)b.classList.add("nudge");if(t)t.hidden=false;showReveal();track("wah_nudge")},8000)}
+// seconds each song kept playing after its answer, so the results list can lead with the ones they lingered on
+function noteListen(){const r=state&&state.revT;if(!r)return;state.revT=null;
+  const d=(audio.ended&&audio.duration?audio.duration:audio.currentTime||0)-r.pos;if(d>0){state.heard=state.heard||{};state.heard[r.id]=(state.heard[r.id]||0)+d}}
 const online=()=>!!(LEADERBOARD.url&&LEADERBOARD.key);
 function sbHeaders(){const hd={apikey:LEADERBOARD.key,"Content-Type":"application/json"};if(LEADERBOARD.key.startsWith("eyJ"))hd.Authorization="Bearer "+LEADERBOARD.key;return hd}
 async function sb(path,body){
@@ -5123,7 +5138,7 @@ function finalNote(){
     `<div class="chips">${chips}</div>`+(small?`<p class="small">${small}</p>`:"");
 }
 function finish(){
-  clockRun(false);state.done=true;
+  clockRun(false);state.done=true;noteListen();
   stopClip();show("endView");
   const all=players(),p=all[me],played=Math.max(0,state.round),prevBest=p.bestStreak||0;
   const cur=state.leadAlive&&state.lead===played?state.carried+played:state.run;
@@ -5600,8 +5615,10 @@ async function refreshFavs(){
 function renderTapeList(){
   const seen=[...new Map((state.seen||[]).map(s=>[String(s.id),s])).values()];
   $("tapeList").classList.toggle("hide",!seen.length);
+  const heard=state.heard||{},kept=s=>!isFav(s.id)&&(heard[String(s.id)]||0)>=12;
+  seen.sort((a,b)=>kept(b)-kept(a));   // songs they let play on come first (stable: tape order otherwise)
   $("tapeSongs").innerHTML=seen.map(s=>{const c=cache[s.id]||{};
-    return `<li>${c.art?`<img class="tart" alt="" loading="lazy" src="${esc(c.art)}">`:`<span class="tart" aria-hidden="true"></span>`}<span class="tinfo"><b>${esc(s.title)}</b><small>${esc(s.film)} (${s.year})</small>${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(s,true,true)}</li>`}).join("");
+    return `<li${kept(s)?' class="kept"':""}>${c.art?`<img class="tart" alt="" loading="lazy" src="${esc(c.art)}">`:`<span class="tart" aria-hidden="true"></span>`}<span class="tinfo"><b>${esc(s.title)}</b><small>${esc(s.film)} (${s.year})</small>${kept(s)?`<em class="keptl">You let this one play</em>`:""}${listenLink(c).replace("Listen on","♪ Listen on")}</span>${wahBtn(s,true,true)}</li>`}).join("");
 }
 function favIcon(b,on){const i=b.querySelector("b");if(i)i.textContent=on?"■":"▶︎";else b.textContent=on?"■ Stop":"▶︎ Play clip";b.classList.toggle("on",on)}
 function stopFav(){favAudio.pause();if(favPlaying){const b=document.querySelector(`[data-fplay="${CSS.escape(favPlaying)}"]`);if(b)favIcon(b,false)}favPlaying=null}
@@ -5676,7 +5693,7 @@ document.addEventListener("click",e=>{
   const w=e.target.closest("[data-wah]");
   if(w){const k=w.dataset.wah,on=!isFav(k),s=songById(k),m=favMap()[k];
     const meta=s?{t:s.title,f:s.film,y:s.year}:m?{t:m.t,f:m.f,y:m.y}:null;if(!meta)return;
-    setFav(k,on,meta);if(on){w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}return}
+    setFav(k,on,meta);if(on){w.classList.remove("pop","nudge");void w.offsetWidth;w.classList.add("pop");const t=$("wahHint");if(t)t.hidden=true}return}
   const pb=e.target.closest("[data-fplay]");
   if(pb){const k=pb.dataset.fplay,c=cache[k];if(favPlaying===k){stopFav();return}
     stopFav();if(!c||!c.url)return;favAudio.src=c.url;favPlaying=k;favIcon(pb,true);
