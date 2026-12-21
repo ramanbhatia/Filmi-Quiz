@@ -102,7 +102,8 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 @media (prefers-reduced-motion:reduce){.wah.pop,.wah.pop::before,.wah.pop::after{animation:none}}
 .wah.sm{margin-top:0;padding:4px 12px;font-size:13px}
 .tapelist .wah.sm{padding:6px 14px;font-size:14px}.tapelist .wah.sm .heart{width:19px;height:19px}
-.wahhint{flex-basis:100%;margin:0 0 -8px;font-size:13px;font-weight:600;color:var(--mag2)}.reveal .wahhint b{display:inline;font-size:inherit}
+.wahhint{flex-basis:100%;margin:0 0 -8px;font-size:13px;font-weight:600;color:var(--mag2)}.reveal .wahhint b{display:inline;font-size:inherit}.wahhint.saved{color:var(--muted);font-weight:500}.wahhint.saved::before{content:"✓ ";color:var(--mag2);font-weight:700}
+.wtoast{padding:10px 18px;pointer-events:none;white-space:nowrap;max-width:none}
 .wah.nudge:not([aria-pressed=true]){animation:wah-nudge 1.4s ease-in-out 3}
 @keyframes wah-nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 60%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent);transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.wah.nudge{animation:none}}
@@ -562,6 +563,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   </section>
 
   <section id="mehfilView" class="hide minv"></section>
+  <div class="mtoast wtoast hide" id="wToast" role="status"></div>
   <div class="mtoast hide" id="mToast" role="status"><span id="mToastT"></span><button type="button" id="mToastU">Undo</button></div>
   <section id="mehfilsView" class="hide mlist">
     <button class="link" id="mehfilsBack" type="button">← Back</button>
@@ -4987,6 +4989,13 @@ function answer(i){
 function wahNudge(k){if(state.nudged||Object.keys(favMap()).length)return;const g=state;
   setTimeout(()=>{if(state!==g||!g.revT||g.revT.id!==k||audio.paused||isFav(k)||Object.keys(favMap()).length||g.nudged)return;
     g.nudged=1;const b=document.querySelector(`#reveal [data-wah="${CSS.escape(k)}"]`),t=$("wahHint");if(b)b.classList.add("nudge");if(t)t.hidden=false;showReveal();track("wah_nudge")},8000)}
+// a quiet confirmation after each save: on the answer card it replaces the nudge line, elsewhere a short toast
+let wToastT=0;
+function wahSaved(w,on){const n=Object.keys(favMap()).length,msg=`Saved to your Wah! Mixtape · ${n} song${n===1?"":"s"}`;
+  const t=$("wahHint");
+  if(w.closest("#reveal")&&t){t.hidden=!on;if(on){t.textContent=msg;t.classList.add("saved")}return}
+  if(!on||w.closest("#favView"))return;
+  const x=$("wToast");x.textContent=msg;x.classList.remove("hide");clearTimeout(wToastT);wToastT=setTimeout(()=>x.classList.add("hide"),2600)}
 function noteListen(){if(state)state.revT=null}   // the answer card is gone, so the Wah! nudge no longer applies
 const online=()=>!!(LEADERBOARD.url&&LEADERBOARD.key);
 function sbHeaders(){const hd={apikey:LEADERBOARD.key,"Content-Type":"application/json"};if(LEADERBOARD.key.startsWith("eyJ"))hd.Authorization="Bearer "+LEADERBOARD.key;return hd}
@@ -5687,7 +5696,8 @@ document.addEventListener("click",e=>{
   const w=e.target.closest("[data-wah]");
   if(w){const k=w.dataset.wah,on=!isFav(k),s=songById(k),m=favMap()[k];
     const meta=s?{t:s.title,f:s.film,y:s.year}:m?{t:m.t,f:m.f,y:m.y}:null;if(!meta)return;
-    setFav(k,on,meta);if(on){w.classList.remove("pop","nudge");void w.offsetWidth;w.classList.add("pop");const t=$("wahHint");if(t)t.hidden=true}return}
+    setFav(k,on,meta);if(on){w.classList.remove("pop","nudge");void w.offsetWidth;w.classList.add("pop")}
+    wahSaved(w,on);return}
   const pb=e.target.closest("[data-fplay]");
   if(pb){const k=pb.dataset.fplay,c=cache[k];if(favPlaying===k){stopFav();return}
     stopFav();if(!c||!c.url)return;favAudio.src=c.url;favPlaying=k;favIcon(pb,true);
