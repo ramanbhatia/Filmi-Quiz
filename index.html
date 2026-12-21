@@ -102,7 +102,7 @@ select{font:16px Poppins;min-height:44px;border-radius:12px;border:2px solid var
 @media (prefers-reduced-motion:reduce){.wah.pop,.wah.pop::before,.wah.pop::after{animation:none}}
 .wah.sm{margin-top:0;padding:4px 12px;font-size:13px}
 .tapelist .wah.sm{padding:6px 14px;font-size:14px}.tapelist .wah.sm .heart{width:19px;height:19px}
-.wahhint{flex-basis:100%;margin:0 0 -8px;font-size:13px;font-weight:600;color:var(--mag2)}.reveal .wahhint b{display:inline;font-size:inherit}.wahhint.saved{color:var(--muted);font-weight:500}.wahhint.saved::before{content:"✓ ";color:var(--mag2);font-weight:700}
+.wahhint{flex-basis:100%;margin:0 0 -8px;font-size:13px;font-weight:600;color:var(--mag2)}.reveal .wahhint b{display:inline;font-size:inherit}.wahsaved{margin:10px 0 0;text-align:center;font-size:14px;color:var(--muted)}.wahsaved::before{content:"✓ ";color:var(--mag2);font-weight:700}
 .wtoast{padding:10px 18px;pointer-events:none;white-space:nowrap;max-width:none}
 .wah.nudge:not([aria-pressed=true]){animation:wah-nudge 1.4s ease-in-out 3}
 @keyframes wah-nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 60%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent);transform:scale(1.05)}}
@@ -518,6 +518,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <h2 class="q" id="question">…</h2>
     <div class="opts" id="opts"></div>
     <div class="reveal hide" id="reveal"></div>
+    <p class="wahsaved" id="wahSavedMsg" role="status" hidden></p>
     <div class="controls"><button class="start hide" id="nextBtn">Next song →</button></div>
     <div class="strip"><span>Correct <strong id="score">0</strong></span><span>Streak <strong id="streak">0</strong></span><span>Song <strong id="round">0</strong></span></div>
   </section>
@@ -4925,7 +4926,7 @@ async function start(opt={}){
 async function next(){
   if(state.busy)return;noteListen();state.busy=true;state.song=null;state.q=null;
   stopClip();
-  $("reveal").classList.add("hide");$("nextBtn").classList.add("hide");$("opts").innerHTML="";
+  $("reveal").classList.add("hide");$("wahSavedMsg").hidden=true;$("nextBtn").classList.add("hide");$("opts").innerHTML="";
   if(state.ready.length<=state.round&&!state.resolved){setButtons(false);$("question").textContent="Finding the next tape…";while(state.ready.length<=state.round&&!state.resolved)await sleep(150)}
   if(state.resolved)state.total=Math.min(state.total,state.ready.length);
   state.busy=false;
@@ -4993,7 +4994,7 @@ function wahNudge(k){if(state.nudged||Object.keys(favMap()).length)return;const 
 let wToastT=0;
 function wahSaved(w,on){const n=Object.keys(favMap()).length,msg=`Saved to your Wah! Mixtape · ${n} song${n===1?"":"s"}`;
   const t=$("wahHint");
-  if(w.closest("#reveal")&&t){t.hidden=!on;if(on){t.textContent=msg;t.classList.add("saved")}return}
+  if(w.closest("#reveal")){const m=$("wahSavedMsg");if(t)t.hidden=true;m.hidden=!on;if(on){m.textContent=msg;showReveal()}return}
   if(!on||w.closest("#favView"))return;
   const x=$("wToast");x.textContent=msg;x.classList.remove("hide");clearTimeout(wToastT);wToastT=setTimeout(()=>x.classList.add("hide"),2600)}
 function noteListen(){if(state)state.revT=null}   // the answer card is gone, so the Wah! nudge no longer applies
@@ -6146,8 +6147,8 @@ async function mEnded(code,box){
  setInterval(tick,150)}
 
 function showReveal(){try{const rv=$("reveal"),bar=$("nextBtn").parentElement;if(rv.classList.contains("hide"))return;
-  const vh=(window.visualViewport&&visualViewport.height)||innerHeight,r=rv.getBoundingClientRect();
-  let d=r.bottom-(vh-bar.offsetHeight-12);if(d<=0)return;d=Math.min(d,Math.max(0,r.top-8));
+  const vh=(window.visualViewport&&visualViewport.height)||innerHeight,r=rv.getBoundingClientRect(),sm=$("wahSavedMsg"),b=sm.hidden?r.bottom:sm.getBoundingClientRect().bottom;
+  let d=b-(vh-bar.offsetHeight-12);if(d<=0)return;d=Math.min(d,Math.max(0,r.top-8));
   if(d>2)window.scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){}}
 
 // ----- era cards: how many more right answers to pass the next friend in your Mehfil Circle -----
