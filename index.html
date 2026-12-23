@@ -416,6 +416,9 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 .gsave.hide{display:none}.gsave .err:empty{display:none}
 .lbsub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}#lbSave:empty{display:none}#lbSave{text-align:center}
 .lbpriv{text-align:center;color:var(--muted);font-size:12.5px;margin:2px 0 0}
+.lbtog{display:flex;gap:4px;width:max-content;max-width:100%;margin:12px auto 4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.lbtog.hide{display:none}.lbtog button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:8px 16px;min-height:36px;border-radius:999px;cursor:pointer}
+.lbtog button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #mEndErr:empty{display:none}
 .hero-line .hl2{animation-delay:.25s;color:var(--mag)}
 .hero-end{display:block;font:700 1.2em/1.15 Kalam,"Yatra One",serif;font-style:normal;color:#a0640a;min-height:1.2em;transition:opacity .35s,transform .35s}.hero-end.out{opacity:0;transform:translateY(8px)}
@@ -555,6 +558,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
       <h2>Leaderboard</h2>
       <p class="lbsub" id="lbSub"></p>
       <p class="lbpriv">Only you see this list. Each friend sees their own.</p>
+      <div class="lbtog hide" id="lbTog" role="group" aria-label="Leaderboard stats"><button type="button" data-lbv="all" aria-pressed="true">All time</button><button type="button" data-lbv="tog" aria-pressed="false">Mehfils together</button></div>
       <div class="champs hide" id="lbChamps" role="group" aria-label="Era champions"></div>
       <div class="bh"><p id="lbTitle">All eras</p><button type="button" class="lbback hide" id="lbBack">‹ All eras</button></div>
       <table><thead id="lbHead"><tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr></thead><tbody id="lbBody"></tbody></table>
@@ -5126,7 +5130,7 @@ function drawOverall(){
   document.querySelectorAll("#lbChamps .champ").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")});
   $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr>`;
   $("lbBody").innerHTML=boardRows(LB.all,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`);
-  $("lbNote").textContent=LB.saveNote||"Totals across all their games. Tap an era above to see its top players.";
+  $("lbNote").textContent=LB.saveNote||(LB.mode==="tog"?"Counts only songs from Mehfils each friend played with you. Tap an era above to see its top players.":"Totals across all their games. Tap an era above to see its top players.");
   $("lbNudge").classList.add("hide")}
 function drawChamps(){
   const box=$("lbChamps");if(!LB.eras){box.classList.add("hide");return}
@@ -5142,13 +5146,32 @@ function drawEra(g){
   $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">% right</th></tr>`;
   $("lbBody").innerHTML=boardRows(list,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${p.correct}</td><td class="n">${Math.round(p.correct/p.played*100)}%</td></tr>`);
   const span=(grp.name.match(/\((.*)\)/)||[,grp.name])[1];
-  $("lbNote").textContent=`Ranked by correct answers on ${span} songs. % right is correct out of songs played.`;
+  $("lbNote").textContent=`Ranked by correct answers on ${span} songs${LB.mode==="tog"?" from Mehfils played with you":""}. % right is correct out of songs played.`;
   const i=list.findIndex(r=>r.key===me);let msg="";
   if(i<0)msg=`You're not on the ${lab} board yet.`;
   else if(i===0)msg=`You're the ${lab} champion!`;
   else{const tgt=i>=10?9:i-1,need=list[tgt].correct-list[i].correct+1;msg=`${need} more to pass <b>${esc(list[tgt].name)}</b> for #${tgt+1}`}
   $("lbNudgeText").innerHTML=msg;$("lbPlay").textContent=`Play ${lab} ›`;$("lbPlay").dataset.era=g;$("lbNudge").classList.remove("hide")}
 $("lbBack").addEventListener("click",drawOverall);
+// leaderboard stats toggle: All time (player totals) vs Mehfils together (only songs from Mehfils shared with you)
+function togetherBoard(rows){
+  const st={},stat=k=>st[k]||(st[k]={played:0,correct:0,run:0,best:0,eras:{}}),plays=[];
+  for(const m of rows)for(const p of m.plays||[])plays.push({k:p.k,r:String(p.r||""),at:p.at,q:m.q||[]});
+  plays.sort((a,b)=>String(a.at).localeCompare(String(b.at)));   // streaks run in the order the Mehfils were played
+  for(const p of plays){const s=stat(p.k);
+    [...p.r].forEach((ch,i)=>{if(ch==="X")return;   // a song that couldn't load doesn't count
+      s.played++;if(ch==="C"){s.correct++;s.run++;s.best=Math.max(s.best,s.run)}else s.run=0;
+      const song=songById(p.q[i]),g=song&&ERA_ORDER.find(e=>ERAS[e].test(song.year));
+      if(g){const e=s.eras[g]||(s.eras[g]={played:0,correct:0});e.played++;if(ch==="C")e.correct++}})}
+  const all=LB.base.all.map(r=>{const s=st[r.key];return {...r,played:s?s.played:0,correct:s?s.correct:0,bestStreak:s&&s.played?s.best:null}})
+    .sort((x,y)=>y.correct-x.correct||x.played-y.played||x.name.localeCompare(y.name));
+  const eras={};for(const g of Object.keys(ERA_TILE))eras[g]=all.filter(r=>st[r.key]&&st[r.key].eras[g])
+    .map(r=>({name:r.name,city:r.city,key:r.key,...st[r.key].eras[g]})).sort((a,b)=>b.correct-a.correct||a.played-b.played||a.name.localeCompare(b.name));
+  return {all,eras}}
+function lbView(v){const src=v==="tog"&&LB.tog?LB.tog:LB.base;if(!src)return;LB.mode=src===LB.tog?"tog":"all";
+  document.querySelectorAll("#lbTog button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lbv===LB.mode)));
+  LB.all=src.all;LB.eras=src.eras;const g=LB.era;drawChamps();if(g&&LB.eras[g]&&LB.eras[g].length)drawEra(g);else drawOverall()}
+$("lbTog").addEventListener("click",e=>{const b=e.target.closest("[data-lbv]");if(b)lbView(b.dataset.lbv)});
 // ---------- era stories ----------
 const STORIES_ON=false;   // "Explore the era" story screens: hidden for now (content kept in ERA_STORY)
 let storyOpener=null,storyEra=null;
@@ -5198,8 +5221,13 @@ async function renderBoard(game,slot){
     if(!c||(+c.others||0)<CIRCLE_MIN||!Array.isArray(c.players)){if(saveNote&&!slot)$("lbSave").textContent=saveNote;return}
     LB.all=c.players.map(r=>({name:r.name,city:r.city,key:r.name_key+"|"+r.city_key,played:+r.songs_played||0,correct:+r.songs_correct||0,bestStreak:r.best_streak}))
       .sort((x,y)=>y.correct-x.correct||x.played-y.played||x.name.localeCompare(y.name));
-    LB.saveNote=saveNote;LB.eras=eraBoards(c.decades||[]);
+    LB.saveNote=saveNote;LB.eras=eraBoards(c.decades||[]);LB.base={all:LB.all,eras:LB.eras};LB.tog=null;$("lbTog").classList.add("hide");
+    // "Mehfils together": same people, counting only the Mehfils each of them played with you (needs mehfil-together-setup.sql)
+    const base=LB.base,want=LB.mode==="tog";LB.mode="all";   // the toggle remembers the last choice while the page is open
+    sb("rpc/my_circle_together",{p_name:p.name,p_city:p.city}).then(rows=>{if(LB.base!==base||!Array.isArray(rows))return;
+      LB.tog=togetherBoard(rows);$("lbTog").classList.remove("hide");if(want)lbView("tog")}).catch(()=>{});
     $("lbSub").textContent=`You and ${c.others} friend${+c.others===1?"":"s"} from your Mehfils`;
+    document.querySelectorAll("#lbTog button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lbv==="all")));
     drawOverall();drawChamps();$("lbBox").classList.remove("hide");
   }catch(e){
     $("lbBox").classList.add("hide");if(!slot)$("lbSave").textContent="Couldn't reach the server, so this game's score wasn't saved online.";
