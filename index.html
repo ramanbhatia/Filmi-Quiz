@@ -263,6 +263,7 @@ main{padding-bottom:28px}
 .tapelist li .wah.sm{margin-top:0}
 /* ---------- Mehfil ---------- */
 .mshare{margin-top:10px}
+.mown{margin:2px 0 0;text-align:center;font-size:14px;color:var(--muted)}.mown .link{padding:0 2px;font-size:14px}
 .mhelp{margin:8px 0 0;color:var(--muted);font-size:14px;text-wrap:balance}
 .mok:empty{display:none}.mok{margin-top:10px;text-wrap:balance}.mok.bad{color:var(--mag2)}
 .btn2.wide{width:100%;min-height:50px;margin-top:12px;border-radius:999px}
@@ -548,6 +549,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <div class="mshare" id="mehfilShare">
       <button class="start hide" id="mehfilBtn" type="button">🎶 Start a Mehfil</button>
       <p class="mhelp hide" id="mehfilHelp"></p>
+      <p class="mown hide" id="mehfilOwnRow">or <button class="link" type="button" id="mehfilOwn">start your own Mehfil with these songs</button></p>
       <p class="ok mok" id="mehfilOk" role="status"></p>
       <button class="btn2 wide" id="againBtn" type="button">▶︎ Play a new tape</button>
     </div>
@@ -5892,9 +5894,12 @@ const cntC=r=>(String(r||"").match(/C/g)||[]).length;
 const meP=()=>(me&&players()[me])||null;
 const isMe=(n,c)=>!!me&&keyOf(n||"",c||"")===me;
 const isStarter=(m,x)=>keyOf(x.name,x.city)===keyOf(m.starter_name,m.starter_city);
-const mLink=c=>location.origin+location.pathname+"?m="+c;
+const mLink=(c,t)=>location.origin+location.pathname+"?m="+c+(t?"&i="+t:"");
+const MURL0=location.href;
 const MCODE=(()=>{let c="";try{const u=new URL(location.href);c=(u.searchParams.get("m")||"").toUpperCase().replace(/[^A-Z2-9]/g,"").slice(0,6);
-  if(u.searchParams.has("m")){u.searchParams.delete("m");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash)}}catch(e){}return c.length===6?c:""})();
+  if(u.searchParams.has("m")){u.searchParams.delete("m");u.searchParams.delete("i");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash)}}catch(e){}return c.length===6?c:""})();
+// who sent this link (a friend's invite token); empty = the starter's own link
+const MINV=(()=>{try{return(new URL(MURL0).searchParams.get("i")||"").toUpperCase().replace(/[^A-Z2-9]/g,"").slice(0,6)}catch(e){return ""}})();
 const mSeen=()=>store("filmiMehfilSeen")||{};
 function markSeen(code,n){const s=mSeen();s[code]=n;store("filmiMehfilSeen",s)}
 function mDays(t){const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
@@ -5908,6 +5913,13 @@ function mPlayBy(exp){const t=Date.parse(exp)||Date.now()+10*864e5;
   return new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}
 function mShareText(name,era,results,code,exp){const r=String(results),n=r.length;
   return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you love. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
+// a player who joined someone else's Mehfil passes it on (their own invite token goes in the link)
+function mFwdText(name,starter,era,results,code,exp,tok){const r=String(results),n=r.length;
+  return `🎶 ${name} invited you to ${starter}'s ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you love. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code,tok)}`}
+async function mForward(M,p,results,okEl){let tok="";
+  try{tok=await sb("rpc/mehfil_invite",{p_code:M.code,p_name:p.name,p_city:p.city})}catch(e){}   // no token: the plain link still works
+  const how=await mShare(mFwdText(p.name,M.starter_name,M.era,results,M.code,M.expires_at,typeof tok==="string"?tok:""));
+  if(how!=="aborted"&&okEl)okEl.textContent="Sent! 🎶 Your friends can play it from the link.";return how}
 function noteQ(r){if(!state||!state.q||!state.song||!state.qlog)return;
   state.qlog.push({id:Number(state.song.id),kind:state.q.kind,prompt:state.q.prompt,options:state.q.options.slice(),answer:state.q.answer,
     offset:Math.min(60,Math.max(0,Math.round((+state.offset||0)*10)/10))});state.res.push(r)}
@@ -5935,12 +5947,13 @@ $("mShareCopy").addEventListener("click",async()=>{const t=$("mShareText").textC
   $("mShareOk").textContent=ok?"✓ Copied! Paste it in any chat":"Select the message above and copy it."});
 
 // ----- results screen -----
-const mBtnLabel=st=>st.mSent?"🎶 Invite more friends":st.mCode?"🎶 Invite friends":st.mehfil?"🎶 Start your own Mehfil":"🎶 Start a Mehfil";
+const mBtnLabel=st=>st.mehfil&&!st.mCode?(st.mFwd?"🎶 Invite more friends":"🎶 Invite friends to this Mehfil"):st.mSent?"🎶 Invite more friends":st.mCode?"🎶 Invite friends":"🎶 Start a Mehfil";
 function mehfilResults(){
   const st=state,n=st.qlog.length,can=online()&&n>0&&!isGuest();
   $("mehfilBtn").classList.toggle("hide",!can);$("mehfilHelp").classList.toggle("hide",!can);
   $("mehfilBtn").textContent=mBtnLabel(st);$("mehfilBtn").disabled=false;
-  $("mehfilHelp").textContent=n===1?"Invite friends to see if they can remember this song":"Invite friends to see how many of these songs they can remember";
+  $("mehfilHelp").textContent=st.mehfil?"Pass it on: friends you invite join the same Mehfil and its standings.":n===1?"Invite friends to see if they can remember this song":"Invite friends to see how many of these songs they can remember";
+  $("mehfilOwnRow").classList.toggle("hide",!can||!st.mehfil);
   $("mehfilOk").textContent="";$("mehfilOk").classList.remove("bad");
   $("mehfilCmp").classList.add("hide");$("mehfilCmp").innerHTML="";
   if(st.mehfil)st.mPlayed=mehfilPlayed(st);
@@ -5948,6 +5961,16 @@ function mehfilResults(){
 let mBusy=false;
 $("mehfilBtn").addEventListener("click",async()=>{
   const st=state,p=meP();if(!st||!p||mBusy||!st.qlog.length)return;
+  if(st.mehfil&&!st.mCode){   // a friend's Mehfil: invite people to that same Mehfil
+    const btn=$("mehfilBtn"),ok=$("mehfilOk");ok.classList.remove("bad");mBusy=true;btn.disabled=true;
+    try{await st.mPlayed}catch(e){}   // their play has to be saved before they can invite
+    try{const M=st.mehfil,byId={};st.qlog.forEach((q,i)=>{byId[String(q.id)]=st.res[i]});
+      if(await mForward(M,p,M.questions.map(q=>byId[String(q.id)]||"X").join(""),ok)!=="aborted")st.mFwd=true}
+    finally{mBusy=false;btn.disabled=false;btn.textContent=mBtnLabel(st)}return}
+  mStartOwn(st,p)});
+$("mehfilOwn").addEventListener("click",()=>{const st=state,p=meP();if(!st||!p||mBusy||!st.qlog.length)return;
+  $("mehfilOwnRow").classList.add("hide");st.mOwn=true;mStartOwn(st,p)});
+async function mStartOwn(st,p){
   const btn=$("mehfilBtn"),ok=$("mehfilOk");ok.classList.remove("bad");
   if(!st.mCode){
     mBusy=true;btn.disabled=true;btn.textContent="Getting your Mehfil ready…";ok.textContent="";
@@ -5964,12 +5987,14 @@ $("mehfilBtn").addEventListener("click",async()=>{
   if(how!=="aborted"){st.mSent=true;ok.textContent="Mehfil started! 🎶 Your friends can play it from the link."}
   else if(!st.mSent)ok.textContent="Your Mehfil is ready. Tap Invite friends whenever you want to share the link.";
   btn.textContent=mBtnLabel(st);
-});
+}
 async function mehfilPlayed(st){
   const M=st.mehfil,p=meP(),byId={};st.qlog.forEach((q,i)=>{byId[String(q.id)]=st.res[i]});
   const results=M.questions.map(q=>byId[String(q.id)]||"X").join("");
   let data=null;
-  try{data=await sb("rpc/play_mehfil",{p_code:M.code,p_name:p.name,p_city:p.city,p_results:results})}catch(e){}
+  const inv=M.code===MCODE?MINV:"";
+  try{data=await sb("rpc/play_mehfil_by",{p_code:M.code,p_name:p.name,p_city:p.city,p_results:results,p_invite:inv||null})}
+  catch(e){try{data=await sb("rpc/play_mehfil",{p_code:M.code,p_name:p.name,p_city:p.city,p_results:results})}catch(_){}}
   if(state!==st)return;
   if(!data||!Array.isArray(data.plays))data={...M,plays:[...(M.plays||[]).filter(x=>!isMe(x.name,x.city)),{name:p.name,city:p.city,score:cntC(results),results}]};
   markSeen(M.code,data.plays.length);refreshMehfils();
@@ -6112,7 +6137,7 @@ function renderDetail(){
         return `<tr class="${x!==y?"dif":""}"><td>${i+1}. ${esc(s?s.title:q.answer)}<small>${s?esc(s.film)+" · "+s.year:""}</small></td><td class="mk ${x}"><span aria-hidden="true">${MARK[x]}</span><span class="sr-only">${MARK_SR[x]}</span></td><td class="mk ${y}"><span aria-hidden="true">${MARK[y]}</span><span class="sr-only">${MARK_SR[y]}</span></td></tr>`}).join("")+`</tbody></table></div>`}
   $("mehfilDetail").innerHTML=detTop()+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(subL)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
     (meRow&&k>1?`<p class="mtip">Tap a name to compare song by song</p>`:"")+cmp+
-    (mine&&meRow?`<button class="start" type="button" data-msend>🎶 Invite more friends</button>`:"")+
+    (meRow?`<button class="start" type="button" data-msend>🎶 ${mine?"Invite more friends":"Invite friends to this Mehfil"}</button>`:"")+
     `<button class="btn2 wide" type="button" data-manother>${m.era==="all"?"▶︎ Play a new Mixtape":`▶︎ Play a new ${ERA_NAME[m.era]||""} tape`}</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`+
     (()=>{const lm=meP()&&mList.find(x=>x.code===m.code);return lm&&mOpen(lm)?`<button type="button" class="link mhidel" data-mhide="${esc(m.code)}">${isHid(lm)?"Show this Mehfil in your list":"Hide this Mehfil from your list"}</button>`:""})();
 }
@@ -6126,6 +6151,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.mvs!=null){const i=+t.dataset.mvs;mDet.vs=mDet.vs===i?null:i;renderDetail();
     const f=document.querySelector(`[data-mvs="${i}"]`);if(f)f.focus();const b=$("mVsBox");if(b)try{b.scrollIntoView({block:"nearest"})}catch(_){}return}
   if(t.hasAttribute("data-msend")){const p=meP(),r=mDet.plays.find(x=>isMe(x.name,x.city));if(!p||!r)return;
+    if(!isMe(mDet.m.starter_name,mDet.m.starter_city)){await mForward(mDet.m,p,r.results,$("mDetOk"));return}
     if(await mShare(mShareText(p.name,mDet.m.era,r.results,mDet.m.code,mDet.m.expires_at))!=="aborted"){const ok=$("mDetOk");if(ok)ok.textContent="Sent! You'll see their scores here."}return}
   if(t.hasAttribute("data-manother")){const m=mDet.m;$("era").value=m.era;
     start({era:m.era,mode:m.mode,len:m.clip_len,total:m.n,exclude:m.questions.map(q=>q.id),btn:t,msgEl:$("mDetErr")})}

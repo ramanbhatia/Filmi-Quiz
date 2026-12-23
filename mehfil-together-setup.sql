@@ -17,6 +17,8 @@ create table if not exists public.mehfil_history (
   primary key (code, name_key, city_key)
 );
 create index if not exists mehfil_history_player on public.mehfil_history (name_key, city_key);
+alter table public.mehfil_plays   add column if not exists invited_by text;   -- see mehfil-invites-setup.sql
+alter table public.mehfil_history add column if not exists invited_by text;
 
 alter table public.mehfil_history enable row level security;
 revoke all on public.mehfil_history from anon, authenticated;
@@ -35,13 +37,13 @@ create or replace function public._copy_mehfil_play()
 returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into mehfil_history (code, era, qids, name_key, city_key, results, played_at)
+  insert into mehfil_history (code, era, qids, name_key, city_key, results, played_at, invited_by)
   select new.code, m.era,
          array(select (q->>'id')::bigint from jsonb_array_elements(m.questions) with ordinality t(q, i) order by i),
-         new.name_key, new.city_key, new.results, new.played_at
+         new.name_key, new.city_key, new.results, new.played_at, new.invited_by
   from mehfils m where m.code = new.code
   on conflict (code, name_key, city_key)
-    do update set results = excluded.results, played_at = excluded.played_at;
+    do update set results = excluded.results, played_at = excluded.played_at, invited_by = excluded.invited_by;
   return new;
 end $$;
 
