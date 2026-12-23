@@ -4962,6 +4962,14 @@ function nearPool(P,song){
   return new Set(near.map(s=>s.film)).size>=8?near:P;
 }
 // Golden Era: alternate 50s/60s/70s songs so every game mixes the three decades
+// All eras: deal one song per era in a fresh random era order each round, so a 5-song tape covers 5 different eras
+// and every era turns up equally often over time (the Golden Era group alternates its two decades)
+function balanceEras(list){
+  const by={};for(const s of list){const g=ERA_ORDER.find(k=>ERAS[k].test(s.year));if(g)(by[g]=by[g]||[]).push(s)}
+  const groups=Object.entries(by).map(([g,a])=>g==="gold"?balanceDecades(a):shuffle(a)),out=[];
+  while(groups.some(g=>g.length))for(const g of shuffle(groups))if(g.length)out.push(g.pop());
+  return out.reverse();
+}
 function balanceDecades(list){
   const by={};for(const s of list)(by[decadeOf(s.year)]=by[decadeOf(s.year)]||[]).push(s);
   const groups=Object.values(by).map(g=>shuffle(g)),out=[];
@@ -4978,7 +4986,7 @@ async function start(opt={}){
   if(M)queue=M.questions.map(q=>songById(q.id)).filter(Boolean).reverse();   // a Mehfil plays the same songs in the same order
   else{let src=mode==="actor"?pool.filter(s=>s.actors&&s.actors.length):pool;
     if(opt.exclude){const ex=new Set(opt.exclude.map(String)),f=src.filter(s=>!ex.has(String(s.id)));if(f.length>=total)src=f}
-    queue=(era==="gold"?balanceDecades:shuffle)(src)}
+    queue=(era==="gold"?balanceDecades:era==="all"?balanceEras:shuffle)(src)}
   setTape(era);
   const [,srv,dec]=await Promise.all([appleDown()?null:loadPreviews(queue.slice(-(total+20)).filter(s=>s.id)),serverStreak(),serverDecades()]);mergeDecades(dec);
   const all=players(),pl=all[me];
