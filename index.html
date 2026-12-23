@@ -325,6 +325,7 @@ main{padding-bottom:28px}
 .mstand button,.mstand .mrow{display:grid;grid-template-columns:2.4em 1fr auto auto;align-items:center;gap:8px;width:100%;text-align:left;background:none;color:var(--ink);border-radius:0;padding:10px 12px;min-height:50px;font-weight:400}
 .mstand .mrank{font-size:18px;text-align:center}.mstand .mcity{color:var(--muted);font-size:13px}.mstand .msc{font-weight:700;font-variant-numeric:tabular-nums}
 .mstand .mgo{color:var(--mag2)}
+.mstand.mres{margin:12px 0 4px;text-align:left}.mstand.mres .mrow{min-height:44px;padding:8px 12px}
 .mstand tr.me td{background:color-mix(in srgb,var(--gold) 28%,transparent)}.mstand tr.me .msc{font-weight:800}
 .mstand tr.on td{background:color-mix(in srgb,var(--mag) 12%,transparent)}
 .mtip{font-size:13px;color:var(--muted);margin:8px 0 0;text-align:center}
@@ -5972,6 +5973,11 @@ async function mehfilPlayed(st){
   const atTop=plays.filter(x=>x.score===top.score).length,starter=plays.find(x=>isStarter(M,x)&&!isMe(x.name,x.city));
   const head=my>=top.score?(atTop>1?"Barabar! Sur se sur mila.":"You topped the Mehfil! 🎉"):`${esc(top.name)} tops this Mehfil, Picture abhi baaki hai!`;
   let html=`<h2>${head}</h2>`;
+  // this Mehfil's standings: everyone who played, ranked (top 5, plus your row if you're further down)
+  {const rk=x=>1+plays.filter(y=>y.score>x.score).length,mi=plays.findIndex(x=>isMe(x.name,x.city)),show=plays.slice(0,5);
+    if(mi>=5)show.push(plays[mi]);
+    html+=`<table class="mstand mres"><tbody>`+show.map(x=>{const r=rk(x),self=isMe(x.name,x.city);
+      return `<tr class="${self?"me":""}"><td><div class="mrow"><span class="mrank">${r<=3?["🥇","🥈","🥉"][r-1]:r}</span><span>${esc(x.name)} <span class="mcity">· ${esc(x.city)}</span>${self?" <span class=\"mcity\">(you)</span>":""}</span><span class="msc">${x.score}/${n}</span><span></span></div></td></tr>`}).join("")+`</tbody></table>`}
   if(starter){
     const sr=starter.results||"";let rows="",bothR=0,bothOther=0;
     M.questions.forEach((q,i)=>{const a=results[i]||"X",b=sr[i]||"X";
