@@ -5019,6 +5019,7 @@ async function next(){
   msg("");
   const song=state.ready[state.round],prev=cache[song.id];
   state.round++;state.song=song;state.prev=prev;state.answered=false;state.extra=0;state.userAnswer=null;
+  if(state.era==="all")$("sideA").innerHTML=`Mixtape<small>${Math.floor(song.year/10)*10}s</small>`;   // a Mixtape cassette names each song's decade
   const fq=state.mehfil&&state.mehfil.qById[String(song.id)];
   state.q=fq?{kind:fq.kind,answer:fq.answer,prompt:fq.prompt,options:fq.options.slice()}:buildQuestion(song,state.mode);
   $("round").textContent=state.round+" / "+state.total;$("roundLbl").textContent="Song "+state.round;
