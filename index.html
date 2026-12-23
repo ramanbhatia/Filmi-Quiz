@@ -5223,9 +5223,12 @@ async function renderBoard(game,slot){
       .sort((x,y)=>y.correct-x.correct||x.played-y.played||x.name.localeCompare(y.name));
     LB.saveNote=saveNote;LB.eras=eraBoards(c.decades||[]);LB.base={all:LB.all,eras:LB.eras};LB.tog=null;$("lbTog").classList.add("hide");
     // "Mehfils together": same people, counting only the Mehfils each of them played with you (needs mehfil-together-setup.sql)
-    const base=LB.base,want=LB.mode==="tog";LB.mode="all";   // the toggle remembers the last choice while the page is open
-    sb("rpc/my_circle_together",{p_name:p.name,p_city:p.city}).then(rows=>{if(LB.base!==base||!Array.isArray(rows))return;
-      LB.tog=togetherBoard(rows);$("lbTog").classList.remove("hide");if(want)lbView("tog")}).catch(()=>{});
+    // opens on Mehfils together on the Your Mehfils page and after playing a Mehfil; All time after a solo tape
+    const base=LB.base,st0=state,want=!!slot||!!(game&&st0&&st0.mehfil);LB.mode="all";
+    Promise.resolve(want&&st0&&st0.mPlayed).catch(()=>{})   // count the Mehfil just played before asking
+      .then(()=>sb("rpc/my_circle_together",{p_name:p.name,p_city:p.city})).then(rows=>{if(LB.base!==base||!Array.isArray(rows))return;
+      LB.tog=togetherBoard(rows);$("lbTog").classList.remove("hide");
+      if(want&&LB.tog.all.some(r=>r.played>0&&r.key!==me))lbView("tog")}).catch(()=>{});   // no shared Mehfils yet: stay on All time
     $("lbSub").textContent=`You and ${c.others} friend${+c.others===1?"":"s"} from your Mehfils`;
     document.querySelectorAll("#lbTog button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lbv==="all")));
     drawOverall();drawChamps();$("lbBox").classList.remove("hide");
@@ -5935,7 +5938,7 @@ function mehfilResults(){
   $("mehfilHelp").textContent=n===1?"Invite friends to see if they can remember this song":"Invite friends to see how many of these songs they can remember";
   $("mehfilOk").textContent="";$("mehfilOk").classList.remove("bad");
   $("mehfilCmp").classList.add("hide");$("mehfilCmp").innerHTML="";
-  if(st.mehfil)mehfilPlayed(st);
+  if(st.mehfil)st.mPlayed=mehfilPlayed(st);
 }
 let mBusy=false;
 $("mehfilBtn").addEventListener("click",async()=>{
