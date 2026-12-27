@@ -4259,6 +4259,10 @@ const SONGS=/*SONGS*/[["Dheere Dheere Se","Aashiqui",1990,["Rahul Roy","Anu Agga
 ["Shankar Mahadevan", "Siddharth Mahadevan", "Divya Kumar"],1820141717,"in",null],
 ["Ek Deewane Ki Deewaniyat", "Ek Deewane Ki Deewaniyat", 2025, ["Harshvardhan Rane", "Sonam Bajwa"],
 ["Mohd Aqib Turk"],6771773359,"in",null],
+["Tu Mil Jaaye", "King", 2026, ["Shah Rukh Khan", "Deepika Padukone"],
+["Arijit Singh", "Ed Sheeran", "Madhubanti Bagchi"],6850304203,"in",null],
+["Daddy Cool (King Version)", "King", 2026, [],
+["Arijit Singh", "Shilpa Rao"],6850304204,"in",null],
 ["Shiddat", "Shiddat", 2021, ["Sunny Kaushal", "Radhika Madan"],
 ["Manan Bhardwaj"],1586803918,"in",null],
 ["Rait Zara Si", "Atrangi Re", 2021, ["Akshay Kumar", "Sara Ali Khan"],
@@ -4952,7 +4956,7 @@ function show(v){view=v;for(const id of ["signupView","setupView","gameView","en
   $("deck").classList.toggle("hide",v!=="gameView");if(v==="setupView"&&typeof renderMehfilHome==="function"){renderMehfilHome();if(Date.now()-mFetched>20000)refreshMehfils()}try{window.scrollTo(0,0)}catch(e){}}
 function msg(t){$("msg").textContent=t}
 
-const ERAS={"gold":{label:"Vol. 0 · Golden Era · 1950–1969",test:y=>y>=1950&&y<1970},"70s":{label:"Vol. 1 · Superstar Era · 1970–1979",test:y=>y>=1970&&y<1980},"80s":{label:"Vol. 2 · Disco Era · 1980–1989",test:y=>y>=1980&&y<1990},"90s":{label:"Vol. 3 · Romance Era · 1990–1999",test:y=>y>=1990&&y<2000},"00s":{label:"Vol. 4 · Multiplex Era · 2000–2009",test:y=>y>=2000&&y<2010},"10s":{label:"Vol. 5 · Streaming Era · 2010–2019",test:y=>y>=2010&&y<2020},"20s":{label:"Vol. 6 · Reels Era · 2020–2025",test:y=>y>=2020&&y<2030},"all":{label:"Mixtape · 1950–2025",test:()=>true}};
+const ERAS={"gold":{label:"Vol. 0 · Golden Era · 1950–1969",test:y=>y>=1950&&y<1970},"70s":{label:"Vol. 1 · Superstar Era · 1970–1979",test:y=>y>=1970&&y<1980},"80s":{label:"Vol. 2 · Disco Era · 1980–1989",test:y=>y>=1980&&y<1990},"90s":{label:"Vol. 3 · Romance Era · 1990–1999",test:y=>y>=1990&&y<2000},"00s":{label:"Vol. 4 · Multiplex Era · 2000–2009",test:y=>y>=2000&&y<2010},"10s":{label:"Vol. 5 · Streaming Era · 2010–2019",test:y=>y>=2010&&y<2020},"20s":{label:"Vol. 6 · Reels Era · 2020–2026",test:y=>y>=2020&&y<2030},"all":{label:"Mixtape · 1950–2026",test:()=>true}};
 function setTape(e){const l=(ERAS[e]||ERAS["90s"]).label,i=l.lastIndexOf(" · ");$("sideA").innerHTML=esc(l.slice(0,i))+"<small>"+esc(l.slice(i+3))+"</small>"}
 const eraSongs=e=>SONGS.filter(s=>(ERAS[e]||ERAS["90s"]).test(s.year));
 function buildQuestion(song,mode){
