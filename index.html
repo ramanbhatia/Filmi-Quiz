@@ -550,6 +550,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     </form>
     <div class="mshare" id="mehfilShare">
       <button class="start hide" id="mNextTape" type="button"></button>
+      <p class="mown hide" id="mPickRow">or <button class="link" type="button" id="mPickEra">pick a different era</button></p>
       <p class="err" id="mNextErr" role="alert"></p>
       <button class="start hide" id="mehfilBtn" type="button">🎶 Start a Mehfil</button>
       <p class="mhelp hide" id="mehfilHelp"></p>
@@ -5981,10 +5982,11 @@ function mehfilResults(){
   // first game from a friend's Mehfil: playing again is the main next step, inviting comes second
   const nx=!!st.mehfil&&firstGame();$("mNextTape").classList.toggle("hide",!nx);$("mNextErr").textContent="";
   $("mehfilBtn").className=nx?"btn2 wide":"start";if(!can)$("mehfilBtn").classList.add("hide");$("againBtn").classList.toggle("hide",nx);
+  $("mPickRow").classList.toggle("hide",!nx);   // newcomers get "pick a different era" instead of "start your own Mehfil"
   if(nx)$("mNextTape").textContent=st.mehfil.era==="all"?"▶︎ Play another Mixtape":`▶︎ Play another ${ERA_NAME[st.mehfil.era]||""} tape`;
   $("mehfilBtn").textContent=mBtnLabel(st);$("mehfilBtn").disabled=false;
   $("mehfilHelp").textContent=st.mehfil?"Pass it on: friends you invite join the same Mehfil and its standings.":n===1?"Invite friends to see if they can remember this song":"Invite friends to see how many of these songs they can remember";
-  $("mehfilOwnRow").classList.toggle("hide",!can||!st.mehfil);
+  $("mehfilOwnRow").classList.toggle("hide",!can||!st.mehfil||(!!st.mehfil&&firstGame()));
   $("mehfilOk").textContent="";$("mehfilOk").classList.remove("bad");
   $("mehfilCmp").classList.add("hide");$("mehfilCmp").innerHTML="";
   if(st.mehfil)st.mPlayed=mehfilPlayed(st);
@@ -5999,6 +6001,7 @@ $("mehfilBtn").addEventListener("click",async()=>{
       if(await mForward(M,p,M.questions.map(q=>byId[String(q.id)]||"X").join(""),ok)!=="aborted")st.mFwd=true}
     finally{mBusy=false;btn.disabled=false;btn.textContent=mBtnLabel(st)}return}
   mStartOwn(st,p)});
+$("mPickEra").addEventListener("click",()=>{show("setupView");scrollTo(0,0)});
 $("mNextTape").addEventListener("click",()=>{const M=state&&state.mehfil;if(!M)return;$("era").value=M.era;
   start({era:M.era,mode:M.mode,len:M.clip_len,total:M.n,exclude:M.questions.map(q=>q.id),btn:$("mNextTape"),msgEl:$("mNextErr")})});
 $("mehfilOwn").addEventListener("click",()=>{const st=state,p=meP();if(!st||!p||mBusy||!st.qlog.length)return;
