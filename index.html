@@ -5029,14 +5029,17 @@ function balanceDecades(list){
   while(groups.some(g=>g.length))for(const g of shuffle(groups))if(g.length)out.push(g.pop());
   return out.reverse();
 }
+const PICK=(()=>{const q=new URLSearchParams(location.search),e=q.get("era");return{ids:(q.get("pick")||"").split(",").filter(x=>/^\d+$/.test(x)),era:ERAS[e]?e:null}})();
 async function start(opt={}){
   const M=opt.mehfil||null,btn=opt.btn||$("startBtn"),label=btn.textContent,err=opt.msgEl||$("setupMsg");
   if(btn.disabled)return;
   btn.disabled=true;btn.textContent="Loading the tape…";
-  const era=M?M.era:opt.era||$("era").value,mode=M?M.mode:opt.mode||$("mode").value,len=M?+M.clip_len:+(opt.len||$("len").value),
-    total=M?M.questions.length:+(opt.total||$("rounds").value),pool=eraSongs(era);
+  const pk=!M&&PICK.ids.length?PICK.ids.splice(0).map(songById).filter(Boolean):null;   // hand-picked tape (?pick=ids), used once
+  const era=M?M.era:pk&&PICK.era||opt.era||$("era").value,mode=M?M.mode:opt.mode||$("mode").value,len=M?+M.clip_len:+(opt.len||$("len").value),
+    total=M?M.questions.length:pk&&pk.length?pk.length:+(opt.total||$("rounds").value),pool=eraSongs(era);
   let queue;
   if(M)queue=M.questions.map(q=>songById(q.id)).filter(Boolean).reverse();   // a Mehfil plays the same songs in the same order
+  else if(pk&&pk.length)queue=pk.slice().reverse();
   else{let src=mode==="actor"?pool.filter(s=>s.actors&&s.actors.length):pool;
     if(opt.exclude){const ex=new Set(opt.exclude.map(String)),f=src.filter(s=>!ex.has(String(s.id)));if(f.length>=total)src=f}
     queue=(era==="gold"?balanceDecades:era==="all"?balanceEras:shuffle)(src)}
