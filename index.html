@@ -5029,12 +5029,12 @@ function balanceDecades(list){
   while(groups.some(g=>g.length))for(const g of shuffle(groups))if(g.length)out.push(g.pop());
   return out.reverse();
 }
-const PICK=(()=>{const q=new URLSearchParams(location.search),e=q.get("era");return{ids:(q.get("pick")||"").split(",").filter(x=>/^\d+$/.test(x)),era:ERAS[e]?e:null}})();
+const PICK=(()=>{const q=new URLSearchParams(location.search),e=q.get("era");return{who:"kamlesh|state college",ids:(q.get("pick")||"").split(",").filter(x=>/^\d+$/.test(x)),era:ERAS[e]?e:null}})();
 async function start(opt={}){
   const M=opt.mehfil||null,btn=opt.btn||$("startBtn"),label=btn.textContent,err=opt.msgEl||$("setupMsg");
   if(btn.disabled)return;
   btn.disabled=true;btn.textContent="Loading the tape…";
-  const pk=!M&&PICK.ids.length?PICK.ids.splice(0).map(songById).filter(Boolean):null;   // hand-picked tape (?pick=ids), used once
+  const pk=!M&&PICK.ids.length&&me===PICK.who?PICK.ids.splice(0).map(songById).filter(Boolean):null;   // hand-picked tape (?pick=ids), used once, only for PICK.who
   const era=M?M.era:pk&&PICK.era||opt.era||$("era").value,mode=M?M.mode:opt.mode||$("mode").value,len=M?+M.clip_len:+(opt.len||$("len").value),
     total=M?M.questions.length:pk&&pk.length?pk.length:+(opt.total||$("rounds").value),pool=eraSongs(era);
   let queue;
