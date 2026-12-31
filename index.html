@@ -6151,7 +6151,7 @@ async function mehfilPlayed(st){
       const s=songById(q.id);
       rows+=`<tr><td>${esc(s?s.title:q.answer)}<small>${s?esc(s.film)+" · "+s.year:""}</small></td><td class="mk ${a}"><span aria-hidden="true">${MARK[a]}</span><span class="sr-only">${MARK_SR[a]}</span></td><td class="mk ${b}"><span aria-hidden="true">${MARK[b]}</span><span class="sr-only">${MARK_SR[b]}</span></td></tr>`});
     const same=[bothR?`+${bothR} more, both right`:"",bothOther?`${bothR?"":"+"}${bothOther} more, both missed`:""].filter(Boolean).join(" · ");
-    html+=`<div class="mvs"><span>You<b>${my}/${n}</b></span><span>${esc(starter.name)}<b>${starter.score}/${n}</b></span></div>`+
+    html+=
       (rows?`<table class="mrows"><thead><tr><th>Where you differed</th><th>You</th><th>${esc(starter.name)}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="msame">You both got the same songs right.</p>`)+
       (rows&&same?`<p class="msame">${same}</p>`:"");
   }
