@@ -6016,8 +6016,10 @@ $("aboutClose").addEventListener("click",closeAbout);
 $("aboutModal").addEventListener("click",e=>{if(e.target===$("aboutModal"))closeAbout()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAbout()});
 // ---------- Mehfil: share the exact tape you just played; friends play the same songs and compare ----------
-const ERA_NAME={gold:"Golden Era","70s":"Superstar Era","80s":"Disco Era","90s":"Romance Era","00s":"Multiplex Era","10s":"Streaming Era","20s":"Reels Era",all:"Mixtape"};
+const ERA_NAME={gold:"Golden Era","70s":"Superstar Era","80s":"Disco Era","90s":"Romance Era","00s":"Multiplex Era","10s":"Streaming Era","20s":"Reels Era",all:"Mixtape",fav:"Favorites"};
+const mEra=m=>m&&m.fav?"fav":m&&m.era;   // a Mehfil started from someone's Wah! Mixtape is a "Favorites Mehfil"
 const eraFrom=e=>e==="all"?"across Bollywood's decades":"Bollywood's "+(ERA_NAME[e]||"Romance Era");
+const mSongsLine=(m,n,who)=>m&&m.fav?`${n} of ${who}'s favorite songs`:`${n} songs you love`;
 const MARK={C:"✓",W:"✗",S:"⏭",X:"—"},MARK_SR={C:"right",W:"wrong",S:"skipped",X:"didn't load"},SQ={C:"🟩",W:"🟥",S:"⏭️",X:"⬜"};
 const cntC=r=>(String(r||"").match(/C/g)||[]).length;
 const meP=()=>(me&&players()[me])||null;
@@ -6038,16 +6040,16 @@ const mDate=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"nume
 function mLeft(exp){const t=Date.parse(exp);if(!t)return "";const ms=t-Date.now();
   if(ms<=0)return "Closed";const h=ms/36e5;if(h<1)return "Ends in under an hour";if(h<24)return `Ends in ${Math.floor(h)} hour${Math.floor(h)===1?"":"s"}`;
   const d=Math.floor(h/24);return `Ends in ${d} day${d===1?"":"s"}`}
-function mPlayBy(exp){const t=Date.parse(exp)||Date.now()+10*864e5;
+function mPlayBy(exp){const t=Date.parse(exp)||Date.now()+7*864e5;
   return new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}
-function mShareText(name,era,results,code,exp){const r=String(results),n=r.length;
-  return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you love. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
+function mShareText(name,era,results,code,exp){const r=String(results),n=r.length,fav=era==="fav";
+  return `🎶 ${name} invited you to a${/^[AEIOU]/.test(ERA_NAME[era]||"R")?"n":""} ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\n${fav?`${n} of ${name}'s favorite songs`:`Rediscover ${n} songs you love`}. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code)}`}
 // a player who joined someone else's Mehfil passes it on (their own invite token goes in the link)
-function mFwdText(name,starter,era,results,code,exp,tok){const r=String(results),n=r.length;
-  return `🎶 ${name} invited you to ${starter}'s ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\nRediscover ${n} songs you love. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code,tok)}`}
+function mFwdText(name,starter,era,results,code,exp,tok){const r=String(results),n=r.length,fav=era==="fav";
+  return `🎶 ${name} invited you to ${starter}'s ${ERA_NAME[era]||"Romance Era"} Mehfil on Filmi Flashback\n${fav?`${n} of ${starter}'s favorite songs`:`Rediscover ${n} songs you love`}. How many can you name? Play by ${mPlayBy(exp)}.\n${name} got ${cntC(r)}/${n}:\n${[...r].map(x=>SQ[x]||"").join("")}\n${mLink(code,tok)}`}
 async function mForward(M,p,results,okEl){let tok="";
   try{tok=await sb("rpc/mehfil_invite",{p_code:M.code,p_name:p.name,p_city:p.city})}catch(e){}   // no token: the plain link still works
-  const how=await mShare(mFwdText(p.name,M.starter_name,M.era,results,M.code,M.expires_at,typeof tok==="string"?tok:""));
+  const how=await mShare(mFwdText(p.name,M.starter_name,mEra(M),results,M.code,M.expires_at,typeof tok==="string"?tok:""));
   if(how!=="aborted"&&okEl)okEl.textContent="Sent! 🎶 Your friends can play it from the link.";return how}
 function noteQ(r){if(!state||!state.q||!state.song||!state.qlog)return;
   state.qlog.push({id:Number(state.song.id),kind:state.q.kind,prompt:state.q.prompt,options:state.q.options.slice(),answer:state.q.answer,
@@ -6112,6 +6114,7 @@ async function mStartOwn(st,p){
   if(!st.mCode){
     mBusy=true;btn.disabled=true;btn.textContent="Getting your Mehfil ready…";ok.textContent="";
     try{st.mCode=await sb("rpc/create_mehfil",{p_name:p.name,p_city:p.city,p_era:st.era,p_mode:st.mode,p_len:st.len,p_questions:st.qlog,p_results:st.res.join("")});
+      if(st.wah)try{await sb("rpc/mark_mehfil_fav",{p_code:st.mCode,p_name:p.name,p_city:p.city})}catch(e){}
       markSeen(st.mCode,1);refreshMehfils()}
     catch(e){ok.classList.add("bad");
       ok.textContent=/rate limit/.test(e.message)?"You've started a lot of Mehfils in the last hour. Try again a bit later.":
@@ -6120,7 +6123,7 @@ async function mStartOwn(st,p){
     finally{mBusy=false;btn.disabled=false;btn.textContent=mBtnLabel(st)}
     if(!st.mCode)return;
   }
-  const how=await mShare(mShareText(p.name,st.era,st.res.join(""),st.mCode));
+  const how=await mShare(mShareText(p.name,st.wah?"fav":st.era,st.res.join(""),st.mCode));
   if(how!=="aborted"){st.mSent=true;ok.textContent="Mehfil started! 🎶 Your friends can play it from the link."}
   else if(!st.mSent)ok.textContent="Your Mehfil is ready. Tap Invite friends whenever you want to share the link.";
   btn.textContent=mBtnLabel(st);
@@ -6167,7 +6170,7 @@ async function refreshMehfils(){
   try{const r=await sb("rpc/my_mehfils",{p_name:p.name,p_city:p.city});if(me!==who)return;mList=Array.isArray(r)?r:[]}catch(e){return}
   renderMehfilHome();if(view==="mehfilsView")renderMehfilsList();
 }
-function mTitle(m,plain){const era=ERA_NAME[m.era]||"",base=m.mine?`Your ${era} Mehfil`:`${m.starter_name}'s ${era} Mehfil`;
+function mTitle(m,plain){const era=ERA_NAME[mEra(m)]||"",base=m.mine?`Your ${era} Mehfil`:`${m.starter_name}'s ${era} Mehfil`;
   const twin=mList.some(o=>o.code!==m.code&&o.era===m.era&&keyOf(o.starter_name,o.starter_city)===keyOf(m.starter_name,m.starter_city));
   return twin&&!plain?base+" · "+mDate(m.created_at):base}
 function mSub(m){const n=m.n,k=+m.plays_count||0;
@@ -6212,11 +6215,11 @@ function mResultCard(m,i,k){const w=mWinner(m),n=m.n,t=m.top3||[],rk=x=>1+t.filt
   const btns=m.mine?`<div class="rb"><button class="start" type="button" data-rshare="${esc(m.code)}">Share results</button><button class="btn2" type="button" data-mopen="${esc(m.code)}">See results</button></div><p class="ok rok" role="status"></p>`
     :`<div class="rb"><button class="start" type="button" data-mopen="${esc(m.code)}">See results</button></div>`;
   return `<section class="rv" data-rcode="${esc(m.code)}" aria-label="Mehfil results"><button class="rx" type="button" data-rclose="${esc(m.code)}" aria-label="Close these results">✕</button>
-    <h3>${esc(w.text)}</h3><p class="rs">${m.mine?"Your":esc(m.starter_name)+"'s"} ${esc(ERA_NAME[m.era]||"")} Mehfil · ${+m.plays_count} played</p>
+    <h3>${esc(w.text)}</h3><p class="rs">${m.mine?"Your":esc(m.starter_name)+"'s"} ${esc(ERA_NAME[mEra(m)]||"")} Mehfil · ${+m.plays_count} played</p>
     <table><tbody>${rows}</tbody></table>${you?`<p class="ry">${esc(you)}</p>`:""}${btns}${k>1?`<p class="rn">${i+1} of ${k} results</p>`:""}</section>`}
 function mResultsText(m){const w=mWinner(m),t=m.top3||[],n=m.n,rk=x=>1+t.filter(y=>y.score>x.score).length;
-  const head=w.tie?`🏆 ${w.names==="You"?"I":w.names.replace(/\bYou\b/,"I")} tied for the win in our ${eraFull(m.era)} Mehfil with ${w.top}/${n}!`
-    :`🏆 ${w.names==="You"?"I":w.names} won our ${eraFull(m.era)} Mehfil with ${w.top===n?"a perfect ":""}${w.top}/${n}!`;
+  const head=w.tie?`🏆 ${w.names==="You"?"I":w.names.replace(/\bYou\b/,"I")} tied for the win in our ${eraFull(mEra(m))} Mehfil with ${w.top}/${n}!`
+    :`🏆 ${w.names==="You"?"I":w.names} won our ${eraFull(mEra(m))} Mehfil with ${w.top===n?"a perfect ":""}${w.top}/${n}!`;
   const rest=t.filter(x=>rk(x)>1).map(x=>`${MEDAL[rk(x)-1]} ${isMe(x.name,x.city)?"Me":x.name} ${x.score}`).join(" · ");
   return `${head}${rest?"\n"+rest:""}\n👥 ${+m.plays_count} of us played\nSee where you placed 👇\n${mLink(m.code)}`}
 function renderMehfilHome(){const box=$("mehfilHome");
@@ -6328,7 +6331,7 @@ async function openDetail(code,pre){
 }
 function renderDetail(){
   const {m,plays,vs}=mDet,n=m.n,mine=isMe(m.starter_name,m.starter_city),meRow=plays.find(x=>isMe(x.name,x.city)),k=plays.length;
-  const title=mine?`Your ${ERA_NAME[m.era]||""} Mehfil`:`${m.starter_name}'s ${ERA_NAME[m.era]||""} Mehfil`;
+  const title=mine?`Your ${ERA_NAME[mEra(m)]||""} Mehfil`:`${m.starter_name}'s ${ERA_NAME[mEra(m)]||""} Mehfil`;
   const sub=mine?(k<=1?`Sent ${mAgo(m.created_at)} · Waiting for friends to play`:`Sent ${mAgo(m.created_at)} · ${k-1} friend${k-1===1?"":"s"} played`):`Started ${mAgo(m.created_at)} · ${k} players`;
   const over=m.ended||mLeft(m.expires_at)==="Closed";
   const subL=over?`Final results · ${mEndedOn(m.expires_at).replace(/^Ended/,"ended")} · ${k} played`:mLeft(m.expires_at)?`${sub} · ${mLeft(m.expires_at)}`:sub;
@@ -6359,7 +6362,7 @@ document.addEventListener("click",async e=>{
     const f=document.querySelector(`[data-mvs="${i}"]`);if(f)f.focus();const b=$("mVsBox");if(b)try{b.scrollIntoView({block:"nearest"})}catch(_){}return}
   if(t.hasAttribute("data-msend")){const p=meP(),r=mDet.plays.find(x=>isMe(x.name,x.city));if(!p||!r)return;
     if(!isMe(mDet.m.starter_name,mDet.m.starter_city)){await mForward(mDet.m,p,r.results,$("mDetOk"));return}
-    if(await mShare(mShareText(p.name,mDet.m.era,r.results,mDet.m.code,mDet.m.expires_at))!=="aborted"){const ok=$("mDetOk");if(ok)ok.textContent="Sent! You'll see their scores here."}return}
+    if(await mShare(mShareText(p.name,mEra(mDet.m),r.results,mDet.m.code,mDet.m.expires_at))!=="aborted"){const ok=$("mDetOk");if(ok)ok.textContent="Sent! You'll see their scores here."}return}
   if(t.hasAttribute("data-manother")){const m=mDet.m;$("era").value=m.era;
     start({era:m.era,mode:m.mode,len:m.clip_len,total:m.n,exclude:m.questions.map(q=>q.id),btn:t,msgEl:$("mDetErr")})}
 });
@@ -6380,7 +6383,7 @@ function renderInvite(ask){
   const m=mInv,p=meP(),st=m.plays.find(x=>isStarter(m,x));
   $("mehfilView").innerHTML=`<form class="minvc" id="mForm" novalidate onsubmit="return false">
     <h2><span aria-hidden="true">🎶</span> ${esc(m.starter_name)} invited you to a Mehfil!</h2>
-    <p>Listen to ${m.n} songs from ${esc(eraFrom(m.era))}. How many can you identify?${m.expires_at?` <b>Play by ${esc(mPlayBy(m.expires_at))}.</b>`:""}</p>
+    <p>${m.fav?`Listen to ${m.n} of ${esc(m.starter_name)}'s favorite songs`:`Listen to ${m.n} songs from ${esc(eraFrom(m.era))}`}. How many can you identify?${m.expires_at?` <b>Play by ${esc(mPlayBy(m.expires_at))}.</b>`:""}</p>
     ${st?`<div><p class="mgot">${esc(m.starter_name)} got</p><div class="mbig">${st.score}/${m.n}</div></div>`:""}
     ${ask?`<label>First name<input type="text" id="mName" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" required></label><label>City<input type="text" id="mCity" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="40" required></label>`
       :`<p class="mwho">Playing as <b>${esc(p.name)}</b> · ${esc(p.city)}<br><button class="link" type="button" id="mSwitch">Not you? Switch player</button></p>`}
@@ -6478,12 +6481,12 @@ async function mEnded(code,box){
   const era=e&&ERA_NAME[e.era]&&e.era!=="all"?e.era:null,name=era?ERA_NAME[era]:"";
   const t3=e&&Array.isArray(e.top3)&&+e.plays_count>=2?e.top3:null;
   const tw=t3&&t3.filter(x=>x.score===t3[0].score);
-  box.innerHTML=t3?`<div class="minvc"><section class="rv" style="margin:0 0 14px;border:0;box-shadow:none;padding:0;background:none"><div class="rk">Final results</div><h3>🏆 ${tw.length>1?`${esc(tw.map(x=>x.name).join(" & "))} tied in`:`${esc(t3[0].name)} won`} ${esc(e.starter_name)}'s Mehfil</h3><p class="rs">${esc(eraFull(e.era))} · ${+e.plays_count} played</p><table><tbody>`+
+  box.innerHTML=t3?`<div class="minvc"><section class="rv" style="margin:0 0 14px;border:0;box-shadow:none;padding:0;background:none"><div class="rk">Final results</div><h3>🏆 ${tw.length>1?`${esc(tw.map(x=>x.name).join(" & "))} tied in`:`${esc(t3[0].name)} won`} ${esc(e.starter_name)}'s Mehfil</h3><p class="rs">${esc(eraFull(mEra(e)))} · ${+e.plays_count} played</p><table><tbody>`+
       t3.map(x=>{const r=1+t3.filter(y=>y.score>x.score).length;return `<tr class="${r===1?"g":""}"><td aria-hidden="true">${MEDAL[r-1]}</td><td data-wk="${esc(keyOf(x.name,x.city))}">${esc(x.name)} · ${esc(x.city)}</td><td>${x.score}/${e.n}</td></tr>`}).join("")+`</tbody></table></section>`+
       (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶︎ Play a ${esc(name)} tape</button>`:"")+
       `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶︎ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`
    :`<div class="minvc"><h2><span aria-hidden="true">🎶</span> This Mehfil has ended</h2>`+
-    (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[e.era]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 7 days.</p>`:`<p>Mehfils stay open for 7 days, so this link no longer works.</p>`)+
+    (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[mEra(e)]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 7 days.</p>`:`<p>Mehfils stay open for 7 days, so this link no longer works.</p>`)+
     (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶︎ Play a ${esc(name)} tape</button>`:"")+
     `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶︎ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`;
   const home=()=>{if(meP()&&!isGuest())return signIn();me=null;$("signupView").classList.remove("signin");show("signupView");openEraPick()};
