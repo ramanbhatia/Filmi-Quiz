@@ -300,7 +300,16 @@ main{padding-bottom:28px}
 .wmx .wplay{min-height:38px;padding:6px 16px;border-radius:999px;background:none;border:2px solid var(--gold);color:var(--gold);font:700 14px Poppins,sans-serif;cursor:pointer}
 .wmx .wsee{color:#fff4e2;opacity:.85;font-size:14px}
 .wmx .wneed{font-size:13px;opacity:.85}
-.wmx.empty{background:var(--card);color:inherit;border:2px dashed var(--gold)}.wmx.empty small{color:var(--muted);opacity:1}.wmx.empty .wcas{opacity:.6}
+.wmx.empty{background:var(--card);color:inherit;border:2px dashed var(--gold);cursor:pointer}
+.fe{text-align:center;border:2px dashed var(--gold);border-radius:18px;padding:22px 18px 18px;margin-top:8px;background:var(--card)}
+.fe .fecas{width:96px;height:62px;margin:0 auto 12px;border-radius:8px;background:#fff4e2;box-shadow:inset 0 0 0 3px var(--gold);display:grid;place-items:center;color:#c2185b}
+.fe .fecas .heart{width:30px;height:30px;fill:none}
+.fe h3{margin:0 0 6px;font:700 18px Poppins,sans-serif}.fe p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.fe .fedemo{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;border:2px solid var(--gold);font:700 15px Poppins,sans-serif;margin-bottom:6px;animation:fepulse 1.6s ease-in-out infinite}
+.fe .fedemo .heart{width:20px;height:20px;color:var(--mag)}
+.fe small{display:block;color:var(--muted);font-size:12.5px}
+@keyframes fepulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--gold) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.fe .fedemo{animation:none}}.wmx.empty small{color:var(--muted);opacity:1}.wmx.empty .wcas{opacity:.6}
 #favPlay{display:block;width:100%;max-width:340px;min-height:48px;margin:10px auto 10px}#favView .favshare{margin:0 auto}#favView .favtop{margin-top:0}#favPlayErr:empty{display:none}
 /* Mehfil results: home card, wins, badges */
 .wb{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--gold) 35%,transparent);font-size:.78em;font-weight:700;white-space:nowrap;vertical-align:1px}
@@ -5820,11 +5829,12 @@ function renderWahCard0(){const box=$("wahCard");if(!box||!me)return;const n=Obj
   const eras=new Set(wahSongs().map(s=>ERA_ORDER.find(g=>ERAS[g].test(s.year)))).size;
   box.innerHTML=n?`<div class="wmx"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>My Wah! Mixtape</b><small>${n} song${n===1?"":"s"} you loved${eras>1?` across ${eras} eras`:""}</small></div></div>`+
       `<div class="wrow">${ok>=WAH_MIN?`<button type="button" class="wplay" data-wahplay>▶︎ Play it</button>`:`<span class="wneed">Save ${WAH_MIN-ok} more to play it as a tape</span>`}<button type="button" class="link wsee" data-wahsee>See songs</button></div></div>`
-    :`<div class="wmx empty"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>Make your own Mixtape</b><small>Tap Wah! on songs you love. Save ${WAH_MIN} to play them as a tape.</small></div></div></div>`}
+    :`<div class="wmx empty" role="button" tabindex="0" data-wahsee aria-label="Make your own Mixtape: how it works"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>Make your own Mixtape</b><small>Tap Wah! on songs you love. Save ${WAH_MIN} to play them as a tape.</small></div></div></div>`}
 function playWah(btn,msgEl){const pool=wahSongs();if(pool.length<WAH_MIN)return;stopClip();
   start({era:"all",pool,btn,msgEl:msgEl||$("setupMsg")})}
 document.addEventListener("click",e=>{const p=e.target.closest("[data-wahplay]");if(p){playWah(p,p.closest("#favView")?$("favPlayErr"):null);return}
   if(e.target.closest("[data-wahsee]"))openFavs()});
+document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.closest(".wmx.empty[data-wahsee]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openFavs()}});
 renderWahCard();
 function paintWah(k){const on=isFav(k);
   document.querySelectorAll(`[data-wah="${CSS.escape(k)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on)})}
@@ -5867,7 +5877,7 @@ async function renderFavs(){
   const f=favMap(),items=Object.entries(f).map(([k,m])=>{const s=songById(k);
     return {k,song:s||{id:k,country:"in",title:m.t,film:m.f,year:m.y},title:s?s.title:m.t,film:s?s.film:m.f,year:s?s.year:m.y,singers:s&&s.singers||[],at:m.at||0}});
   {const ok=wahSongs().length;$("favPlay").classList.toggle("hide",ok<WAH_MIN);$("favPlay").textContent=`▶︎ Play my Mixtape · ${ok} songs`}
-  if(!items.length){$("favNote").textContent="";$("favTop").classList.add("hide");$("favList").innerHTML=`<p class="favempty">Nothing here yet. When a song takes you back, tap <b>Wah!</b> after you answer, or on the results screen, and it will be saved here.</p>`;return}
+  if(!items.length){$("favNote").textContent="";$("favTop").classList.add("hide");$("favList").innerHTML=`<div class="fe"><div class="fecas" aria-hidden="true">${HEART_SVG}</div><h3>Your Mixtape is waiting</h3><p>When a song takes you back, tap <b>Wah!</b> after you answer. Every song you save lands here, and with ${WAH_MIN} you can play them as your own tape.</p><span class="fedemo" aria-hidden="true">${HEART_SVG} Wah!</span><small>Look for this button after each answer</small></div>`;return}
   const eraOf=y=>FAV_ERA[decadeOf(+y)]||"90s",eras={};for(const it of items){it.era=eraOf(it.year);eras[it.era]=(eras[it.era]||0)+1}
   const ne=Object.keys(eras).length,v=topVoice(items);
   $("favNote").innerHTML=`${items.length} song${items.length>1?"s":""} you loved${ne>1?` across ${ne} eras`:""}`+(v?`<span class="favvoice">Your most-loved voice: <b>${esc(v[0])}</b> (${v[1]} songs)</span>`:"");
