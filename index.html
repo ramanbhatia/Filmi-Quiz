@@ -6139,7 +6139,6 @@ async function mehfilPlayed(st){
   const atTop=plays.filter(x=>x.score===top.score).length,starter=plays.find(x=>isStarter(M,x)&&!isMe(x.name,x.city));
   const head=my>=top.score?(atTop>1?"Barabar! Sur se sur mila.":"You topped the Mehfil! 🎉"):`${esc(top.name)} tops this Mehfil, Picture abhi baaki hai!`;
   let html=`<h2>${head}</h2>`;
-  {const lf=mLeft(M.expires_at);if(lf&&lf!=="Closed")html+=`<span class="mleft">⏳ ${esc(lf.replace(/^Ends in /,""))} left to play</span>`}
   // this Mehfil's standings: everyone who played, ranked (top 5, plus your row if you're further down)
   {const rk=x=>1+plays.filter(y=>y.score>x.score).length,mi=plays.findIndex(x=>isMe(x.name,x.city)),show=plays.slice(0,5);
     if(mi>=5)show.push(plays[mi]);
