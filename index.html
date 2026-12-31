@@ -6152,7 +6152,7 @@ const mEndedList=()=>(mList||[]).filter(m=>!mOpen(m)&&(+m.plays_count||0)>=2&&Ar
   .sort((a,b)=>Date.parse(b.expires_at)-Date.parse(a.expires_at));
 // who won: "You", a name, or a tie
 function mWinner(m){const t=m.top3||[],top=t.length?t[0].score:0,w=t.filter(x=>x.score===top),n=m.n;
-  const nm=x=>isMe(x.name,x.city)?"You":x.name,meWon=w.some(x=>isMe(x.name,x.city));
+  const nm=x=>isMe(x.name,x.city)?"You":x.name,meWon=w.some(x=>isMe(x.name,x.city));w.sort((a,b)=>isMe(b.name,b.city)-isMe(a.name,a.city));
   if(+m.top_count>1){const names=+m.top_count>w.length?`${+m.top_count} players`:w.map(nm).join(" & ");return {tie:true,meWon,names,top,text:`🏆 ${names} tied for the win`}}
   const x=w[0],who=nm(x),whose=m.mine?"your":isStarter(m,x)?(who==="You"?"your":"their"):`${m.starter_name}'s`;
   return {tie:false,meWon,names:who,top,text:who==="You"?`🏆 You won ${m.mine?"your":m.starter_name+"'s"} Mehfil!`:(top===n&&m.mine?`🏆 ${who} won with a perfect ${n}!`:`🏆 ${who} won ${whose} Mehfil`)}}
@@ -6210,7 +6210,8 @@ function mWinsStrip(){const s=mStats;if(!s||s.who!==me||!(+s.played>0))return ""
   return `<div class="mwins"><span>🏆 Mehfil wins: ${+s.wins}</span><small>Played ${+s.played} · Started ${+s.started}</small></div>`}
 async function loadMStats(){const p=meP(),who=me;if(!p||!online())return;
   try{const r=await sb("rpc/my_mehfil_stats",{p_name:p.name,p_city:p.city});if(me!==who||!r)return;mStats={...r,who};if(view==="mehfilsView")renderMehfilsList()}catch(e){}}
-function mEndedOn(exp){const t=Date.parse(exp);if(!t)return "Ended";const d=(Date.now()-t)/864e5;
+function mEndedOn(exp){const t=Date.parse(exp);if(!t)return "Ended";const d=(Date.now()-t)/864e5,day=x=>new Date(x).toDateString();
+  if(day(t)===day(Date.now()))return "Ended today";if(day(t)===day(Date.now()-864e5))return "Ended yesterday";
   return "Ended "+(d<6?new Date(t).toLocaleDateString("en-US",{weekday:"long"}):new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}
 function renderMehfilsList(load){
   $("lbHome").after($("lbBox"));   // park the leaderboard before the list is redrawn
