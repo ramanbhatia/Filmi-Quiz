@@ -5818,7 +5818,7 @@ function wahSongs(){return Object.keys(favMap()).map(k=>songById(k)).filter(s=>s
 function renderWahCard(){try{renderWahCard0()}catch(e){}}   // can run during start-up, before everything it needs exists
 function renderWahCard0(){const box=$("wahCard");if(!box||!me)return;const n=Object.keys(favMap()).length,ok=wahSongs().length;
   const eras=new Set(wahSongs().map(s=>ERA_ORDER.find(g=>ERAS[g].test(s.year)))).size;
-  box.innerHTML=n?`<div class="wmx"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>My Wah! Mixtape</b><small>${n} song${n===1?"":"s"} you loved${eras>1?` · from ${eras} eras`:""}</small></div></div>`+
+  box.innerHTML=n?`<div class="wmx"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>My Wah! Mixtape</b><small>${n} song${n===1?"":"s"} you loved${eras>1?` from ${eras} eras`:""}</small></div></div>`+
       `<div class="wrow">${ok>=WAH_MIN?`<button type="button" class="wplay" data-wahplay>▶︎ Play it</button>`:`<span class="wneed">Save ${WAH_MIN-ok} more to play it as a tape</span>`}<button type="button" class="link wsee" data-wahsee>See songs</button></div></div>`
     :`<div class="wmx empty"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>Make your own Mixtape</b><small>Tap Wah! on songs you love. Save ${WAH_MIN} to play them as a tape.</small></div></div></div>`}
 function playWah(btn,msgEl){const pool=wahSongs();if(pool.length<WAH_MIN)return;stopClip();
