@@ -158,6 +158,7 @@ input[type=text]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap;margin-top:12px;padding:0 4px;font-size:14px;color:var(--muted)}
 .who b{font-size:15px;color:var(--ink)}
 .who>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .link{white-space:nowrap;flex:none;font-size:13.5px}
+.tc.np .tnone{color:var(--muted)}
 .tcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:10px -4px 0;padding:2px 4px}
 .tcar::-webkit-scrollbar{display:none}
 .tc{flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px 14px;text-align:center}
@@ -5746,15 +5747,19 @@ function titleCard(g,p){
   const next=n?`<div class="tnext">${n.n-c} more right answer${n.n-c===1?"":"s"} to</div><div class="tname">${esc(n.t)}</div><div class="tbar"><i style="width:${Math.max(3,Math.round((c-prev)/(n.n-prev)*100))}%"></i></div>`:`<div class="tnext">Top title reached. Wah!</div>`;
   return `<div class="tc" data-g="${g}">${STORIES_ON&&ERA_STORY[g]?`<button type="button" class="tban" data-story="${g}" aria-label="Explore the ${esc(ERA_STORY[g].name)}"><span aria-hidden="true">ⓘ Explore the era</span></button>`:""}<div class="tera">${esc(eraLabel(g))}</div>${badge}${next}</div>`;
 }
+// An era the player hasn't played yet: its art, "Not played yet", and the first title on offer
+function newEraCard(g){const f=(TITLES[g]||[])[0];
+  return `<div class="tc np" data-g="${g}"><div class="tera">${esc(eraLabel(g))}</div><div class="tnone">Not played yet</div>`+
+    (f?`<div class="tnext">${f.n} right answers to</div><div class="tname">${esc(f.t)}</div>`:"")+`</div>`}
 function renderTitles(){
   const p=players()[me];if(!p)return;
   const e=$("era").value,owned=ERA_ORDER.filter(g=>TITLES[g]&&groupCorrect(p,g)>0);
-  carCards=[...owned];if(TITLES[e]&&!owned.includes(e)&&(p.played||owned.length))carCards=ERA_ORDER.filter(g=>carCards.includes(g)||g===e);
+  carCards=[...owned,...ERA_ORDER.filter(g=>TITLES[g]&&!owned.includes(g))];   // your eras first, then every era you haven't played yet
   const car=$("titles"),msgEl=$("titleMsg");
   if(!carCards.length){car.innerHTML="";$("tdots").innerHTML="";car.classList.add("hide");msgEl.classList.remove("hide");
     msgEl.innerHTML=p.played?`<span aria-hidden="true">✦</span> Earn your first title in any era, from the Golden Era to the 2020s.`:`<span aria-hidden="true">✦</span> Play your first tape to start earning titles.`;return}
   msgEl.classList.add("hide");car.classList.remove("hide");
-  car.innerHTML=carCards.map(g=>titleCard(g,p)).join("");friendLines();
+  car.innerHTML=carCards.map(g=>owned.includes(g)?titleCard(g,p):newEraCard(g)).join("");friendLines();
   $("tdots").innerHTML=carCards.length>1?carCards.map(()=>"<i></i>").join(""):"";
   const target=carCards.includes(e)?e:carCards.map(g=>[g,titleFor(g,groupCorrect(p,g))]).filter(x=>x[1]).sort((a,b)=>b[1].n-a[1].n).map(x=>x[0])[0]||carCards[0];
   (window.requestAnimationFrame||setTimeout)(()=>carGo(target,false));
