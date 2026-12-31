@@ -289,6 +289,30 @@ main{padding-bottom:28px}
 .mcard.ml .mchev{grid-row:1/span 3}
 .mcard.ml.ended{opacity:.6}.mcard.ml.ended .mk{color:var(--muted)}
 .mlb .lb{margin-top:22px}
+/* Mehfil results: home card, wins, badges */
+.wb{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--gold) 35%,transparent);font-size:.78em;font-weight:700;white-space:nowrap;vertical-align:1px}
+.rv{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:16px 16px 14px;margin:6px 0 18px;box-shadow:0 4px 14px rgba(0,0,0,.08);text-align:center}
+.rv.closing{transition:opacity .32s ease,max-height .32s ease,margin .32s ease,padding .32s ease,border-width .32s ease,transform .32s ease;opacity:0;max-height:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0;transform:scale(.97)}
+.rv .rk{font:700 12px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mag2)}
+.rv h3{margin:4px 30px 2px;font-size:20px;line-height:1.25}
+.rv .rs{color:var(--muted);font-size:14px;margin:0 0 8px}
+.rv .rx{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1;color:var(--muted);border-radius:50%;cursor:pointer}
+.rv .rn{position:absolute;top:14px;left:14px;font-size:12px;color:var(--muted)}
+.rv table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:15.5px}
+.rv td{padding:8px 6px;border-top:1px solid var(--line);text-align:left}.rv tr:first-child td{border-top:0}
+.rv td:first-child{width:28px;font-size:19px}.rv td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.rv tr.g td{background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700}
+.rv tr.u td{background:color-mix(in srgb,var(--teal) 14%,transparent);font-weight:700}
+.rv .ry{font-weight:700;margin:6px 0 12px}
+.rv .rb{display:flex;gap:8px}.rv .rb button{flex:1;margin:0;min-height:48px;min-width:0;padding:8px 10px;font-size:16px;white-space:nowrap}
+.rv .rb .btn2{margin:0}
+.rv .rok{margin:8px 0 0}.rok:empty{display:none}
+.mwins{display:flex;align-items:center;justify-content:space-between;gap:8px;background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:12px;padding:10px 14px;margin:4px 0 14px;font-weight:700}
+.mwins small{font-weight:500;color:var(--muted);font-size:13px}
+.mlist .mres .mcard.ml.ended{opacity:1}.mlist .mres .mcard.ml.ended .mk{color:var(--mag2)}
+.mwon{color:light-dark(#8a5a00,var(--gold));font-weight:700}
+.mleft{display:block;width:max-content;max-width:100%;margin:-2px auto 12px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--gold) 22%,transparent);font-size:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.rv.closing{transition:none}}
 /* swipe a card left to hide it (or to show a hidden one again) */
 .msw{position:relative;margin-bottom:8px;border-radius:14px;overflow:hidden}
 .mlist .msw .mcard{margin:0;position:relative;touch-action:pan-y;transition:transform .2s ease}
@@ -482,6 +506,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
 
   <section id="setupView" class="hide">
     <div class="who"><span>Playing as <b id="whoName"></b> · <span id="whoCity"></span></span><button class="link" id="switchBtn" type="button" aria-label="Not you? Switch player">Not you?</button></div>
+    <div class="hide" id="mehfilResult"></div>
     <div class="tcar hide" id="titles" aria-label="Your titles"></div>
     <div class="tdots" id="tdots" aria-hidden="true"></div>
     <p class="tmsg hide" id="titleMsg"></p>
@@ -584,7 +609,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   <section id="mehfilsView" class="hide mlist">
     <button class="link" id="mehfilsBack" type="button">← Back</button>
     <h2 class="favh">Your Mehfils</h2>
-    <p class="msub mtopnote">Mehfils stay open for 10 days.</p>
+    <p class="msub mtopnote">Mehfils stay open for 7 days.</p>
     <div id="mehfilsBody"></div>
   </section>
   <section id="mehfilDetail" class="hide mdet"></section>
@@ -629,7 +654,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <pre class="mmsg" id="mShareText"></pre>
     <p class="ok" id="mShareOk" role="status"></p>
     <div class="modal-actions"><button class="btn2" type="button" id="mShareClose">Done</button><button class="btn2 hide" type="button" id="mShareNative">Share…</button><button class="start" type="button" id="mShareCopy">Copy message</button></div>
-    <p class="note mnote">Anyone with the link can join this Mehfil for 10 days.</p>
+    <p class="note mnote">Anyone with the link can join this Mehfil for 7 days.</p>
   </div>
 </div>
 <div class="modal hide" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
@@ -5160,7 +5185,7 @@ function logAnswer(result){
 const score=p=>{const pl=+p.played||0,c=+p.correct||0;return pl?`${c}/${pl}<span class="pct"> · ${Math.round(c/pl*100)}%</span>`:"—"};
 function drawBoard(rows,meKey,note){
   $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr>`;
-  $("lbBody").innerHTML=rows.length?rows.map((p,i)=>`<tr class="${keyOf(p.name,p.city)===meKey?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`).join(""):`<tr><td colspan="5">No scores yet.</td></tr>`;
+  $("lbBody").innerHTML=rows.length?rows.map((p,i)=>`<tr class="${keyOf(p.name,p.city)===meKey?"me":""}"><td class="n">${i+1}</td><td data-wk="${esc(keyOf(p.name,p.city))}">${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`).join(""):`<tr><td colspan="5">No scores yet.</td></tr>`;
   $("lbNote").textContent=note;
 }
 // ----- era leaderboards -----
@@ -5182,7 +5207,7 @@ function drawOverall(){
   LB.era=null;$("lbTitle").textContent="All eras";$("lbBack").classList.add("hide");$("lbChamps").classList.remove("picked");
   document.querySelectorAll("#lbChamps .champ").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")});
   $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">Best<span class="long"> streak</span></th></tr>`;
-  $("lbBody").innerHTML=boardRows(LB.all,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`);
+  $("lbBody").innerHTML=boardRows(LB.all,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td data-wk="${esc(keyOf(p.name,p.city))}">${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${score(p)}</td><td class="n">${p.bestStreak==null?"—":+p.bestStreak}</td></tr>`);
   $("lbNote").textContent=LB.saveNote||(LB.mode==="tog"?"Counts only songs from Mehfils each friend played with you. Tap an era above to see its top players.":"Totals across all their games. Tap an era above to see its top players.");
   $("lbNudge").classList.add("hide")}
 function drawChamps(){
@@ -5197,7 +5222,7 @@ function drawEra(g){
   $("lbTitle").textContent=lab;$("lbBack").classList.remove("hide");$("lbChamps").classList.add("picked");
   document.querySelectorAll("#lbChamps .champ").forEach(b=>{const on=b.dataset.era===g;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("lbHead").innerHTML=`<tr><th class="n">#</th><th>Name</th><th>City</th><th class="n">Correct</th><th class="n">% right</th></tr>`;
-  $("lbBody").innerHTML=boardRows(list,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${p.correct}</td><td class="n">${Math.round(p.correct/p.played*100)}%</td></tr>`);
+  $("lbBody").innerHTML=boardRows(list,(p,i)=>`<tr class="${p.key===me?"me":""}"><td class="n">${i+1}</td><td data-wk="${esc(keyOf(p.name,p.city))}">${esc(p.name)}</td><td>${esc(p.city)}</td><td class="n">${p.correct}</td><td class="n">${Math.round(p.correct/p.played*100)}%</td></tr>`);
   const span=(grp.name.match(/\((.*)\)/)||[,grp.name])[1];
   $("lbNote").textContent=`Ranked by correct answers on ${span} songs${LB.mode==="tog"?" from Mehfils played with you":""}. % right is correct out of songs played.`;
   const i=list.findIndex(r=>r.key===me);let msg="";
@@ -6065,11 +6090,12 @@ async function mehfilPlayed(st){
   const atTop=plays.filter(x=>x.score===top.score).length,starter=plays.find(x=>isStarter(M,x)&&!isMe(x.name,x.city));
   const head=my>=top.score?(atTop>1?"Barabar! Sur se sur mila.":"You topped the Mehfil! 🎉"):`${esc(top.name)} tops this Mehfil, Picture abhi baaki hai!`;
   let html=`<h2>${head}</h2>`;
+  {const lf=mLeft(M.expires_at);if(lf&&lf!=="Closed")html+=`<span class="mleft">⏳ ${esc(lf.replace(/^Ends in /,""))} left to play</span>`}
   // this Mehfil's standings: everyone who played, ranked (top 5, plus your row if you're further down)
   {const rk=x=>1+plays.filter(y=>y.score>x.score).length,mi=plays.findIndex(x=>isMe(x.name,x.city)),show=plays.slice(0,5);
     if(mi>=5)show.push(plays[mi]);
     html+=`<table class="mstand mres"><tbody>`+show.map(x=>{const r=rk(x),self=isMe(x.name,x.city);
-      return `<tr class="${self?"me":""}"><td><div class="mrow"><span class="mrank">${r<=3?["🥇","🥈","🥉"][r-1]:r}</span><span>${esc(x.name)} <span class="mcity">· ${esc(x.city)}</span>${self?" <span class=\"mcity\">(you)</span>":""}</span><span class="msc">${x.score}/${n}</span><span></span></div></td></tr>`}).join("")+`</tbody></table>`}
+      return `<tr class="${self?"me":""}"><td><div class="mrow"><span class="mrank">${r<=3?["🥇","🥈","🥉"][r-1]:r}</span><span data-wk="${esc(keyOf(x.name,x.city))}">${esc(x.name)} <span class="mcity">· ${esc(x.city)}</span>${self?" <span class=\"mcity\">(you)</span>":""}</span><span class="msc">${x.score}/${n}</span><span></span></div></td></tr>`}).join("")+`</tbody></table>`}
   if(starter){
     const sr=starter.results||"";let rows="",bothR=0,bothOther=0;
     M.questions.forEach((q,i)=>{const a=results[i]||"X",b=sr[i]||"X";
@@ -6114,40 +6140,99 @@ function mHidMap(){const a=store("filmiMHidden")||{};return a[me]||{}}
 function mSetHid(code,v){const a=store("filmiMHidden")||{},m=a[me]||(a[me]={});if(v==null)delete m[code];else m[code]=v;store("filmiMHidden",a)}
 function isHid(m){const h=mHidMap()[m.code];if(h==null)return false;if((+m.plays_count||0)>h){mSetHid(m.code,null);return false}return true}
 const mOpen=m=>mLeft(m.expires_at)!=="Closed";
+const DEC_NAME={gold:"1950s–60s","70s":"1970s","80s":"1980s","90s":"1990s","00s":"2000s","10s":"2010s","20s":"2020s"};
+const eraFull=e=>e==="all"?"Mixtape":`${DEC_NAME[e]?DEC_NAME[e]+" ":""}${ERA_NAME[e]||""}`;
+const ord=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+const MEDAL=["🥇","🥈","🥉"];
+// results cards a player has closed (per player, this device)
+function mDoneMap(){const a=store("filmiMDone")||{};return a[me]||{}}
+function mSetDone(code){const a=store("filmiMDone")||{},m=a[me]||(a[me]={});m[code]=1;store("filmiMDone",a)}
+// Mehfils that ended in the last 7 days with at least one friend playing, newest first
+const mEndedList=()=>(mList||[]).filter(m=>!mOpen(m)&&(+m.plays_count||0)>=2&&Array.isArray(m.top3)&&m.top3.length)
+  .sort((a,b)=>Date.parse(b.expires_at)-Date.parse(a.expires_at));
+// who won: "You", a name, or a tie
+function mWinner(m){const t=m.top3||[],top=t.length?t[0].score:0,w=t.filter(x=>x.score===top),n=m.n;
+  const nm=x=>isMe(x.name,x.city)?"You":x.name,meWon=w.some(x=>isMe(x.name,x.city));
+  if(+m.top_count>1){const names=+m.top_count>w.length?`${+m.top_count} players`:w.map(nm).join(" & ");return {tie:true,meWon,names,top,text:`🏆 ${names} tied for the win`}}
+  const x=w[0],who=nm(x),whose=m.mine?"your":isStarter(m,x)?(who==="You"?"your":"their"):`${m.starter_name}'s`;
+  return {tie:false,meWon,names:who,top,text:who==="You"?`🏆 You won ${m.mine?"your":m.starter_name+"'s"} Mehfil!`:(top===n&&m.mine?`🏆 ${who} won with a perfect ${n}!`:`🏆 ${who} won ${whose} Mehfil`)}}
+function mResultCard(m,i,k){const w=mWinner(m),n=m.n,t=m.top3||[],rk=x=>1+t.filter(y=>y.score>x.score).length;
+  const rows=t.map(x=>{const me1=isMe(x.name,x.city),r=rk(x);
+    return `<tr class="${me1?"u":r===1?"g":""}"><td aria-hidden="true">${MEDAL[r-1]||r}</td><td${me1?"":` data-wk="${esc(keyOf(x.name,x.city))}"`}>${me1?"You":`${esc(x.name)} · ${esc(x.city)}`}</td><td>${x.score}/${n}</td></tr>`}).join("");
+  const my=+m.my_score||0,r=+m.my_rank||0,inTop=t.some(x=>isMe(x.name,x.city));
+  const you=!r?"":inTop?(r===1?`${w.tie?"🥇 You tied for 1st!":"🥇 You won!"} You answered ${my}/${n}`:`${MEDAL[r-1]} You came ${ord(r)}! You answered ${my}/${n}`):`You came ${ord(r)} · You answered ${my}/${n}`;
+  const btns=m.mine?`<div class="rb"><button class="start" type="button" data-rshare="${esc(m.code)}">🏆 Share results</button><button class="btn2" type="button" data-mopen="${esc(m.code)}">See results</button></div><p class="ok rok" role="status"></p>`
+    :`<div class="rb"><button class="start" type="button" data-mopen="${esc(m.code)}">See results</button></div>`;
+  return `<section class="rv" data-rcode="${esc(m.code)}" aria-label="Mehfil results">${k>1?`<span class="rn">${i+1} of ${k}</span>`:""}<button class="rx" type="button" data-rclose="${esc(m.code)}" aria-label="Close these results">✕</button>
+    <div class="rk">${m.mine?"Your Mehfil has ended":"Mehfil results are in"}</div><h3>${esc(w.text)}</h3><p class="rs">${esc(eraFull(m.era))} · ${+m.plays_count} played</p>
+    <table><tbody>${rows}</tbody></table>${you?`<p class="ry">${esc(you)}</p>`:""}${btns}</section>`}
+function mResultsText(m){const w=mWinner(m),t=m.top3||[],n=m.n,rk=x=>1+t.filter(y=>y.score>x.score).length;
+  const head=w.tie?`🏆 ${w.names==="You"?"I":w.names.replace(/\bYou\b/,"I")} tied for the win in our ${eraFull(m.era)} Mehfil with ${w.top}/${n}!`
+    :`🏆 ${w.names==="You"?"I":w.names} won our ${eraFull(m.era)} Mehfil with ${w.top===n?"a perfect ":""}${w.top}/${n}!`;
+  const rest=t.filter(x=>rk(x)>1).map(x=>`${MEDAL[rk(x)-1]} ${isMe(x.name,x.city)?"Me":x.name} ${x.score}`).join(" · ");
+  return `${head}${rest?"\n"+rest:""}\n👥 ${+m.plays_count} of us played\nSee where you placed 👇\n${mLink(m.code)}`}
 function renderMehfilHome(){const box=$("mehfilHome");
+  const res=meP()?mEndedList().filter(m=>!mDoneMap()[m.code]):[],rbox=$("mehfilResult");
+  if(rbox){rbox.innerHTML=res.length?mResultCard(res[0],0,res.length):"";rbox.classList.toggle("hide",!res.length)}
   if(!(mList&&mList.length)||!meP()){box.classList.add("hide");box.innerHTML="";return}
   const live=mList.filter(m=>mOpen(m)&&!isHid(m));
   box.innerHTML=live.length?mCardHome(live[0],mList.length>1)   // more than one: Open goes to the list of all your Mehfils
     :`<button type="button" class="link mall" data-mlist>🎶 Your Mehfils (${mList.length}) ›</button>`;   // all ended or hidden
   box.classList.remove("hide")}
+document.addEventListener("click",async e=>{
+  const x=e.target.closest("[data-rclose]");
+  if(x){const card=x.closest(".rv"),code=x.dataset.rclose;mSetDone(code);track("mehfil_result",{kind:"close"});
+    const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(calm||!card){renderMehfilHome();return}
+    card.style.maxHeight=card.scrollHeight+"px";card.offsetHeight;card.classList.add("closing");
+    setTimeout(()=>{renderMehfilHome();const nx=$("mehfilResult").querySelector(".rv");if(nx){nx.style.opacity="0";nx.style.transition="opacity .25s";requestAnimationFrame(()=>nx.style.opacity="1")}},330);return}
+  const sh=e.target.closest("[data-rshare]");
+  if(sh){const m=(mList||[]).find(y=>y.code===sh.dataset.rshare)||(mDet&&mDet.m.code===sh.dataset.rshare&&mDet.res);if(!m)return;
+    track("mehfil_result",{kind:"share"});
+    const r=await mShare(mResultsText(m));const ok=sh.closest(".rv,section")&&sh.closest(".rv,section").querySelector(".rok");
+    if(r==="shared"&&ok)ok.textContent="Shared! 🎉"}
+});
 // Your Mehfils: every card has three one-line rows (time left, title, who played) and a ›
 function mCardList(m){const nw=mNew(m),left=mLeft(m.expires_at),ended=left==="Closed",hid=!ended&&isHid(m);
   const twin=mList.some(o=>o.code!==m.code&&o.era===m.era&&keyOf(o.starter_name,o.starter_city)===keyOf(m.starter_name,m.starter_city));
-  const lab=(hid?"Hidden · ":"")+(ended?"Ended":(/^Ends in \d+ days?$/.test(left)?left.replace(/^Ends in /,"")+" left":left))+(twin?" · Started "+mDate(m.created_at):"");
+  const lab=(hid?"Hidden · ":"")+(ended?mEndedOn(m.expires_at):(/^Ends in \d+ days?$/.test(left)?left.replace(/^Ends in /,"")+" left":left))+(twin?" · Started "+mDate(m.created_at):"");
   let sub=mSub(m).replace(" · "+left,"").replace(/^Sent [^·]+· /,"");
   if(ended)sub=sub.replace(" leads with "," led with ").replace("You lead with","You led with").replace("Waiting for friends to play","No friends played");
-  const card=`<button type="button" class="mcard ml${ended||hid?" ended":""}" data-mopen="${esc(m.code)}"><span class="mk"><span aria-hidden="true">🎶</span> ${esc(lab)}</span><b>${esc(mTitle(m,1))}</b><small>${esc(sub)}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span aria-hidden="true">›</span></span></button>`;
+  if(ended&&(+m.plays_count||0)>=2&&Array.isArray(m.top3)&&m.top3.length){const w=mWinner(m),r=+m.my_rank||0;
+    sub=w.meWon&&!w.tie?`🏆 You won! ${m.my_score}/${m.n} · ${m.plays_count} played`:`🏆 ${w.names} ${w.tie?"tied at":"won with"} ${w.top}/${m.n}${r?` · You came ${ord(r)}`:""}`}
+  const won=ended&&/^🏆 You won!/.test(sub);
+  const card=`<button type="button" class="mcard ml${ended||hid?" ended":""}" data-mopen="${esc(m.code)}"><span class="mk"><span aria-hidden="true">🎶</span> ${esc(lab)}</span><b>${esc(mTitle(m,1))}</b><small>${won?`<span class="mwon">🏆 You won!</span>${esc(sub.slice(11))}`:esc(sub)}</small><span class="mchev">${nw?`<span class="mnew">${nw} new</span>`:""}<span aria-hidden="true">›</span></span></button>`;
   if(ended)return `<div class="msw-end">${card}</div>`;   // ended Mehfils can't be hidden; they're already folded away
   return `<div class="msw${hid?" unhide":""}" data-swipe="${esc(m.code)}"><div class="msw-bg" aria-hidden="true">${hid?"Show":"Hide"}</div>${card}</div>`}
-let mShowOld=false;
+let mShowOld=false,mStats=null;
+// "🏆 Mehfil wins" strip at the top of Your Mehfils (needs mehfil-results-setup.sql)
+function mWinsStrip(){const s=mStats;if(!s||s.who!==me||!(+s.played>0))return "";
+  return `<div class="mwins"><span>🏆 Mehfil wins: ${+s.wins}</span><small>Played ${+s.played} · Started ${+s.started}</small></div>`}
+async function loadMStats(){const p=meP(),who=me;if(!p||!online())return;
+  try{const r=await sb("rpc/my_mehfil_stats",{p_name:p.name,p_city:p.city});if(me!==who||!r)return;mStats={...r,who};if(view==="mehfilsView")renderMehfilsList()}catch(e){}}
+function mEndedOn(exp){const t=Date.parse(exp);if(!t)return "Ended";const d=(Date.now()-t)/864e5;
+  return "Ended "+(d<6?new Date(t).toLocaleDateString("en-US",{weekday:"long"}):new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}
 function renderMehfilsList(load){
   $("lbHome").after($("lbBox"));   // park the leaderboard before the list is redrawn
   if(load)mShowOld=false;
   const made=m=>Date.parse(m.created_at)||0;
   const live=a=>a.filter(m=>mOpen(m)&&!isHid(m)).sort((x,y)=>made(y)-made(x));   // most recently started first
   const sec=(t,a)=>a.length?`<h3>${t}</h3>`+a.map(mCardList).join(""):"";
-  // ended and hidden Mehfils share one folded section at the bottom
-  const old=mList.filter(m=>!mOpen(m)||isHid(m)).sort((x,y)=>mOpen(y)-mOpen(x)||made(y)-made(x));
-  const nEnd=old.filter(m=>!mOpen(m)).length,nHid=old.length-nEnd,fold=nHid>0||nEnd>=2;
+  // Mehfils that have ended (the server keeps them for 7 days): their results go at the top
+  const ends=mList.filter(m=>!mOpen(m)).sort((x,y)=>Date.parse(y.expires_at)-Date.parse(x.expires_at));
+  const resHtml=ends.length?`<h3>RESULTS</h3><div class="mres">${ends.map(mCardList).join("")}</div>`:"";
+  // hidden Mehfils fold away at the bottom
+  const old=mList.filter(m=>mOpen(m)&&isHid(m)).sort((x,y)=>made(y)-made(x));
+  const nEnd=0,nHid=old.length,fold=nHid>0;
   const oldT=nHid&&nEnd?"ENDED & HIDDEN":nHid?"HIDDEN":"ENDED",
     noun=nHid&&nEnd?"ended or hidden Mehfils":(nHid?"hidden":"ended")+` Mehfil${old.length===1?"":"s"}`;
   const oldHtml=!old.length?"":fold&&!mShowOld?`<h3>${oldT}</h3><button type="button" class="mmore2" data-mold>Show ${old.length} ${noun} <span aria-hidden="true">›</span></button>`
     :`<h3 class="mhrow">${oldT}${fold?`<button type="button" class="link" data-mold>Show less</button>`:""}</h3>`+old.map(mCardList).join("");
   const liveMine=live(mList.filter(m=>m.mine)),liveJoined=live(mList.filter(m=>!m.mine));
-  $("mehfilsBody").innerHTML=(mList.length?sec("STARTED BY YOU",liveMine)+sec("JOINED",liveJoined)
+  $("mehfilsBody").innerHTML=mWinsStrip()+resHtml+(mList.length?sec("STARTED BY YOU",liveMine)+sec("JOINED",liveJoined)
       +(liveMine.length+liveJoined.length>1&&!store("filmiSwipeTip")?`<p class="mswtip">Tip: swipe a Mehfil left to hide it</p>`:""):`<p class="msub">No Mehfils yet.</p>`)
     +`<div id="mLbSlot" class="mlb"></div>`+oldHtml;
-  if(load){renderMehfilsList.lb=true;renderBoard(null,"mLbSlot")}else if(renderMehfilsList.lb)$("mLbSlot").appendChild($("lbBox"))}
+  if(load){renderMehfilsList.lb=true;renderBoard(null,"mLbSlot");loadMStats()}else if(renderMehfilsList.lb)$("mLbSlot").appendChild($("lbBox"))}
 $("mehfilsBack").addEventListener("click",()=>show("setupView"));
 function mToggleHide(code,fromSwipe){const m=mList.find(x=>x.code===code);if(!m)return;
   const was=isHid(m);mSetHid(code,was?null:(+m.plays_count||0));if(fromSwipe)store("filmiSwipeTip",1);
@@ -6179,18 +6264,23 @@ async function openDetail(code,pre){
   show("mehfilDetail");const box=$("mehfilDetail");
   let m=pre||null;
   if(!m){box.innerHTML=backBtn+`<p class="msub">Loading the Mehfil…</p>`;
-    try{m=await sb("rpc/get_mehfil",{p_code:code})}catch(e){if(view==="mehfilDetail")box.innerHTML=backBtn+`<p class="msub">Couldn't load this Mehfil. Check your connection and try again.</p>`;return}}
+    try{m=await sb("rpc/get_mehfil",{p_code:code})}catch(e){if(view==="mehfilDetail")box.innerHTML=backBtn+`<p class="msub">Couldn't load this Mehfil. Check your connection and try again.</p>`;return}
+    if(!m)try{m=await sb("rpc/get_mehfil_final",{p_code:code})}catch(e){}}
   if(view!=="mehfilDetail")return;
   if(!m){box.innerHTML=backBtn+`<p class="msub">This Mehfil has ended.</p>`;return}
-  mDet={m,plays:mOrder(m.plays),vs:null};markSeen(m.code,m.plays.length);renderMehfilHome();renderDetail();
+  const pl=mOrder(m.plays),mr=pl.find(x=>isMe(x.name,x.city));
+  mDet={m,plays:pl,vs:null,res:(mList||[]).find(x=>x.code===m.code&&x.top3)||{code:m.code,era:m.era,n:m.n,starter_name:m.starter_name,starter_city:m.starter_city,expires_at:m.expires_at,
+    mine:isMe(m.starter_name,m.starter_city),plays_count:pl.length,top3:pl.slice(0,3),top_count:pl.filter(x=>pl.length&&x.score===pl[0].score).length,
+    my_score:mr?mr.score:null,my_rank:mr?1+pl.filter(x=>x.score>mr.score).length:null}};markSeen(m.code,m.plays.length);renderMehfilHome();renderDetail();
 }
 function renderDetail(){
   const {m,plays,vs}=mDet,n=m.n,mine=isMe(m.starter_name,m.starter_city),meRow=plays.find(x=>isMe(x.name,x.city)),k=plays.length;
   const title=mine?`Your ${ERA_NAME[m.era]||""} Mehfil`:`${m.starter_name}'s ${ERA_NAME[m.era]||""} Mehfil`;
   const sub=mine?(k<=1?`Sent ${mAgo(m.created_at)} · Waiting for friends to play`:`Sent ${mAgo(m.created_at)} · ${k-1} friend${k-1===1?"":"s"} played`):`Started ${mAgo(m.created_at)} · ${k} players`;
-  const subL=mLeft(m.expires_at)?`${sub} · ${mLeft(m.expires_at)}`:sub;
+  const over=m.ended||mLeft(m.expires_at)==="Closed";
+  const subL=over?`Final results · ${mEndedOn(m.expires_at).replace(/^Ended/,"ended")} · ${k} played`:mLeft(m.expires_at)?`${sub} · ${mLeft(m.expires_at)}`:sub;
   const rows=plays.map((x,i)=>{const r=1+plays.filter(y=>y.score>x.score).length,self=isMe(x.name,x.city);
-    const inner=`<span class="mrank">${r<=3?["🥇","🥈","🥉"][r-1]:r}</span><span>${esc(x.name)} <span class="mcity">· ${esc(x.city)}</span>${self?" <span class=\"mcity\">(you)</span>":""}</span><span class="msc">${x.score}/${n}</span>`;
+    const inner=`<span class="mrank">${r<=3?["🥇","🥈","🥉"][r-1]:r}</span><span data-wk="${esc(keyOf(x.name,x.city))}">${esc(x.name)} <span class="mcity">· ${esc(x.city)}</span>${self?" <span class=\"mcity\">(you)</span>":""}</span><span class="msc">${x.score}/${n}</span>`;
     const cell=self||!meRow?`<div class="mrow">${inner}<span></span></div>`:`<button type="button" data-mvs="${i}" aria-expanded="${vs===i}">${inner}<span class="mgo" aria-hidden="true">›</span><span class="sr-only">Compare with ${esc(x.name)}</span></button>`;
     return `<tr class="${self?"me":""}${vs===i?" on":""}"><td>${cell}</td></tr>`}).join("");
   let cmp="";
@@ -6200,7 +6290,8 @@ function renderDetail(){
         return `<tr class="${x!==y?"dif":""}"><td>${i+1}. ${esc(s?s.title:q.answer)}<small>${s?esc(s.film)+" · "+s.year:""}</small></td><td class="mk ${x}"><span aria-hidden="true">${MARK[x]}</span><span class="sr-only">${MARK_SR[x]}</span></td><td class="mk ${y}"><span aria-hidden="true">${MARK[y]}</span><span class="sr-only">${MARK_SR[y]}</span></td></tr>`}).join("")+`</tbody></table></div>`}
   $("mehfilDetail").innerHTML=detTop()+`<h2 class="favh">${esc(title)}</h2><p class="msub">${esc(subL)}</p><table class="mstand"><tbody>${rows}</tbody></table>`+
     (meRow&&k>1?`<p class="mtip">Tap a name to compare song by song</p>`:"")+cmp+
-    (meRow?`<button class="start" type="button" data-msend>🎶 ${mine?"Invite more friends":"Invite friends to this Mehfil"}</button>`:"")+
+    (over?(mine&&k>=2?`<button class="start" type="button" data-rshare="${esc(m.code)}">🏆 Share results</button><p class="ok rok" role="status"></p>`:"")
+      :meRow?`<button class="start" type="button" data-msend>🎶 ${mine?"Invite more friends":"Invite friends to this Mehfil"}</button>`:"")+
     `<button class="btn2 wide" type="button" data-manother>${m.era==="all"?"▶︎ Play a new Mixtape":`▶︎ Play a new ${ERA_NAME[m.era]||""} tape`}</button><p class="ok mok" id="mDetOk" role="status"></p><p class="err" id="mDetErr" role="alert"></p>`+
     (()=>{const lm=meP()&&mList.find(x=>x.code===m.code);return lm&&mOpen(lm)?`<button type="button" class="link mhidel" data-mhide="${esc(m.code)}">${isHid(lm)?"Show this Mehfil in your list":"Hide this Mehfil from your list"}</button>`:""})();
 }
@@ -6332,8 +6423,14 @@ async function saveGuest(withMehfil){
 async function mEnded(code,box){
   let e=null;try{e=await sb("rpc/mehfil_ended",{p_code:code})}catch(x){}
   const era=e&&ERA_NAME[e.era]&&e.era!=="all"?e.era:null,name=era?ERA_NAME[era]:"";
-  box.innerHTML=`<div class="minvc"><h2><span aria-hidden="true">🎶</span> This Mehfil has ended</h2>`+
-    (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[e.era]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 10 days.</p>`:`<p>Mehfils stay open for 10 days, so this link no longer works.</p>`)+
+  const t3=e&&Array.isArray(e.top3)&&+e.plays_count>=2?e.top3:null;
+  const tw=t3&&t3.filter(x=>x.score===t3[0].score);
+  box.innerHTML=t3?`<div class="minvc"><section class="rv" style="margin:0 0 14px;border:0;box-shadow:none;padding:0;background:none"><div class="rk">Final results</div><h3>🏆 ${tw.length>1?`${esc(tw.map(x=>x.name).join(" & "))} tied in`:`${esc(t3[0].name)} won`} ${esc(e.starter_name)}'s Mehfil</h3><p class="rs">${esc(eraFull(e.era))} · ${+e.plays_count} played</p><table><tbody>`+
+      t3.map(x=>{const r=1+t3.filter(y=>y.score>x.score).length;return `<tr class="${r===1?"g":""}"><td aria-hidden="true">${MEDAL[r-1]}</td><td data-wk="${esc(keyOf(x.name,x.city))}">${esc(x.name)} · ${esc(x.city)}</td><td>${x.score}/${e.n}</td></tr>`}).join("")+`</tbody></table></section>`+
+      (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶︎ Play a ${esc(name)} tape</button>`:"")+
+      `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶︎ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`
+   :`<div class="minvc"><h2><span aria-hidden="true">🎶</span> This Mehfil has ended</h2>`+
+    (e&&e.starter_name?`<p>${esc(e.starter_name)}'s ${esc(ERA_NAME[e.era]||"")} Mehfil closed ${e.expires_at?"on "+esc(new Date(Date.parse(e.expires_at)).toLocaleDateString("en-US",{month:"short",day:"numeric"})):""}. Mehfils stay open for 7 days.</p>`:`<p>Mehfils stay open for 7 days, so this link no longer works.</p>`)+
     (era?`<p>You can still play songs from the ${esc(name)}.</p><button class="start" type="button" id="mEndPlay">▶︎ Play a ${esc(name)} tape</button>`:"")+
     `<button class="${era?"link":"start"}" type="button" id="mEndHome">${era?"Or pick another era":"▶︎ Play Filmi Flashback"}</button><p class="err" id="mEndErr" role="alert"></p></div>`;
   const home=()=>{if(meP()&&!isGuest())return signIn();me=null;$("signupView").classList.remove("signin");show("signupView");openEraPick()};
@@ -6343,6 +6440,16 @@ async function mEnded(code,box){
     else{const all=players();if(!all[GUEST]){all[GUEST]={name:"Guest",city:"",played:0,correct:0,games:0,streak:0,bestStreak:0};guestGame=null;store("filmiPlayers",all)}
       me=GUEST;start({era,mode:"film",len:15,btn:b,msgEl:$("mEndErr")})}});
 }
+
+// ----- Mehfil wins: a 🏆 next to names on leaderboards and standings -----
+{const W={},ask=new Set();let tm=null,off=false;
+ const paint=root=>(root||document).querySelectorAll("[data-wk]:not([data-wd])").forEach(el=>{const k=el.dataset.wk;if(!(k in W)){ask.add(k);return}
+   el.dataset.wd="1";const n=+W[k]||0;if(!n)return;const b=document.createElement("span");b.className="wb";b.textContent=n>1?"🏆×"+n:"🏆";
+   b.title=`${n} Mehfil win${n===1?"":"s"}`;b.setAttribute("aria-label",b.title);const f=[...el.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());
+   if(f){const sp=/\s+$/.exec(f.textContent);if(sp)f.textContent=f.textContent.slice(0,sp.index);f.after(b);if(sp)b.after(document.createTextNode(" "))}else el.append(b)});
+ const run=async()=>{tm=null;paint();if(off||!ask.size||!online())return;const keys=[...ask].slice(0,300);keys.forEach(k=>ask.delete(k));
+   try{const r=await sb("rpc/mehfil_wins",{p_keys:keys})||{};keys.forEach(k=>W[k]=+r[k]||0);paint()}catch(e){off=true}};
+ new MutationObserver(()=>{if(!tm)tm=setTimeout(run,150)}).observe(document.body,{childList:true,subtree:true});}
 
 /* Rotating headline ending, kept in step with the era slides */
 {const end=$("heroEnd"),first=document.querySelector(".hs");
