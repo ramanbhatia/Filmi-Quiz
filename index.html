@@ -5047,7 +5047,8 @@ const ERAS={"gold":{label:"Vol. 0 · Golden Era · 1950–1969",test:y=>y>=1950&
 function setTape(e){const l=(ERAS[e]||ERAS["90s"]).label,i=l.lastIndexOf(" · ");$("sideA").innerHTML=esc(l.slice(0,i))+"<small>"+esc(l.slice(i+3))+"</small>"}
 const eraSongs=e=>SONGS.filter(s=>(ERAS[e]||ERAS["90s"]).test(s.year));
 function buildQuestion(song,mode){
-  const P0=state&&state.pool||SONGS,fam=song.year<1980?FAMOUSG:song.year>=2020?FAMOUS20:song.year>=2010?FAMOUS10:song.year>=2000?FAMOUS00:song.year<1990?FAMOUS80:FAMOUS;
+  // Mixtapes (all eras, and the Wah! Mixtape): wrong answers come from the song's own era, so the era doesn't give the answer away
+  const eraG=ERA_ORDER.find(g=>ERAS[g].test(song.year)),P0=state&&state.era==="all"&&eraG?eraSongs(eraG):state&&state.pool||SONGS,fam=song.year<1980?FAMOUSG:song.year>=2020?FAMOUS20:song.year>=2010?FAMOUS10:song.year>=2000?FAMOUS00:song.year<1990?FAMOUS80:FAMOUS;
   const hasS=!!(song.singers&&song.singers.length),hasA=!!(song.actors&&song.actors.length);
   const P=nearPool(P0,song);
   let kind=mode==="mix"?pick(["film",...(hasS?["singer"]:[]),...(hasA?["actor"]:[])]):mode;
