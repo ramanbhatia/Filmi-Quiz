@@ -291,19 +291,19 @@ main{padding-bottom:28px}
 .mlb .lb{margin-top:22px}
 /* Mehfil results: home card, wins, badges */
 .wb{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--gold) 35%,transparent);font-size:.78em;font-weight:700;white-space:nowrap;vertical-align:1px}
-.rv{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:10px 12px;margin:4px 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.08);text-align:left}
+.rv{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px 14px 12px;margin:4px 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.08);text-align:left}
 .rv.closing{transition:opacity .32s ease,max-height .32s ease,margin .32s ease,padding .32s ease,border-width .32s ease,transform .32s ease;opacity:0;max-height:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0;transform:scale(.97)}
 .rv .rk{font:700 10.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mag2)}
-.rv h3{margin:2px 34px 0 0;font-size:16px;line-height:1.3}
-.rv .rs{color:var(--muted);font-size:12.5px;margin:0 0 4px}
+.rv h3{margin:0 34px 4px 0;font-size:17px;line-height:1.3;font-weight:600}
+.rv .rs{color:var(--muted);font-size:13px;margin:0 0 10px}
 .rv .rx{position:absolute;top:2px;right:2px;width:40px;height:40px;border:0;background:none;font-size:16px;line-height:1;color:var(--muted);border-radius:50%;cursor:pointer}
-.rv .rn{float:right;margin:2px 30px 0 0;font-size:11px;color:var(--muted)}
+.rv .rn{margin:8px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .rv table{width:100%;border-collapse:collapse;margin:2px 0 4px;font-size:13.5px}
 .rv td{padding:4px;border-top:1px solid var(--line);text-align:left}.rv tr:first-child td{border-top:0}
-.rv td:first-child{width:22px;font-size:15px}.rv td:last-child{text-align:right;font-weight:700;white-space:nowrap}
-.rv tr.g td{background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700}
-.rv tr.u td{background:color-mix(in srgb,var(--teal) 14%,transparent);font-weight:700}
-.rv .ry{font-weight:700;font-size:13.5px;margin:2px 0 8px}
+.rv td:first-child{width:22px;color:var(--muted)}.rv td:last-child{text-align:right;white-space:nowrap}.rv .rc{color:var(--muted)}
+.rv tr.g td{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.rv tr.u td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.rv .ry{font-size:13.5px;margin:2px 0 8px;color:var(--muted)}
 .rv .rb{display:flex;gap:8px}.rv .rb button{flex:1;margin:0;min-height:40px;min-width:0;padding:6px 10px;font-size:14px;white-space:nowrap;border-radius:999px}
 .rv .rb .btn2{margin:0}
 .rv .rok{margin:8px 0 0}.rok:empty{display:none}
@@ -6154,18 +6154,18 @@ const mEndedList=()=>(mList||[]).filter(m=>!mOpen(m)&&(+m.plays_count||0)>=2&&Ar
 function mWinner(m){const t=m.top3||[],top=t.length?t[0].score:0,w=t.filter(x=>x.score===top),n=m.n;
   const nm=x=>isMe(x.name,x.city)?"You":x.name,meWon=w.some(x=>isMe(x.name,x.city));w.sort((a,b)=>isMe(b.name,b.city)-isMe(a.name,a.city));
   if(+m.top_count>1){const names=+m.top_count>w.length?`${+m.top_count} players`:w.map(nm).join(" & ");return {tie:true,meWon,names,top,text:`🏆 ${names} tied for the win`}}
-  const x=w[0],who=nm(x),whose=m.mine?"your":isStarter(m,x)?(who==="You"?"your":"their"):`${m.starter_name}'s`;
-  return {tie:false,meWon,names:who,top,text:who==="You"?`🏆 You won ${m.mine?"your":m.starter_name+"'s"} Mehfil!`:(top===n&&m.mine?`🏆 ${who} won with a perfect ${n}!`:`🏆 ${who} won ${whose} Mehfil`)}}
+  const x=w[0],who=nm(x);
+  return {tie:false,meWon,names:who,top,text:who==="You"?"🏆 You won!":top===n?`🏆 ${who} won with a perfect ${n}!`:`🏆 ${who} won!`}}
 function mResultCard(m,i,k){const w=mWinner(m),n=m.n,t=m.top3||[],rk=x=>1+t.filter(y=>y.score>x.score).length;
   const rows=t.map(x=>{const me1=isMe(x.name,x.city),r=rk(x);
-    return `<tr class="${me1?"u":r===1?"g":""}"><td aria-hidden="true">${MEDAL[r-1]||r}</td><td${me1?"":` data-wk="${esc(keyOf(x.name,x.city))}"`}>${me1?"You":`${esc(x.name)} · ${esc(x.city)}`}</td><td>${x.score}/${n}</td></tr>`}).join("");
+    return `<tr class="${me1?"u":r===1?"g":""}"><td>${r}</td><td>${me1?"You":`${esc(x.name)} <span class="rc">· ${esc(x.city)}</span>`}</td><td>${x.score}/${n}</td></tr>`}).join("");
   const my=+m.my_score||0,r=+m.my_rank||0,inTop=t.some(x=>isMe(x.name,x.city));
-  const you=!r?"":inTop?(r===1?`${w.tie?"🥇 You tied for 1st!":"🥇 You won!"} You answered ${my}/${n}`:`${MEDAL[r-1]} You came ${ord(r)}! You answered ${my}/${n}`):`You came ${ord(r)} · You answered ${my}/${n}`;
-  const btns=m.mine?`<div class="rb"><button class="start" type="button" data-rshare="${esc(m.code)}">🏆 Share results</button><button class="btn2" type="button" data-mopen="${esc(m.code)}">See results</button></div><p class="ok rok" role="status"></p>`
+  const you=!r?"":inTop?(r===1?`${w.tie?"You tied for 1st!":"You won!"} You answered ${my}/${n}`:`You came ${ord(r)}! You answered ${my}/${n}`):`You came ${ord(r)} · You answered ${my}/${n}`;
+  const btns=m.mine?`<div class="rb"><button class="start" type="button" data-rshare="${esc(m.code)}">Share results</button><button class="btn2" type="button" data-mopen="${esc(m.code)}">See results</button></div><p class="ok rok" role="status"></p>`
     :`<div class="rb"><button class="start" type="button" data-mopen="${esc(m.code)}">See results</button></div>`;
-  return `<section class="rv" data-rcode="${esc(m.code)}" aria-label="Mehfil results">${k>1?`<span class="rn">${i+1} of ${k}</span>`:""}<button class="rx" type="button" data-rclose="${esc(m.code)}" aria-label="Close these results">✕</button>
-    <div class="rk">${m.mine?"Your Mehfil has ended":"Mehfil results are in"}</div><h3>${esc(w.text)}</h3><p class="rs">${esc(eraFull(m.era))} · ${+m.plays_count} played</p>
-    <table><tbody>${rows}</tbody></table>${you?`<p class="ry">${esc(you)}</p>`:""}${btns}</section>`}
+  return `<section class="rv" data-rcode="${esc(m.code)}" aria-label="Mehfil results"><button class="rx" type="button" data-rclose="${esc(m.code)}" aria-label="Close these results">✕</button>
+    <h3>${esc(w.text)}</h3><p class="rs">${m.mine?"Your":esc(m.starter_name)+"'s"} ${esc(ERA_NAME[m.era]||"")} Mehfil · ${+m.plays_count} played</p>
+    <table><tbody>${rows}</tbody></table>${you?`<p class="ry">${esc(you)}</p>`:""}${btns}${k>1?`<p class="rn">${i+1} of ${k} results</p>`:""}</section>`}
 function mResultsText(m){const w=mWinner(m),t=m.top3||[],n=m.n,rk=x=>1+t.filter(y=>y.score>x.score).length;
   const head=w.tie?`🏆 ${w.names==="You"?"I":w.names.replace(/\bYou\b/,"I")} tied for the win in our ${eraFull(m.era)} Mehfil with ${w.top}/${n}!`
     :`🏆 ${w.names==="You"?"I":w.names} won our ${eraFull(m.era)} Mehfil with ${w.top===n?"a perfect ":""}${w.top}/${n}!`;
