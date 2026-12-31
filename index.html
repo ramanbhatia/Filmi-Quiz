@@ -301,7 +301,7 @@ main{padding-bottom:28px}
 .wmx .wsee{color:#fff4e2;opacity:.85;font-size:14px}
 .wmx .wneed{font-size:13px;opacity:.85}
 .wmx.empty{background:var(--card);color:inherit;border:2px dashed var(--gold)}.wmx.empty small{color:var(--muted);opacity:1}.wmx.empty .wcas{opacity:.6}
-#favPlay{margin:4px 0 14px}
+#favPlay{display:block;width:100%;max-width:340px;min-height:48px;margin:10px auto 10px}#favView .favshare{margin:0 auto}#favView .favtop{margin-top:0}#favPlayErr:empty{display:none}
 /* Mehfil results: home card, wins, badges */
 .wb{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--gold) 35%,transparent);font-size:.78em;font-weight:700;white-space:nowrap;vertical-align:1px}
 .rv{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px 14px 12px;margin:4px 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.08);text-align:left}
@@ -5818,7 +5818,7 @@ function wahSongs(){return Object.keys(favMap()).map(k=>songById(k)).filter(s=>s
 function renderWahCard(){try{renderWahCard0()}catch(e){}}   // can run during start-up, before everything it needs exists
 function renderWahCard0(){const box=$("wahCard");if(!box||!me)return;const n=Object.keys(favMap()).length,ok=wahSongs().length;
   const eras=new Set(wahSongs().map(s=>ERA_ORDER.find(g=>ERAS[g].test(s.year)))).size;
-  box.innerHTML=n?`<div class="wmx"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>My Wah! Mixtape</b><small>${n} song${n===1?"":"s"} you loved${eras>1?` from ${eras} eras`:""}</small></div></div>`+
+  box.innerHTML=n?`<div class="wmx"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>My Wah! Mixtape</b><small>${n} song${n===1?"":"s"} you loved${eras>1?` across ${eras} eras`:""}</small></div></div>`+
       `<div class="wrow">${ok>=WAH_MIN?`<button type="button" class="wplay" data-wahplay>▶︎ Play it</button>`:`<span class="wneed">Save ${WAH_MIN-ok} more to play it as a tape</span>`}<button type="button" class="link wsee" data-wahsee>See songs</button></div></div>`
     :`<div class="wmx empty"><div class="wlab"><div class="wcas" aria-hidden="true">${HEART_SVG}</div><div><b>Make your own Mixtape</b><small>Tap Wah! on songs you love. Save ${WAH_MIN} to play them as a tape.</small></div></div></div>`}
 function playWah(btn,msgEl){const pool=wahSongs();if(pool.length<WAH_MIN)return;stopClip();
@@ -5870,7 +5870,7 @@ async function renderFavs(){
   if(!items.length){$("favNote").textContent="";$("favTop").classList.add("hide");$("favList").innerHTML=`<p class="favempty">Nothing here yet. When a song takes you back, tap <b>Wah!</b> after you answer, or on the results screen, and it will be saved here.</p>`;return}
   const eraOf=y=>FAV_ERA[decadeOf(+y)]||"90s",eras={};for(const it of items){it.era=eraOf(it.year);eras[it.era]=(eras[it.era]||0)+1}
   const ne=Object.keys(eras).length,v=topVoice(items);
-  $("favNote").innerHTML=`${items.length} song${items.length>1?"s":""} you loved${ne>1?`, across ${ne} eras`:""}`+(v?`<span class="favvoice">Your most-loved voice: <b>${esc(v[0])}</b> (${v[1]} songs)</span>`:"");
+  $("favNote").innerHTML=`${items.length} song${items.length>1?"s":""} you loved${ne>1?` across ${ne} eras`:""}`+(v?`<span class="favvoice">Your most-loved voice: <b>${esc(v[0])}</b> (${v[1]} songs)</span>`:"");
   $("favTop").classList.remove("hide");
   if(favEra!=="all"&&!eras[favEra])favEra="all";
   $("favChips").innerHTML=[["all",`All ${items.length}`],...Object.keys(ERA_TILE).filter(g=>eras[g]).map(g=>[g,`${ERA_TILE[g][0]} ${eras[g]}`])]
