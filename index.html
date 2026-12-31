@@ -498,7 +498,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
     <div class="controls">
       <button class="play" id="playBtn" disabled>▶︎ Play clip</button>
       <button class="ghost" id="moreBtn" disabled>+5 sec</button>
-      <button class="ghost" id="skipBtn" disabled>Skip</button>
+      <button class="ghost hide" id="skipBtn" disabled aria-hidden="true" tabindex="-1">Skip</button>
     </div>
     <p class="msg" id="msg" style="color:#e8c9d8"></p>
     <p class="credit" id="gameCredit">Song previews from Apple Music</p>
