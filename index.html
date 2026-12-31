@@ -6172,7 +6172,7 @@ function mResultsText(m){const w=mWinner(m),t=m.top3||[],n=m.n,rk=x=>1+t.filter(
   const rest=t.filter(x=>rk(x)>1).map(x=>`${MEDAL[rk(x)-1]} ${isMe(x.name,x.city)?"Me":x.name} ${x.score}`).join(" · ");
   return `${head}${rest?"\n"+rest:""}\n👥 ${+m.plays_count} of us played\nSee where you placed 👇\n${mLink(m.code)}`}
 function renderMehfilHome(){const box=$("mehfilHome");
-  const res=meP()?mEndedList().filter(m=>!mDoneMap()[m.code]):[],rbox=$("mehfilResult");
+  const res=meP()?mEndedList().filter(m=>!mDoneMap()[m.code]&&Date.now()-Date.parse(m.expires_at)<3*864e5):[],rbox=$("mehfilResult");
   if(rbox){rbox.innerHTML=res.length?mResultCard(res[0],0,res.length):"";rbox.classList.toggle("hide",!res.length)}
   if(!(mList&&mList.length)||!meP()){box.classList.add("hide");box.innerHTML="";return}
   const live=mList.filter(m=>mOpen(m)&&!isHid(m));
