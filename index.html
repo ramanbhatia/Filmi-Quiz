@@ -5103,7 +5103,7 @@ async function start(opt={}){
   if(srv){pl.streak=srv.current_streak;pl.bestStreak=Math.max(pl.bestStreak||0,srv.best_streak);store("filmiPlayers",all)}
   track("tape_start",{era,kind:M?"mehfil":opt.pool?"wahmix":mode});
   state={pool,era,mode,len,total,ready:[],resolved:false,round:0,correct:0,
-    carried:pl.streak||0,run:0,lead:0,leadAlive:true,maxRun:0,dec:{},unlock:null,mehfil:M,qlog:[],res:[]};
+    wah:!!opt.pool,carried:pl.streak||0,run:0,lead:0,leadAlive:true,maxRun:0,dec:{},unlock:null,mehfil:M,qlog:[],res:[]};
   $("score").textContent=0;$("streak").textContent=state.carried;
   const st=state;
   (async()=>{while(st.ready.length<total&&queue.length&&state===st){const s=queue.pop();if(await prepare(s))st.ready.push(s)}st.resolved=true})();
@@ -5124,7 +5124,7 @@ async function next(){
   msg("");
   const song=state.ready[state.round],prev=cache[song.id];
   state.round++;state.song=song;state.prev=prev;state.answered=false;state.extra=0;state.userAnswer=null;
-  if(state.era==="all")$("sideA").innerHTML=`Mixtape<small>${Math.floor(song.year/10)*10}s</small>`;   // a Mixtape cassette names each song's decade
+  if(state.era==="all")$("sideA").innerHTML=`${state.wah?"My Mixtape":"Mixtape"}<small>${Math.floor(song.year/10)*10}s</small>`;   // a Mixtape cassette names each song's decade
   const fq=state.mehfil&&state.mehfil.qById[String(song.id)];
   state.q=fq?{kind:fq.kind,answer:fq.answer,prompt:fq.prompt,options:fq.options.slice()}:buildQuestion(song,state.mode);
   $("round").textContent=state.round+" / "+state.total;$("roundLbl").textContent="Song "+state.round;
