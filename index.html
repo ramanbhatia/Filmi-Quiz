@@ -6265,7 +6265,7 @@ let mShowOld=false,mShowRes=false,mStats=null;
 // "🏆 Mehfil wins" strip at the top of Your Mehfils (needs mehfil-results-setup.sql)
 // the wins count rolls up like a counter from what the player saw last time (remembered on this device)
 let mWinsAnim=null;
-function mWinsStart(w){const a=store("filmiWinsSeen")||{},seen=a[me];a[me]=w;store("filmiWinsSeen",a);
+function mWinsStart(w){const a=store("filmiWinsSeen")||{},seen=typeof a[me]==="number"?a[me]:w===1?0:undefined;a[me]=w;store("filmiWinsSeen",a);   // a first win always rolls up from 0
   if(typeof seen!=="number"||seen>=w||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const dur=Math.min(1800,700+300*(w-seen));mWinsAnim={from:seen,to:w,dur};setTimeout(()=>{mWinsAnim=null},dur+700)}
 function mWinsStrip(){const s=mStats;if(!s||s.who!==me||!(+s.played>0))return "";
