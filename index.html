@@ -330,7 +330,8 @@ main{padding-bottom:28px}
 .rv .rb .btn2{margin:0}
 .rv .rok{margin:8px 0 0}.rok:empty{display:none}
 .mwins{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#2a0f22,#5a1840);color:#fff4e2;margin:4px 0 16px}
-.mwins .wn{font:700 40px/1 Poppins,sans-serif;color:var(--gold)}.mwins .wl{font:600 15px Poppins,sans-serif}
+.mwins .wn{font:700 40px/1 Poppins,sans-serif;color:var(--gold);min-width:1ch;font-variant-numeric:tabular-nums}
+.mwins .wn.wup{animation:wup .5s ease}@keyframes wup{40%{transform:scale(1.25);text-shadow:0 0 18px rgba(255,179,0,.8)}}.mwins .wl{font:600 15px Poppins,sans-serif}
 .mwins .wl small{display:block;opacity:.75;font-size:12.5px;font-weight:400;margin-top:2px;color:inherit}
 .mwins .wt{margin-left:auto;font-size:34px;filter:drop-shadow(0 2px 6px rgba(255,179,0,.5))}
 .mlist .mres .mcard.ml.ended{opacity:1}.mlist .mres .mcard.ml.ended .mk{color:var(--mag2)}
@@ -6258,9 +6259,20 @@ function mCardList(m){const nw=mNew(m),left=mLeft(m.expires_at),ended=left==="Cl
   return `<div class="msw${hid?" unhide":""}" data-swipe="${esc(m.code)}"><div class="msw-bg" aria-hidden="true">${hid?"Show":"Hide"}</div>${card}</div>`}
 let mShowOld=false,mShowRes=false,mStats=null;
 // "🏆 Mehfil wins" strip at the top of Your Mehfils (needs mehfil-results-setup.sql)
+// the wins count ticks up from what the player saw last time (remembered on this device)
+let mWinsAnim=null;
+function mWinsStart(w){const a=store("filmiWinsSeen")||{},seen=a[me];a[me]=w;store("filmiWinsSeen",a);
+  if(typeof seen!=="number"||seen>=w||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const from=seen,t0=performance.now(),dur=Math.min(1600,500+260*(w-from));mWinsAnim={from,to:w,val:from};
+  const tick=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3),v=Math.round(from+(w-from)*e);mWinsAnim.val=v;
+    const el=document.querySelector(".mwins .wn");if(el){el.textContent=v||"0";if(k>=1){el.classList.remove("wup");el.offsetWidth;el.classList.add("wup")}}
+    if(k<1)requestAnimationFrame(tick);else mWinsAnim=null};
+  requestAnimationFrame(tick)}
 function mWinsStrip(){const s=mStats;if(!s||s.who!==me||!(+s.played>0))return "";
   const w=+s.wins,f=+s.friends||0,fl=f?`Played with ${f} friend${f===1?"":"s"}`:"";
-  return `<div class="mwins"><div class="wn">${w||"🎶"}</div><div class="wl">${w?`Mehfil win${w===1?"":"s"}`:"Win your first Mehfil"}${fl?`<small>${fl}</small>`:""}</div>${w?`<div class="wt" aria-hidden="true">🏆</div>`:""}</div>`}
+  if(!s.shown){s.shown=1;mWinsStart(w)}
+  const shownW=mWinsAnim?mWinsAnim.val:w;
+  return `<div class="mwins"><div class="wn" aria-label="${w} Mehfil win${w===1?"":"s"}">${mWinsAnim?shownW:w||"🎶"}</div><div class="wl">${w?`Mehfil win${w===1?"":"s"}`:"Win your first Mehfil"}${fl?`<small>${fl}</small>`:""}</div>${w?`<div class="wt" aria-hidden="true">🏆</div>`:""}</div>`}
 async function loadMStats(){const p=meP(),who=me;if(!p||!online())return;
   try{const r=await sb("rpc/my_mehfil_stats",{p_name:p.name,p_city:p.city});if(me!==who||!r)return;mStats={...r,who};if(view==="mehfilsView")renderMehfilsList()}catch(e){}}
 function mEndedOn(exp){const t=Date.parse(exp);if(!t)return "Ended";const d=(Date.now()-t)/864e5,day=x=>new Date(x).toDateString();
