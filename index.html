@@ -655,7 +655,7 @@ body:has(#signupView:not(.hide):not(.signin)) header .tagline,body:has(#signupVi
   </section>
 </main>
 <div class="botbar"><button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" data-about>About &amp; credits</button><button class="fb-btn" id="fbBtn" type="button" aria-haspopup="dialog">Feedback</button></div>
-<p class="copyline">© 2026 Filmi Flashback</p>
+<p class="copyline">© <span id="cpYear">2027</span> Filmi Flashback</p><script>document.getElementById("cpYear").textContent=new Date().getFullYear()</script>
 <div class="unlock hide" id="unlock" role="dialog" aria-modal="true" aria-labelledby="unlockLabel">
   <div class="ucard"><p class="sr-only" id="unlockLabel"></p><div id="unlockArt"></div><button type="button" id="unlockBtn">Next song</button><button type="button" id="unlockShare" aria-label="Share this title"><span aria-hidden="true">↗︎</span> Share</button></div>
 </div>
